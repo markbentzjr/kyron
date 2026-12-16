@@ -1,6 +1,5 @@
 package com.kyronapp.kyron.ui
 
-import android.animation.ValueAnimator
 import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
@@ -19,10 +18,11 @@ import com.kyronapp.kyron.MainActivity
 import com.kyronapp.kyron.R
 import com.kyronapp.kyron.data.ExploreState
 import com.kyronapp.kyron.data.NationalCoverage
+import com.kyronapp.kyron.data.PlaceQuery
 import com.kyronapp.kyron.data.Regions
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Landing tab: greeting + region context, a hero search that routes into
@@ -39,6 +39,7 @@ class HomeFragment : Fragment() {
     private lateinit var statSync: TextView
     private lateinit var modelTitle: TextView
     private lateinit var modelBody: TextView
+    private var catalogJob: Job? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -146,54 +147,40 @@ class HomeFragment : Fragment() {
             }
         }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            val places = withContext(Dispatchers.IO) {
-                app.repository.regionPlaceCount(info.regionId)
-            }
-            if (Ui.reduceMotion(requireContext()) || places <= 0) {
-                statPlaces.text = "%,d".format(places)
-            } else {
-                ValueAnimator.ofInt(0, places).apply {
-                    duration = 700
-                    interpolator = android.view.animation.DecelerateInterpolator(2f)
-                    addUpdateListener {
-                        statPlaces.text = "%,d".format(it.animatedValue)
-                    }
-                    start()
-                }
+        statPlaces.text = getString(R.string.home_stat_loading)
+        catalogJob = viewLifecycleOwner.lifecycleScope.launch {
+            app.repository.load()
+            app.repository.places.collectLatest { places ->
+                statPlaces.text = "%,d".format(places.count { it.regionId == info.regionId })
+                val favorites = app.prefs.favorites
+                val watched = places.filter { it.id in favorites }
+                    .sortedWith(
+                        compareByDescending<com.kyronapp.kyron.data.Place> { place ->
+                            if (place.hasNumericScore) {
+                                NationalCoverage.numericTone(modelFor(place), place.score)
+                            } else {
+                                place.resultTone
+                            }
+                        }.thenBy { place ->
+                            if (!place.hasNumericScore) Int.MAX_VALUE
+                            else if (modelFor(place) == NationalCoverage.MODEL_PENALTY_LOW) {
+                                -place.score
+                            } else {
+                                place.score
+                            }
+                        }
+                    )
+                bindWatch(watched, model)
+                val worst = app.repository.searchPlaces(PlaceQuery(limit = 5), info.regionId, model)
+                bindNeeds(worst, info.displayName, model)
             }
         }
+    }
 
-        // "Watching": the integrated Favorites surface — starred places
-        // with their current result, worst-looking first. "Worst" is
-        // judged in EACH place's own region model — favorites outlive
-        // region switches, and on a penalty scale HIGH is bad.
-        val watched = app.repository.places.value
-            .filter { app.prefs.favorites.contains(it.id) }
-            .sortedWith(
-                compareByDescending<com.kyronapp.kyron.data.Place> { p ->
-                    if (p.hasNumericScore)
-                        NationalCoverage.numericTone(modelFor(p), p.score)
-                    else p.resultTone
-                }.thenBy { p ->
-                    if (!p.hasNumericScore) Int.MAX_VALUE
-                    else if (modelFor(p) == NationalCoverage.MODEL_PENALTY_LOW) -p.score
-                    else p.score
-                }
-            )
-        bindWatch(watched, model)
-
-        // "Needs attention": the region's worst current results, sorted
-        // model-aware (highest demerits / lowest scores first).
-        viewLifecycleOwner.lifecycleScope.launch {
-            val worst = withContext(Dispatchers.IO) {
-                app.repository.searchPlaces(
-                    com.kyronapp.kyron.data.PlaceQuery(limit = 5),
-                    info.regionId, model
-                )
-            }
-            bindNeeds(worst, info.displayName, model)
-        }
+    override fun onPause() {
+        catalogJob?.cancel()
+        catalogJob = null
+        super.onPause()
     }
 
     private fun bindWatch(
