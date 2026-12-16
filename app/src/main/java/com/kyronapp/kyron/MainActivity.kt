@@ -109,6 +109,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         intent.getStringExtra(EXTRA_PLACE_ID)?.let { openPlace(it) }
     }
 
