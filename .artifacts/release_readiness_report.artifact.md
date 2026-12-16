@@ -2,16 +2,16 @@
 
 **Audit date:** 2026-12-16
 **Branch:** `feature/placard-redesign`
-**Status:** API 36 build candidate verified locally; not ready for Play upload or rollout.
+**Status:** v2.4.1 / version code 14 verified as a local build candidate. Its GitHub Actions signing run failed before release creation; it is not ready for Play upload or rollout.
 
-This report replaces an obsolete v2.0.0 readiness report. No branch push, tag build, GitHub release, Play upload, or Play Console submission was performed.
+This report replaces an obsolete v2.0.0 readiness report. The `v2.4.1` tag was pushed to `markbentzjr/kyron` to start CI, but the signing step failed and no GitHub release was created. The feature branch was not pushed. No Play upload or Play Console submission was performed.
 
 ## Verified Build Configuration
 
 | Item | Verified value |
 | :--- | :--- |
 | Application ID | `com.kyronapp.kyron` |
-| Version name / code | `2.4.0` / `13` |
+| Version name / code | `2.4.1` / `14` |
 | Minimum / compile / target SDK | `29` / `36` / `36` |
 | Android Gradle Plugin | `8.10.1` |
 | Gradle wrapper | `8.11.1` |
@@ -45,10 +45,10 @@ This is emulator and JVM verification only. No physical-device matrix, Play pre-
 | Artifact | Path | Verification |
 | :--- | :--- | :--- |
 | Debug APK | `app/build/outputs/apk/debug/app-debug.apk` | Debuggable test artifact; not for distribution |
-| Release AAB | `app/build/outputs/bundle/release/app-release.aab` | 6,230,092 bytes; SHA-256 `f82871b10d79251561118ea7753cb0ae57484d2ad3738e822c34176bec41e355`; `jarsigner` reports unsigned |
-| Release APK | `app/build/outputs/apk/release/app-release-unsigned.apk` | 14,645,008 bytes; SHA-256 `62d7f71e864c732d531baf07d5ecccb2896d69a6ec8c9e9c0e30860a31e45a46`; `apksigner` reports missing signature manifest |
+| Release AAB | `app/build/outputs/bundle/release/app-release.aab` | 6,230,096 bytes; SHA-256 `7dff07bd842a06163c689af4a9aa68800dc532904fb479093521b7cf92639bea`; `jarsigner` reports unsigned |
+| Release APK | `app/build/outputs/apk/release/app-release-unsigned.apk` | 14,645,008 bytes; SHA-256 `216a9a346f1ea541b0033eb3bbbecd5532afb09f5bfae752a71ff350bc7786ec`; `apksigner` reports missing signature manifest |
 
-The release APK and AAB metadata confirm package `com.kyronapp.kyron`, version `2.4.0` / code `13`, min SDK `29`, compile SDK `36`, and target SDK `36`. Both release artifacts pass ZIP integrity checks but are unsigned because no signing variables are configured; the APK signer check fails as expected. The debug APK verifies with the Android debug certificate (SHA-256 `0dc47e364f6fe957d0aa92941ff9c31fac30cf23c525d3def5e09dbf092b7b00`). None is a production-signed Play upload. The cached standalone bundletool jar could not run because its protobuf runtime dependency was absent; Gradle's generated bundle manifest and APK metadata were inspected instead.
+The release APK and AAB metadata confirm package `com.kyronapp.kyron`, version `2.4.1` / code `14`, min SDK `29`, compile SDK `36`, and target SDK `36`. Both release artifacts pass ZIP integrity checks but are unsigned because no signing variables are configured; the APK signer check fails as expected. The debug APK verifies with the Android debug certificate (SHA-256 `0dc47e364f6fe957d0aa92941ff9c31fac30cf23c525d3def5e09dbf092b7b00`). None is a production-signed Play upload. The cached standalone bundletool jar could not run because its protobuf runtime dependency was absent; Gradle's generated bundle manifest and APK metadata were inspected instead.
 
 All four local release-signing variables (`KYRON_KEYSTORE`, `KYRON_KEYSTORE_PASSWORD`, `KYRON_KEY_ALIAS`, `KYRON_KEY_PASSWORD`) were unset. The app release signing configuration is environment-driven; no signing material is committed.
 
@@ -62,16 +62,18 @@ No public privacy-policy URL or completed Play Data Safety declaration was found
 
 ## Workflow Findings
 
-- `.github/workflows/android-release.yml` requires a `v*` tag ref and all four upload-key secrets before decoding the keystore, then builds release APK/AAB artifacts, generates a basename-compatible `SHA256SUMS` file, and attaches all three assets to a **draft GitHub release**. Re-runs attempt uploads only to an existing draft; they never clobber existing assets or modify published releases, and duplicate asset names fail for owner review. Static regression tests cover the guard, checksum asset, and safe re-run behavior. The checksum command was locally simulated against unsigned test artifacts; the signed workflow itself was not run because signing secrets are unavailable. It does not upload to Google Play.
+- `.github/workflows/android-release.yml` requires a `v*` tag ref and all four upload-key secrets before decoding the keystore, then builds release APK/AAB artifacts, generates a basename-compatible `SHA256SUMS` file, and attaches all three assets to a **draft GitHub release**. Re-runs attempt uploads only to an existing draft; they never clobber existing assets or modify published releases, and duplicate asset names fail for owner review. Static regression tests cover the guard, checksum asset, and safe re-run behavior. The checksum command was locally simulated against unsigned test artifacts. The `v2.4.1` run on `markbentzjr/kyron` ([run 49865538827](https://github.com/markbentzjr/kyron/actions/runs/49865538827)) failed during keystore decoding: the secret decodes to a PEM header (`0x2d`) rather than a raw JKS/PKCS12 keystore. No draft release was created. It does not upload to Google Play.
 - `.github/workflows/release.yml` is a disabled legacy placeholder (`if: false`). Its notice directs maintainers to the current workflow; its old build/release jobs remain disabled. Do not use it for a current release.
-- Local tag `v2.4.0` points at commit `c60dfa4`, earlier than this branch's current base. The app is still configured as `2.4.0` / code `13`; confirm the Play Console's existing version and select an unused, increasing version code before any upload.
+- The local and canonical remote tag `v2.4.1` point at release-preparation commit `38692e0`. The fork `EMC-MB/kyron` rejected this account's tag push; the feature branch itself remains unpushed. Version code `14` is only a candidate until checked against Play Console.
 
-## Owner Actions Before Play
+## Required Owner Actions
 
-1. Confirm the package, version, and signing-key strategy in Play Console. Configure the upload-key secrets in the repository where `android-release.yml` will run (`EMC-MB/kyron`); keep the private key out of source control.
-2. Publish and link a privacy policy, then complete Data Safety, foreground-service, content rating, target audience, ads, app-access, and other Play declarations from the actual network and Android-backup behavior.
-3. Finalize the store listing and release notes, align `CHANGELOG.md` with the chosen version, and provide the required Play screenshots/graphics. The checked-in listing is a draft, not a verified submission package.
-4. Build with the production upload key and verify the signed AAB, signer, package ID, version code, and target API before uploading.
-5. Test that signed build on physical devices and a Play internal track, review the Play pre-launch report, and make rollout decisions.
+1. For the GitHub testing release, replace `KYRON_KEYSTORE_B64` in `markbentzjr/kyron` with raw base64 of the upload `.jks`/`.p12` file, not a base64-encoded PEM file. Keep the key and passwords in repository secrets, never in chat or source control; then rerun `Android release build` on ref `v2.4.1`.
+2. Verify that CI produces a signed APK/AAB and valid `SHA256SUMS`, then publish the draft as a GitHub prerelease for testers.
+3. Before Play, confirm the package, version code, and signing-key strategy in Play Console.
+4. Publish and link a privacy policy, then complete Data Safety, foreground-service, content rating, target audience, ads, app-access, and other Play declarations from the actual network and Android-backup behavior.
+5. Finalize the store listing and release notes, align `CHANGELOG.md` with the chosen version, and provide the required Play screenshots/graphics. The checked-in listing is a draft, not a verified submission package.
+6. Build with the production upload key and verify the signed AAB, signer, package ID, version code, and target API before uploading.
+7. Test that signed build on physical devices and a Play internal track, review the Play pre-launch report, and make rollout decisions.
 
-No upload, publication, or rollout action has been taken.
+No release assets were uploaded, no GitHub release was published, and no Play Console submission or rollout occurred.
