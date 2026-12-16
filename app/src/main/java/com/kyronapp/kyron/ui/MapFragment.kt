@@ -49,8 +49,8 @@ import org.osmdroid.views.overlay.Marker
  *  - Only places with a real, accepted address-level geocode are pinned
  *    (LF-1). Places without one stay in Browse/detail with address text —
  *    no centroid ever poses as a restaurant again.
- *  - At wide zooms, pins cluster into grid cells; a cluster badge shows
- *    the count and is colored by its WORST member's score band.
+ *  - Pins cluster by projected screen-space distance; a cluster badge
+ *    shows the count and is colored by its WORST member's score band.
  *  - One tap on a pin opens the bottom-sheet place card (Spec 4.1 Peek);
  *    the Browse search (ExploreState) filters the map too — one query
  *    drives both surfaces.
@@ -73,11 +73,9 @@ class MapFragment : Fragment() {
     private val iconCache = HashMap<String, BitmapDrawable>()
 
     companion object {
-        /** Street-level zoom at which clusters always split into pins. */
-        private const val PIN_ZOOM = 10.0
-        private const val PIN_DENSITY_CAP = 120
         /** Hard overlay cap (Spec 3.1); clustering tightens before this bites. */
         private const val MAX_OVERLAYS = 400
+        private const val MIN_PIN_SPACING_PX = 176f
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -299,7 +297,6 @@ class MapFragment : Fragment() {
     private fun refreshViewport() {
         val mv = mapView ?: return
         val box = mv.boundingBox ?: return
-        val zoom = mv.zoomLevelDouble
         viewportJob?.cancel()
         viewportJob = scope.launch {
             val places = app.repository.placesInBounds(
@@ -317,7 +314,7 @@ class MapFragment : Fragment() {
             }
             if (regionCache == null) regionCache = app.repository.regionBounds(rid)
             val filtered = applyFilter(places)
-            render(filtered, zoom)
+            render(filtered)
             // If the camera is sitting somewhere with zero pins but the
             // region DOES have mapped places, fly the camera to them once
             // per region — this is what turns "empty map" into "data".
@@ -433,51 +430,38 @@ class MapFragment : Fragment() {
         }
     }
 
-    private data class Cluster(val centerLat: Double, val centerLng: Double, val members: List<Place>)
+    private data class Cluster(val representative: Place, val members: List<Place>)
 
-    private fun render(places: List<Place>, zoom: Double) {
+    private fun render(places: List<Place>) {
         val mv = mapView ?: return
         mv.overlays.removeAll(mv.overlays.filterIsInstance<Marker>())
         selectedMarker = null
 
-        // Individual pills only when they're legible: zoomed past state
-        // level AND few enough that they won't overlap into soup.
-        // Otherwise grid-cluster into count badges.
-        val showPins = zoom >= PIN_ZOOM && places.size <= PIN_DENSITY_CAP
+        val spacingPx = maxOf(
+            MIN_PIN_SPACING_PX,
+            56f * resources.displayMetrics.density
+        )
+        val projected = places.mapNotNull { place ->
+            val lat = place.lat ?: return@mapNotNull null
+            val lng = place.lng ?: return@mapNotNull null
+            val pixel = android.graphics.Point()
+            mv.projection.toPixels(GeoPoint(lat, lng), pixel)
+            MapMarkerClusterer.Point(
+                pixel.x.toFloat(), pixel.y.toFloat(), place.id, place
+            )
+        }
+        val groups = MapMarkerClusterer.cluster(projected, spacingPx)
         var clusterCount = 0
-        if (showPins) {
-            for (p in places.take(MAX_OVERLAYS)) {
-                mv.overlays.add(pinMarker(p))
-            }
-        } else {
-            // Grid clustering over the visible bounds: 5 x 5 cells.
-            val box = mv.boundingBox
-            val latStep = (box.latNorth - box.latSouth) / 5.0
-            val lngStep = (box.lonEast - box.lonWest) / 5.0
-            val cells = HashMap<Pair<Int, Int>, MutableList<Place>>()
-            for (p in places) {
-                val lat = p.lat ?: continue
-                val lng = p.lng ?: continue
-                val key = (((lat - box.latSouth) / latStep).toInt().coerceIn(0, 4)) to
-                    (((lng - box.lonWest) / lngStep).toInt().coerceIn(0, 4))
-                cells.getOrPut(key) { mutableListOf() } += p
-            }
-            val clusters = cells.values.map { members ->
-                Cluster(
-                    members.mapNotNull { it.lat }.average(),
-                    members.mapNotNull { it.lng }.average(),
-                    members
-                )
-            }
-            for (cluster in clusters.take(MAX_OVERLAYS)) {
-                if (cluster.members.size == 1) {
-                    mv.overlays.add(pinMarker(cluster.members[0]))
-                } else {
-                    clusterCount++
-                    mv.overlays.add(clusterMarker(cluster))
-                }
+        for (group in groups.take(MAX_OVERLAYS)) {
+            val members = group.members.map { it.value }
+            if (members.size == 1) {
+                mv.overlays.add(pinMarker(members.first()))
+            } else {
+                clusterCount++
+                mv.overlays.add(clusterMarker(Cluster(group.representative.value, members)))
             }
         }
+        val overlaysClipped = groups.size > MAX_OVERLAYS
 
         // Home marker sits at the BOTTOM of the overlay stack (index 0)
         // so place pins always draw above it; its pulse ring is drawn
@@ -521,12 +505,12 @@ class MapFragment : Fragment() {
                     append("No verified locations in ${region.displayName} — places stay listed in Browse")
                 }
             } else {
-                if (showPins && places.size > MAX_OVERLAYS) {
-                    append("First $MAX_OVERLAYS of ${places.size} verified places — zoom in")
-                } else {
-                    append("${places.size} verified places in view")
-                    if (clusterCount > 0) append(" · clustered — zoom in")
+                append("${places.size} verified places in view")
+                if (clusterCount > 0) {
+                    val unit = if (clusterCount == 1) "cluster" else "clusters"
+                    append(" · $clusterCount $unit — zoom in")
                 }
+                if (overlaysClipped) append(" · showing first $MAX_OVERLAYS groups")
             }
             if (filtered) append(" · filtered")
         }
@@ -816,7 +800,7 @@ class MapFragment : Fragment() {
         }
         val marker = Marker(mv)
         marker.id = "__cluster__"
-        marker.position = GeoPoint(cluster.centerLat, cluster.centerLng)
+        marker.position = GeoPoint(cluster.representative.lat!!, cluster.representative.lng!!)
         marker.icon = clusterIcon(cluster.members.size, ringColor)
         marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
         marker.title = if (worst != Place.NO_SCORE) {
@@ -827,7 +811,9 @@ class MapFragment : Fragment() {
         }
         marker.setOnMarkerClickListener { _, _ ->
             // Zoom is the drill-down (Spec 3.2): animate into the cluster.
-            mv.controller.animateTo(GeoPoint(cluster.centerLat, cluster.centerLng))
+            mv.controller.animateTo(
+                GeoPoint(cluster.representative.lat!!, cluster.representative.lng!!)
+            )
             mv.controller.setZoom(mv.zoomLevelDouble + 2.0)
             true
         }
