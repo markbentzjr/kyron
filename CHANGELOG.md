@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.4.1] - 2026-12-16
+## [2.4.2] - 2026-12-16
 
 ### Added
 - Dense map pins cluster in screen space; co-located and max-zoom clusters
