@@ -1,10 +1,10 @@
 # Kyron Android and Google Play Release Readiness
 
 **Audit date:** 2026-12-16
-**Branch:** `feature/placard-redesign`
-**Status:** v2.4.2 / version code 15 verified as a local build candidate. The earlier v2.4.1 signing run failed before release creation. The release workflow now unwraps a PEM-wrapped keystore and validates its store and alias; signed CI verification is still pending.
+**Branch:** `main` (release tag `v2.4.2` at `576dcde`)
+**Status:** v2.4.2 / version code 15 is published as a signed GitHub testing prerelease. It is not a Google Play release.
 
-This report replaces an obsolete v2.0.0 readiness report. The `v2.4.1` tag was pushed to `markbentzjr/kyron` to start CI, but its original keystore decoder failed and no GitHub release was created. The feature branch was not pushed. No Play upload or Play Console submission was performed.
+This report replaces an obsolete v2.0.0 readiness report. The `v2.4.1` workflow failed before release creation; `v2.4.2` succeeded after the keystore decoder was corrected. The release tag points at commit `576dcde` on `markbentzjr/kyron`. No Play upload or Play Console submission was performed.
 
 ## Verified Build Configuration
 
@@ -33,7 +33,7 @@ The merged manifest includes WorkManager's foreground-service support and
 | Android API 36 smoke | PASS, limited | `Fold7_Repro`: Home, Browse, Map, Coverage, Alerts, and Detail; portrait and landscape; map cluster zoom drill-down and edge insets checked. The location prompt accepted Approximate only, and the next use worked with coarse permission alone |
 | Large-screen smoke | PASS, limited | API 35 tablet emulator at 2560x1600; first-run, home, and edge-to-edge layout checked. Content remained reachable, but layouts stretch across the full width and are not tablet-optimized |
 | Coverage gate | PASS | `50 unique states + 1 D.C.; 70 unique sources; all vocabularies valid; Regions.kt canonical lists in lockstep` |
-| Coverage/SFI/release Python tests | PASS | 19 tests, 0 failures; includes registry gate, SFI parsing/resume, release guard, and checksum workflow tests |
+| Coverage/SFI/release Python tests | PASS | 25 tests, 0 failures; includes registry gate, SFI parsing/resume, keystore decoding, release guard, and checksum workflow tests |
 | Release lint | NOT CLEAN | Gradle task exits 0 because `abortOnError = false`; lint reports 1 environment-local `PropertyEscape` error in ignored `local.properties`, 195 warnings, and 2 hints |
 
 The first-run Android 13+ notification request previously appeared over the welcome dialog. It now waits until the welcome dialog is dismissed. A policy unit test and fresh-install smoke checks on API 36 and API 35 verify the sequence.
@@ -60,20 +60,28 @@ The app makes HTTPS requests to official inspection-data and region-pack hosts. 
 
 No public privacy-policy URL or completed Play Data Safety declaration was found in the repository. The prior claims of zero data collection and complete privacy compliance were not substantiated and are withdrawn.
 
+## Published GitHub Testing Prerelease
+
+- Release: [Kyron 2.4.2 (Testing)](https://github.com/markbentzjr/kyron/releases/tag/v2.4.2), published as a prerelease on 2026-12-16.
+- CI: [Android release build run 49884304740](https://github.com/markbentzjr/kyron/actions/runs/49884304740) succeeded for tag `v2.4.2` at commit `576dcde`.
+- APK: 14,653,156 bytes; SHA-256 `20eca5db9ba6c744bdd685f79ca46eef287d8b220998e4af019e27f192844983`.
+- AAB: 6,291,417 bytes; SHA-256 `1dfdee0240c2abd9db67d46963b021d6d82ed02bc8398320de01e0240496f58f`.
+- `SHA256SUMS` passed verification for both downloaded release assets; the sums-file SHA-256 is `9c5bffb92b015ea09e3f1bcc3b29c502781606c40dd769f5c7f25190520a5710`.
+- `apksigner` verified the APK; `jarsigner` verified the AAB. Their signer fingerprints match at SHA-256 `ed12bdebd34472bd4417e595e369df9bd0839b63d063a3c618f673d38bb851db`. `jarsigner` also reported the upload certificate is self-signed and no timestamp is present; no Play pre-launch report was run.
+
 ## Workflow Findings
 
-- `.github/workflows/android-release.yml` requires a `v*` tag ref and all four upload-key secrets before decoding the keystore, then builds release APK/AAB artifacts, generates a basename-compatible `SHA256SUMS` file, and attaches all three assets to a **draft GitHub release**. Re-runs attempt uploads only to an existing draft; they never clobber existing assets or modify published releases, and duplicate asset names fail for owner review. The decoder now supports raw-base64 JKS/PKCS12 and a single PEM wrapper, with `keytool` validating the configured alias before signing. Tests cover raw and wrapped input. The `v2.4.1` run on `markbentzjr/kyron` ([run 49865538827](https://github.com/markbentzjr/kyron/actions/runs/49865538827)) failed under the prior decoder because the secret decoded to a PEM header (`0x2d`). No draft release was created. The workflow does not upload to Google Play.
+- `.github/workflows/android-release.yml` requires a `v*` tag ref and all four upload-key secrets, decodes raw-base64 or PEM-wrapped keystores, validates the configured alias with `keytool`, builds signed release APK/AAB artifacts, generates `SHA256SUMS`, and attaches all three assets to a **draft GitHub release**. Re-runs attempt uploads only to an existing draft; they never clobber existing assets or modify published releases, and duplicate asset names fail for owner review. Tests cover the decode formats, tag/secrets guard, checksum asset, and safe re-run behavior. The `v2.4.1` run ([49865538827](https://github.com/markbentzjr/kyron/actions/runs/49865538827)) failed under the old decoder; the `v2.4.2` run ([49884304740](https://github.com/markbentzjr/kyron/actions/runs/49884304740)) passed and its verified draft was published as a prerelease. The workflow does not upload to Google Play.
 - `.github/workflows/release.yml` is a disabled legacy placeholder (`if: false`). Its notice directs maintainers to the current workflow; its old build/release jobs remain disabled. Do not use it for a current release.
-- The canonical remote tag `v2.4.1` points at release-preparation commit `38692e0`; its failed workflow is retained for history. Version `2.4.2` / code `15` is the next candidate. The fork `EMC-MB/kyron` rejected this account's tag push. Version code `15` is only a candidate until checked against Play Console.
+- The canonical remote tag `v2.4.1` points at release-preparation commit `38692e0`; its failed workflow is retained for history. The `v2.4.2` release tag points at commit `576dcde`, which was pushed to canonical `main`. The `EMC-MB/kyron` fork rejected this account's push. Version code `15` still needs a Play Console availability check before any Play upload.
 
 ## Required Owner Actions
 
-1. Run the updated workflow with a new tag for version `2.4.2`. If the configured PEM does not contain an actual JKS/PKCS12 keystore, replace `KYRON_KEYSTORE_B64` in `markbentzjr/kyron` with raw base64 of the upload `.jks`/`.p12` file. Keep the key and passwords in repository secrets, never in chat or source control.
-2. Verify that CI produces a signed APK/AAB and valid `SHA256SUMS`, then publish the draft as a GitHub prerelease for testers.
-3. Before Play, confirm the package, version code, and signing-key strategy in Play Console.
-4. Publish and link a privacy policy, then complete Data Safety, foreground-service, content rating, target audience, ads, app-access, and other Play declarations from the actual network and Android-backup behavior.
-5. Finalize the store listing and release notes, align `CHANGELOG.md` with the chosen version, and provide the required Play screenshots/graphics. The checked-in listing is a draft, not a verified submission package.
-6. Build with the production upload key and verify the signed AAB, signer, package ID, version code, and target API before uploading.
-7. Test that signed build on physical devices and a Play internal track, review the Play pre-launch report, and make rollout decisions.
+1. Gather tester feedback from the GitHub prerelease; the tag and assets are available at the release URL above.
+2. Before Play, confirm the package, version code, and signing-key strategy in Play Console.
+3. Publish and link a privacy policy, then complete Data Safety, foreground-service, content rating, target audience, ads, app-access, and other Play declarations from the actual network and Android-backup behavior.
+4. Finalize the store listing and release notes, align `CHANGELOG.md` with the chosen version, and provide the required Play screenshots/graphics. The checked-in listing is a draft, not a verified submission package.
+5. Build with the production upload key and verify the signed AAB, signer, package ID, version code, and target API before uploading.
+6. Test that signed build on physical devices and a Play internal track, review the Play pre-launch report, and make rollout decisions.
 
-No release assets were uploaded, no GitHub release was published, and no Play Console submission or rollout occurred.
+No Play Console upload, submission, or rollout occurred.
