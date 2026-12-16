@@ -13,10 +13,6 @@
         <item name="colorAccent">#1E6B38</item>
         <item name="colorControlActivated">#1E6B38</item>
         <item name="android:colorBackground">#F7F9F7</item>
-        <item name="android:statusBarColor">#123C26</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:navigationBarColor">#F7F9F7</item>
-        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:fontFamily">@font/font_barlow</item>
         <item name="buttonStyle">@style/KyronButton</item>

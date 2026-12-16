@@ -9,11 +9,11 @@ val ks: String? = System.getenv("KYRON_KEYSTORE")
 
 android {
     namespace = "com.kyronapp.kyron"
-    compileSdk = 34
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.kyronapp.kyron"
         minSdk = 29
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 13
         versionName = "2.4.0"
     }

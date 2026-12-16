@@ -98,6 +98,7 @@ class AlertsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         app = application as KyronApplication
         setContentView(R.layout.activity_alerts)
+        enableKyronEdgeToEdge()
         findViewById<View>(R.id.alerts_back).setOnClickListener { finish() }
         overridePendingTransition(R.anim.frag_in, R.anim.frag_out)
         bind()

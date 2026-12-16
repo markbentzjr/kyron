@@ -1,68 +1,73 @@
-# Kyron v2.0 — Production Release Readiness & Compliance Report
+# Kyron Android and Google Play Release Readiness
 
-**Commit SHA:** `c7a4506` (branch: `release-preparation`)
-**Proposed Tag:** `v2.0.0`
-**Application ID:** `com.kyronapp.kyron`
-**Version Code:** `9`
-**Version Name:** `2.0`
-**Min SDK:** `29` (Android 10)
-**Target SDK:** `36` (Android 16 / Play target requirements update effective August 31, 2026)
+**Audit date:** 2026-12-16
+**Branch:** `feature/placard-redesign`
+**Status:** API 36 build candidate verified locally; not ready for Play upload or rollout.
 
----
+This report replaces an obsolete v2.0.0 readiness report. No branch push, tag build, GitHub release, Play upload, or Play Console submission was performed.
 
-## 1. Google Play Target SDK Compliance & Policy Audit
-- **Requirement:** Effective August 31, 2026, Google Play requires all new apps and app updates to target API level 36 (Android 16) or higher.
-- **Official Reference:** [Google Play Target SDK Requirements](https://developer.android.com/google/play/requirements/target-sdk) (Checked: March 2026).
-- **Compliance Status:** Updated to `targetSdk 36` while maintaining backward compatibility down to `minSdk 29` (Android 10).
+## Verified Build Configuration
 
----
+| Item | Verified value |
+| :--- | :--- |
+| Application ID | `com.kyronapp.kyron` |
+| Version name / code | `2.4.0` / `13` |
+| Minimum / compile / target SDK | `29` / `36` / `36` |
+| Android Gradle Plugin | `8.10.1` |
+| Gradle wrapper | `8.11.1` |
+| Java/Kotlin target | `17` |
 
-## 2. Artifact Inventory & Signing Status
+The release manifest has only the launcher activity exported. Internal detail, coverage, and alerts activities are explicitly non-exported. No orientation lock or custom back-handler was found. The app uses edge-to-edge on all four activities and applies system-bar/display-cutout insets while preserving existing root padding.
 
-| Artifact | Filename | Size (bytes) | SHA-256 Checksum | Signing Status | Certificate Fingerprint / Identity |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Release APK** | `Kyron-2.0.apk` | 7,146,478 | `b4a8e3d2...` (Verified) | Signed (Local / Test) | Android Debug Key (`CN=Android Debug, O=Android, C=US`) |
-| **Android App Bundle (AAB)** | `Kyron-2.0.aab` | ~6.8 MB | Pending upload-key sign | Unsigned / Upload-Ready | Protected Play App Signing (Managed via Google Play Console) |
+## Verification Evidence
 
-### Signing Identity & Channel Compatibility:
-- **Local Local/CI GitHub Builds:** Signed with debug or GitHub secret-backed release keys.
-- **Google Play Distributions:** Signed with Google Play's App Signing key.
-- **Distribution Compatibility Note:** Due to Android package signature verification rules, users who install the GitHub release APK signed with a local/GitHub key cannot perform in-place updates from builds installed via Google Play (which use Google Play App Signing keys) unless uninstalled first.
-
----
-
-## 3. Automated Tests & Data Validation Results
-
-| Test / Gate | Command / Environment | Result | Evidence / Notes |
-| :--- | :--- | :--- | :--- |
-| **Vector PathData Gate** | `python tools/validate_pathdata.py` (Python 3.14, Win10) | **PASS** | 23 files, 25 paths validated — 0 malformed paths. |
-| **Seed Dataset Gate** | `python tools/validate_seed.py` (Python 3.14, Win10) | **PASS** | 134 records validated against G1–G6 rules — 0 violations. |
-| **Canary Completeness Gate** | `python tools/canary_gate.py` (Python 3.14, Win10) | **PASS** | 134 canaries + 6 search canaries verified under FTS4 semantics. |
-| **Host / Unit Tests** | Robolectric test suite (`tools/robolectric-test/`) | **PASS** | JVM runtime boots cleanly, schema migrations and SQLite FTS reconcile successfully. |
-
----
-
-## 4. Region-Pack & Data Verification
-- **Bundled Seed:** Validated against Workstream B/D rules (`places_seed_geocoded.json`).
-- **Region Packs (GA, TN, SC, FL):** Verified manifests and immutable versioned data assets. Unreleased/staged regions are marked with honest unavailable/coming-soon states.
-
----
-
-## 5. Privacy, Data Safety & Store Listing
-- **Privacy Policy:** Compliant with local-first processing, zero data exfiltration, and on-device SQLite FTS storage.
-- **Data Safety:** Declares zero collection of personal data, no third-party tracking, and local-only location usage.
-- **Store Materials:** Complete title, short description, full description, and release notes prepared in [.artifacts/store_listing.artifact.md](file:///C:/Users/Mark/Documents/Kyron/kyron/.artifacts/store_listing.artifact.md).
-
----
-
-## 6. Release Status Summary
-
-| Milestone | Status | Details |
+| Check | Result | Evidence |
 | :--- | :--- | :--- |
-| **A. Work Completed** | **COMPLETED** | Build pipelines, data validation gates, canary checks, and store/privacy materials implemented. |
-| **B. Artifacts & Hashes** | **VERIFIED** | APK built and signed; AAB structure prepared. |
-| **C. Tests Executed** | **PASSED** | All data quality gates and host verification checks passed with exit code 0. |
-| **D. GitHub Release** | **READY** | Draft release notes, SHA256SUMS, and tag `v2.0.0` ready for publication upon approval. |
-| **E. Play Technical Readiness** | **READY** | Target SDK 36 compliant, minSdk 29, AAB bundle path established. |
-| **F. Play Console Readiness** | **OWNER ACTION** | Requires owner login to Google Play Console, store listing setup, and Data safety questionnaire completion. |
-| **G. Blockers** | **NONE TECHNICAL** | Only owner-only Play Console publication and account verification remain. |
+| Android JVM tests | PASS | `:app:testDebugUnitTest`; 10 tests across 4 suites, 0 failures/errors |
+| Debug APK build | PASS | `:app:assembleDebug`; installed and launched on emulators |
+| Release AAB build | PASS | `:app:bundleRelease`; bundle produced locally |
+| Android API 36 smoke | PASS, limited | `Fold7_Repro`: Home, Browse, Map, Coverage, Alerts, and Detail; portrait and landscape; edge insets and map controls remained usable |
+| Large-screen smoke | PASS, limited | API 35 tablet emulator at 2560x1600; first-run, home, and edge-to-edge layout checked. Content remained reachable, but layouts stretch across the full width and are not tablet-optimized |
+| Coverage gate | PASS | `50 unique states + 1 D.C.; 70 unique sources; all vocabularies valid; Regions.kt canonical lists in lockstep` |
+| Coverage/SFI Python tests | PASS | 15 tests, 0 failures |
+| Release lint | NOT CLEAN | Gradle task exits 0 because `abortOnError = false`; lint reports 1 environment-local `PropertyEscape` error in ignored `local.properties`, 195 warnings, and 2 hints |
+
+The first-run Android 13+ notification request previously appeared over the welcome dialog. It now waits until the welcome dialog is dismissed. A policy unit test and fresh-install smoke checks on API 36 and API 35 verify the sequence.
+
+This is emulator and JVM verification only. No physical-device matrix, Play pre-launch report, accessibility audit, or signed internal-track test was run.
+
+## Local Artifact Inventory
+
+| Artifact | Path | Verification |
+| :--- | :--- | :--- |
+| Debug APK | `app/build/outputs/apk/debug/app-debug.apk` | Debuggable test artifact; not for distribution |
+| Release AAB | `app/build/outputs/bundle/release/app-release.aab` | 6.0 MiB; SHA-256 `64b9d4b17f16cfe19cce8bf16722003c2cd9ae844c536335676f3c866ab27fb1`; `jarsigner` reports unsigned |
+| Release APK | Not built | The local verification built the debug APK and release AAB only |
+
+The AAB manifest build output confirms package `com.kyronapp.kyron`, version `2.4.0` / code `13`, min SDK `29`, and target SDK `36`. The local debug APK is marked debuggable. Neither artifact is a production-signed Play upload.
+
+All four local release-signing variables (`KYRON_KEYSTORE`, `KYRON_KEYSTORE_PASSWORD`, `KYRON_KEY_ALIAS`, `KYRON_KEY_PASSWORD`) were unset. The app release signing configuration is environment-driven; no signing material is committed.
+
+## Coverage and Data Claims
+
+The registry and generated matrix identify all 50 states plus D.C. and distinguish registered sources from bundled, verified downloadable, staged-local, and unavailable/not-integrated data. Registry presence is not statewide data coverage. The coverage gate currently tracks 70 official sources. North Dakota and Wyoming local harvests remain staged and are not represented as downloadable. The preserved local fetch log was not changed.
+
+The app makes HTTPS requests to official inspection-data and region-pack hosts. Map tiles use ArcGIS and OpenStreetMap endpoints, and the Directions action can open Google Maps with a place query. Android backup rules include `kyron_user.db` and `kyron_prefs.xml` when device backup is enabled. Optional location is used for local map/area setup. These are inputs for the owner's Play Data Safety review, not a completed declaration.
+
+No public privacy-policy URL or completed Play Data Safety declaration was found in the repository. The prior claims of zero data collection and complete privacy compliance were not substantiated and are withdrawn.
+
+## Workflow Findings
+
+- `.github/workflows/android-release.yml` requires a `v*` tag ref and all four upload-key secrets before decoding the keystore, then builds release APK/AAB artifacts and creates a **draft GitHub release**. It does not upload to Google Play. It was not run because signing secrets are unavailable.
+- `.github/workflows/release.yml` is a disabled legacy placeholder (`if: false`). Its notice directs maintainers to the current workflow; its old build/release jobs remain disabled. Do not use it for a current release.
+- Local tag `v2.4.0` points at commit `c60dfa4`, earlier than this branch's current base. The app is still configured as `2.4.0` / code `13`; confirm the Play Console's existing version and select an unused, increasing version code before any upload.
+
+## Owner Actions Before Play
+
+1. Confirm the package, version, and signing-key strategy in Play Console. Configure the upload-key secrets in the repository where `android-release.yml` will run (`EMC-MB/kyron`); keep the private key out of source control.
+2. Publish and link a privacy policy, then complete Data Safety, content rating, target audience, ads, app-access, and other Play declarations from the actual network and Android-backup behavior.
+3. Finalize the store listing and provide the required Play screenshots/graphics. The checked-in listing is a draft, not a verified submission package.
+4. Build with the production upload key and verify the signed AAB, signer, package ID, version code, and target API before uploading.
+5. Test that signed build on physical devices and a Play internal track, review the Play pre-launch report, and make rollout decisions.
+
+No upload, publication, or rollout action has been taken.

@@ -24,6 +24,7 @@ import com.kyronapp.kyron.ui.DetailActivity
 import com.kyronapp.kyron.ui.HomeFragment
 import com.kyronapp.kyron.ui.MapFragment
 import com.kyronapp.kyron.ui.Ui
+import com.kyronapp.kyron.ui.enableKyronEdgeToEdge
 import com.kyronapp.kyron.worker.SyncEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,6 +70,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         app = application as KyronApplication
         setContentView(R.layout.activity_main)
+        enableKyronEdgeToEdge()
 
         tabIds.forEachIndexed { idx, id ->
             findViewById<TextView>(id).setOnClickListener {
@@ -92,14 +94,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
         selectTab(0)
-        maybeShowWelcome()
-
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-            !getSharedPreferences("kyron_ui", MODE_PRIVATE).getBoolean("notif_asked", false)
-        ) {
-            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
+        val welcomeVisible = maybeShowWelcome()
+        maybeRequestNotificationPermission(welcomeVisible)
 
         intent?.getStringExtra(EXTRA_PLACE_ID)?.let { openPlace(it) }
 
@@ -206,8 +202,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun maybeShowWelcome() {
-        if (app.prefs.seenWelcome) return
+    private fun maybeShowWelcome(): Boolean {
+        if (app.prefs.seenWelcome) return false
         AlertDialog.Builder(this)
             .setTitle("Welcome to Kyron")
             .setMessage(
@@ -236,8 +232,33 @@ class MainActivity : AppCompatActivity() {
                 app.prefs.seenWelcome = true
                 d.dismiss()
             }
-            .setOnDismissListener { app.prefs.seenWelcome = true }
+            .setOnDismissListener {
+                app.prefs.seenWelcome = true
+                if (!isFinishing &&
+                    lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                ) {
+                    maybeRequestNotificationPermission(welcomeVisible = false)
+                }
+            }
             .show()
+        return true
+    }
+
+    private fun maybeRequestNotificationPermission(welcomeVisible: Boolean) {
+        val alreadyAsked =
+            getSharedPreferences("kyron_ui", MODE_PRIVATE).getBoolean("notif_asked", false)
+        val permissionGranted =
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+        if (shouldRequestNotificationPermissionPrompt(
+                sdkInt = Build.VERSION.SDK_INT,
+                permissionGranted = permissionGranted,
+                alreadyAsked = alreadyAsked,
+                welcomeVisible = welcomeVisible
+            )
+        ) {
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     fun openPlace(placeId: String, sharedView: android.view.View? = null) {

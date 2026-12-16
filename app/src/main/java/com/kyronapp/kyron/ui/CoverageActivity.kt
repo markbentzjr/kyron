@@ -76,6 +76,7 @@ class CoverageActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         app = application as KyronApplication
         setContentView(R.layout.activity_coverage)
+        enableKyronEdgeToEdge()
         findViewById<View>(R.id.cov_back).setOnClickListener { finish() }
         findViewById<Button>(R.id.cov_location_btn).setOnClickListener { onUseLocation() }
         findViewById<EditText>(R.id.cov_search).addTextChangedListener(object : TextWatcher {

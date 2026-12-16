@@ -36,6 +36,7 @@ class DetailActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         app = application as KyronApplication
         setContentView(R.layout.activity_detail)
+        enableKyronEdgeToEdge()
         placeId = intent?.getStringExtra(EXTRA_PLACE_ID)
         findViewById<View>(R.id.d_back).setOnClickListener { finish() }
         // Shared-element grow: the list placard flies here when the
