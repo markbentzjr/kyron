@@ -28,6 +28,8 @@ import sys
 import time
 import urllib.request
 
+from coverage_pipeline import render_matrix
+
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 REG = os.path.join(REPO, "app", "src", "main", "assets", "coverage",
@@ -126,6 +128,7 @@ def main():
         with open(REG, "w", encoding="utf-8") as f:
             json.dump(reg, f, ensure_ascii=False, indent=1)
         print("[registry] saved")
+        render_matrix(reg)
     else:
         print(f"[registry] NOT saved — {errors} region(s) failed "
               f"verification")

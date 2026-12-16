@@ -46,9 +46,9 @@ Pack published to the data-packs release; artifact downloaded and sha256-verifie
 
 ## Georgia (GA) — `us-ga`
 
-**Primary tier:** Pack built/declared — NOT verified downloadable · **Result model:** SCORE_100_HIGH · **Pack:** published (declared-only) · **Pack host:** unreachable-404 (checked 2026-10-22)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-Pack verified end-to-end in the rig and registered in-app; the publication is declared but the host returned HTTP 404 on 2026-10-22 (declared-only, not verified downloadable).
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (36,175 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -86,23 +86,23 @@ Statewide web front-end over county inspections.
 
 ## Mississippi (MS) — `us-ms`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** LETTER_GRADE · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** LETTER_GRADE · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-Letter grades only — the registry's Kyron model is LETTER_GRADE; numeric Alabama bands do NOT apply.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (16,444 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| ms-msdh | Mississippi State Department of Health | Statewide | html | partial | full-history | source-verified | 2026-10-13 | Letter grades A/B/C only (no numeric score); full inspection history per facility (apps.msdh.ms.gov/food/FacilityRecord.aspx). |
+| ms-msdh | Mississippi State Department of Health | Statewide | html | partial | full-history | pack-built | 2026-10-13 | Letter grades A/B/C only (no numeric score); full inspection history per facility (apps.msdh.ms.gov/food/FacilityRecord.aspx). |
 
 ## Virginia (VA) — `us-va`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-Violations-only jurisdiction — alerts are new-result notices, never threshold violations.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (20,976 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| va-vdh | Virginia Department of Health | Statewide (health districts) | html | full | some-history | source-verified | 2026-10-13 | Violations with critical/non-critical flags and corrective actions; no score or grade of any kind. |
+| va-vdh | Virginia Department of Health | Statewide (health districts) | html | full | some-history | pack-built | 2026-10-13 | Violations with critical/non-critical flags and corrective actions; no score or grade of any kind. |
 
 ## Arkansas (AR) — `us-ar`
 
@@ -116,29 +116,29 @@ In/out-of-compliance model.
 
 ## Louisiana (LA) — `us-la`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-Violation-based; icon ratings are jurisdiction presentation, not a numeric Kyron score.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (28,337 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| la-ldh | Louisiana Department of Health (EatSafe) | Statewide | html | full | some-history | source-verified | 2026-10-13 | Updated daily; violations (critical vs non-critical) + corrective actions; historically pelican-icon ratings rather than numbers. |
+| la-ldh | Louisiana Department of Health (EatSafe) | Statewide | html | full | some-history | pack-built | 2026-10-13 | Updated daily; violations (critical vs non-critical) + corrective actions; historically pelican-icon ratings rather than numbers. |
 
 ## Pennsylvania (PA) — `us-pa`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** PASS_FAIL · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-Pass/fail with published violation reports.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (985 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| pa-pda | Pennsylvania Department of Agriculture | Statewide (excl. some city/county programs) | html | full | some-history | source-verified | 2026-10-13 | Violations + inspector comments in full report view. |
+| pa-pda | Pennsylvania Department of Agriculture | Statewide (excl. some city/county programs) | html | full | some-history | pack-built | 2026-10-13 | Violations + inspector comments in full report view. |
 
 ## New York (NY) — `us-ny`
 
-**Primary tier:** Pack built/declared — NOT verified downloadable · **Result model:** PENALTY_LOW · **Pack:** built (staged-local) · **Artifact verified:** 2026-10-25
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PENALTY_LOW · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-NYC pack built + validated locally (penalty points + letter grade); upstate is county-fragmented.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (31,512 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -147,9 +147,9 @@ NYC pack built + validated locally (penalty points + letter grade); upstate is c
 
 ## Illinois (IL) — `us-il`
 
-**Primary tier:** Pack built/declared — NOT verified downloadable · **Result model:** PASS_FAIL · **Pack:** built (staged-local) · **Artifact verified:** 2026-10-25
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-Chicago pack built + validated locally (pass/fail); statewide coverage is county-by-county.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (14,704 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -170,20 +170,20 @@ San Francisco pack published to the data-packs release, artifact sha256-verified
 
 ## Massachusetts (MA) — `us-ma`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** PASS_FAIL · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
 
-Boston has a strong open dataset; the rest is municipal.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (11,409 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| ma-boston | City of Boston Inspectional Services | Boston | bulk-csv | full | full-history | source-verified | 2026-10-22 | Analyze Boston CKAN, daily refresh, per-violation rows with inspector comments (fetched 200 with data 2026-10-22). |
+| ma-boston | City of Boston Inspectional Services | Boston | bulk-csv | full | full-history | pack-built | 2026-10-22 | Analyze Boston CKAN, daily refresh, per-violation rows with inspector comments (fetched 200 with data 2026-10-22). |
 | ma-dph | Massachusetts DPH Food Protection Program | State-inspected facilities | html | unverified | unverified | blocked | 2026-10-22 | ~350 municipal health boards are the real publishers. — BLOCKER: Cognos JS report serves an empty body to non-browser fetches; municipal boards inpublish independently. |
 
 ## Washington (WA) — `us-wa`
 
-**Primary tier:** Pack built/declared — NOT verified downloadable · **Result model:** PENALTY_LOW · **Pack:** built (staged-local) · **Artifact verified:** 2026-10-25
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PENALTY_LOW · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-King County pack built + validated locally (penalty points + rating); statewide is fragmented.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (12,250 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -202,13 +202,13 @@ Statewide, scored, full history — top integration candidate; MHD adapter stage
 
 ## Wisconsin (WI) — `us-wi`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** PASS_FAIL · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-Dual-vendor state (DATCP + HealthSpace local agencies).
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (196 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| wi-datcp | Wisconsin DATCP (state-inspected facilities) | Statewide (state-inspected) | html | full | some-history | source-verified | 2026-10-22 | DATCP publishes directly (fetched 200 OK); ~130 agency-managed local health departments publish separately in HealthSpace. Generic MHD adapter (harvest/mhd) validated end-to-end 2026-11-16 — bounded proof pack: 196 places / 202 inspections / 495 violations, 0 unverified; full-history harvest pending. |
+| wi-datcp | Wisconsin DATCP (state-inspected facilities) | Statewide (state-inspected) | html | full | some-history | pack-built | 2026-10-22 | DATCP publishes directly (fetched 200 OK); ~130 agency-managed local health departments publish separately in HealthSpace. Generic MHD adapter (harvest/mhd) validated end-to-end 2026-11-16 — bounded proof pack: 196 places / 202 inspections / 495 violations, 0 unverified; full-history harvest pending. |
 
 ## Oklahoma (OK) — `us-ok`
 
@@ -222,9 +222,9 @@ Statewide form-based search on a legacy ASP.NET site.
 
 ## Vermont (VT) — `us-vt`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** SCORE_100_HIGH · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-Single-state agency; numeric score + violations; same platform family as SD/WY/PA.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (20 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -232,13 +232,13 @@ Single-state agency; numeric score + violations; same platform family as SD/WY/P
 
 ## South Dakota (SD) — `us-sd`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** PASS_FAIL · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-Statewide report platform; Sioux Falls separate.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (985 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| sd-doh | South Dakota Department of Health | Statewide (excl. Sioux Falls) | html | full | some-history | source-verified | 2026-10-22 | 'Food Safety 5.5' platform (fetched 200 OK); each inspection is a report/PDF; Sioux Falls inspects separately. |
+| sd-doh | South Dakota Department of Health | Statewide (excl. Sioux Falls) | html | full | some-history | pack-built | 2026-10-22 | 'Food Safety 5.5' platform (fetched 200 OK); each inspection is a report/PDF; Sioux Falls inspects separately. |
 
 ## Wyoming (WY) — `us-wy`
 
@@ -252,9 +252,9 @@ Statewide compliance platform minus a handful of local jurisdictions.
 
 ## Rhode Island (RI) — `us-ri`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-Statewide; reachable but JS-postback heavy.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (20 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -305,13 +305,14 @@ Austin pack published to the data-packs release, artifact sha256-verified 2026-1
 
 ## Michigan (MI) — `us-mi`
 
-**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
 
-State portal covers groceries only; restaurants are local agencies.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (8,017 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
 | mi-mdard | Michigan Dept. of Agriculture & Rural Development — MiSafe | Grocery/processor facilities ONLY (NOT restaurants) | html | full | full-history | blocked | 2026-10-22 | Do not count MiSafe as restaurant data; Kent County et al. are the real restaurant publishers. — BLOCKER: MiSafe (fetched 200 OK) explicitly EXCLUDES restaurants — those are inspected by ~45 local health agencies with their own portals. |
+| mi-detroit | Detroit Health Department — Environmental Health Services | City of Detroit | api | full | full-history | pack-built | 2026-11-18 | ArcGIS food_service_establishment_inspections (establishments, inspections, violations layers); 8,015 establishments fetched 2026-11-18. |
 
 ## Maryland (MD) — `us-md`
 
@@ -347,13 +348,13 @@ State page verified absent of portal; Minneapolis open data recommended next.
 
 ## Montana (MT) — `us-mt`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-State-endorsed vendor dashboard plus ~26 independent counties.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (278 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| mt-dphhs | Montana DPHHS Environmental Health & Food Safety | ~30 counties | html | partial | some-history | source-verified | 2026-10-22 | DPHHS page (fetched 200) links the state-endorsed myhealthdepartment.com/montana dashboard; ~26 other counties run their own. |
+| mt-dphhs | Montana DPHHS Environmental Health & Food Safety | ~30 counties | html | partial | some-history | pack-built | 2026-10-22 | DPHHS page (fetched 200) links the state-endorsed myhealthdepartment.com/montana dashboard; ~26 other counties run their own. |
 
 ## Nebraska (NE) — `us-ne`
 
@@ -419,20 +420,20 @@ County-run; Maricopa letter grades verified; no statewide search.
 
 ## Colorado (CO) — `us-co`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** PASS_FAIL · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-Shared state platform + Denver's own program; risk-index points, no 0–100 score.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (151 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| co-cdphe | Colorado CDPHE + delegated counties (shared platform) | Statewide (some counties opt out) | html | full | some-history | source-verified | 2026-10-22 | Fetched 200 OK (linked from CDPHE page; CDPHE plain fetch is 403). Results are Pass / Re-Inspection Required / Closed with risk-index points (Pass 0–49; Re-inspect 50–109; Closed 110+) — NOT a 0–100 score or letter grade. Generic MHD adapter (harvest/mhd) validated end-to-end 2026-11-16 — bounded proof pack: 151 places / 518 violations with native result text; full-history harvest pending. |
+| co-cdphe | Colorado CDPHE + delegated counties (shared platform) | Statewide (some counties opt out) | html | full | some-history | pack-built | 2026-10-22 | Fetched 200 OK (linked from CDPHE page; CDPHE plain fetch is 403). Results are Pass / Re-Inspection Required / Closed with risk-index points (Pass 0–49; Re-inspect 50–109; Closed 110+) — NOT a 0–100 score or letter grade. Generic MHD adapter (harvest/mhd) validated end-to-end 2026-11-16 — bounded proof pack: 151 places / 518 violations with native result text; full-history harvest pending. |
 | co-denver | Denver Department of Public Health & Environment | City & County of Denver | html | full | some-history | source-verified | 2026-10-22 | Fetched 200 OK. Inspections after 9/6/24 moved to Accela (aca-prod.accela.com/DENVER); Denver self-inspects. |
 
 ## Alaska (AK) — `us-ak`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
-State portal verified (safefood platform); Anchorage excluded.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (2,541 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -480,9 +481,9 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-16 (3
 
 ## Iowa (IA) — `us-ia`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
 
-Statewide agency; two live portals in an Oct 2026 transition.
+Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (8,659 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -510,13 +511,14 @@ Statewide search app; pass/fail via C/NC counts.
 
 ## Kentucky (KY) — `us-ky`
 
-**Primary tier:** Official-link-only / blocked · **Result model:** SCORE_100_HIGH · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
 
-County-fragmented (registry doc research).
+Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (5,118 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
 | ky-fragmented | Kentucky local health departments | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | Fragmented (verified in US registry doc 2026-10-13): Louisville, Lexington, Northern Kentucky, Jessamine and others publish their own scores/violations on different sites. |
+| ky-louisville | Louisville Metro Department of Public Health & Wellness | City of Louisville / Jefferson County (Louisville Metro) | api | unverified | latest-only | pack-built | 2026-11-18 | Louisville Metro KY FoodServiceData ArcGIS layer: 0-100 score and A/B/C grade per inspection, one year of inspections (5,118 establishments fetched 2026-11-18). No coordinates in the source. |
 
 ## Indiana (IN) — `us-in`
 
@@ -530,13 +532,14 @@ County-fragmented (registry doc research).
 
 ## Ohio (OH) — `us-oh`
 
-**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
 
-Local-district publication (registry doc research).
+Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (6,995 places).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
 | oh-odh | Ohio Department of Health + local health districts | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | Fragmented (registry doc 2026-10-13): a state database exists but public access is via ~local health districts, many on HealthSpace; many jurisdictions publish violations without an overall score. |
+| oh-cincinnati | City of Cincinnati Health Department — Food Safety Program | City of Cincinnati | api | full | full-history | pack-built | 2026-11-18 | Socrata rg6p-b3h3, per-violation rows with inspector comments; 347,668 rows fetched 2026-11-18. |
 
 ## District of Columbia (DC) — `us-dc`  (*federal district, not a state*)
 
@@ -551,10 +554,9 @@ Registered as a jurisdiction, explicitly NOT one of the 50 states.
 ## Tier tally (50 states, each assigned once)
 
 - Integrated (live in app): **1**
-- Pack downloadable (artifact verified): **8**
-- Pack built/declared — NOT verified downloadable: **4**
-- Source verified (no ingestion yet): **25**
-- Official-link-only / blocked: **12**
+- Pack downloadable (artifact verified): **28**
+- Source verified (no ingestion yet): **12**
+- Official-link-only / blocked: **9**
 - **States total: 50** (must equal 50)
 
 **Separate federal-district row:** District of Columbia (primary tier: Source verified (no ingestion yet)) — not counted above.

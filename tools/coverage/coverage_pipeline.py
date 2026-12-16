@@ -2,9 +2,12 @@
 """
 Kyron national coverage pipeline (LF-N nationwide expansion).
 
-Single source of truth for Kyron's nationwide coverage registry:
-  registry()          -> the structured registry data (all 50 US states +
-                         Washington, D.C. as a separate jurisdiction)
+Curated source definitions plus checked-in verified-pack state for Kyron's
+nationwide coverage registry:
+  registry()          -> merged registry data (all 50 US states +
+                         Washington, D.C. as a separate jurisdiction),
+                         preserving artifact promotions already recorded
+                         in the generated app asset
   write_json(path)    -> renders the app asset
                          app/src/main/assets/coverage/us_national_registry.json
   validate(path)      -> coverage gate: exactly 50 unique states + D.C.,
@@ -102,6 +105,46 @@ _CENTERS = {
     "WI": (44.79, -89.85), "WY": (43.00, -107.56),
     "DC": (38.90, -77.03),
 }
+
+
+PACK_STATE_FIELDS = (
+    "pack_status",
+    "pack_manifest_url",
+    "pack_availability",
+    "artifact_verified",
+    "pack_host_status",
+    "pack_host_checked",
+    "summary",
+)
+SOURCE_PACK_STATE_FIELDS = ("status", "refresh", "last_refresh")
+
+
+def preserve_verified_pack_state(rows):
+    """Carry artifact-verified promotions forward when rebuilding the asset."""
+    if not ASSET.exists():
+        return rows
+    previous = json.loads(ASSET.read_text(encoding="utf-8"))
+    previous_by_region = {
+        row["regionId"]: row for row in previous.get("jurisdictions", [])
+    }
+
+    for row in rows:
+        old = previous_by_region.get(row["regionId"])
+        if old is None or old.get("pack_availability", "none") == "none":
+            continue
+        for field in PACK_STATE_FIELDS:
+            if field in old:
+                row[field] = old[field]
+
+        old_sources = {source["id"]: source for source in old.get("sources", [])}
+        for source in row.get("sources", []):
+            old_source = old_sources.get(source["id"])
+            if old_source is None:
+                continue
+            for field in SOURCE_PACK_STATE_FIELDS:
+                if field in old_source:
+                    source[field] = old_source[field]
+    return rows
 
 
 # ---------------------------------------------------------------------------
@@ -902,7 +945,7 @@ def registry():
     ], jtype="federal-district",
         summary="Registered as a jurisdiction, explicitly NOT one of the 50 states.")
 # addTo=
-    return r
+    return preserve_verified_pack_state(r)
 
 
 def write_json() -> dict:
@@ -1082,11 +1125,11 @@ def gate(payload: dict) -> int:
     return 1
 
 
-def render_matrix(payload: dict) -> None:
+def render_matrix_text(payload: dict) -> str:
     lines = [
         "# Kyron National Coverage Matrix",
         "",
-        f"Generated from `tools/coverage/coverage_pipeline.py` on {date.today().isoformat()}.",
+        f"Generated from `tools/coverage/coverage_pipeline.py` on {payload['generated']}.",
         "",
         "**Status vocabulary (distinct, do not conflate):**",
         "- **integrated** — data ships in the app (bundled seed and/or live sync).",
@@ -1157,18 +1200,38 @@ def render_matrix(payload: dict) -> None:
         lines.append(f"**Separate federal-district row:** {d['name']} "
                      f"(primary tier: {primary_tier(d)}) — not counted above.")
     lines.append("")
-    MATRIX.write_text("\n".join(lines), encoding="utf-8")
+    return "\n".join(lines)
+
+
+def render_matrix(payload: dict) -> None:
+    MATRIX.write_text(render_matrix_text(payload), encoding="utf-8")
     print(f"matrix written -> {MATRIX}")
+
+
+def check_matrix(payload: dict) -> bool:
+    expected = render_matrix_text(payload)
+    try:
+        actual = MATRIX.read_text(encoding="utf-8")
+    except OSError:
+        actual = None
+    if actual != expected:
+        print("MATRIX STALE: run python tools/coverage/coverage_pipeline.py matrix")
+        return False
+    return True
 
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "build"
     if cmd == "build":
         payload = write_json()
+        render_matrix(payload)
         sys.exit(gate(payload))
     elif cmd == "gate":
         payload = json.loads(ASSET.read_text(encoding="utf-8"))
-        sys.exit(gate(payload))
+        result = gate(payload)
+        if not check_matrix(payload):
+            result = 1
+        sys.exit(result)
     elif cmd == "matrix":
         payload = json.loads(ASSET.read_text(encoding="utf-8"))
         render_matrix(payload)
