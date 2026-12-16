@@ -2,32 +2,32 @@
 
 ## Supported Versions
 
-Currently supported versions of Kyron will receive security updates as needed.
-
-| Version | Supported | Security Updates |
-|---------|-----------|------------------|
-| 2.0.x   | Yes       | Yes              |
-| 1.x     | No        | No               |
+Kyron does not publish a formal security-support window. The current source
+configuration is version `2.4.0`; verify the latest published release before
+installing and keep the app updated. Older versions have no support guarantee.
 
 ## Reporting a Vulnerability
 
 If you discover a security vulnerability in Kyron, please report it responsibly.
 
-**Do not open a public issue.** Instead, send your report privately to the project maintainer.
+**Do not open a public issue with vulnerability details.** Use GitHub's private
+vulnerability reporting for `markbentzjr/kyron` if it is enabled. Otherwise,
+contact the maintainer through their GitHub profile without posting details
+publicly.
 
 ### How to Report
 
-Send an email to the project maintainer with:
+Include:
 - A description of the vulnerability
 - Steps to reproduce the issue
 - Potential impact assessment
 - Any suggested fixes (if known)
 
-The maintainer will acknowledge receipt within 48 hours and provide an estimated timeline for investigation and fix.
+No response-time commitment is published.
 
 ### What to Expect
 
-- You will receive an acknowledgment of your report
+- The maintainer may acknowledge receipt and coordinate follow-up
 - The maintainer will validate the vulnerability
 - A fix will be developed and tested
 - A security advisory will be published
@@ -49,9 +49,9 @@ The maintainer will acknowledge receipt within 48 hours and provide an estimated
 
 ### Data Handling
 
-- **User data:** Do not log or transmit user data without explicit consent
+- **User data:** Keep favorites, alert rules, and preferences local unless a user explicitly exports them
 - **Sensitive logs:** Redact sensitive information from logs and error messages
-- **Local storage:** Use Android's secure storage mechanisms for sensitive data
+- **Local storage:** User data is stored in an app database and preferences. Android backup rules include the user database and preferences when device backup is enabled.
 
 ### Network Security
 
@@ -69,13 +69,13 @@ The maintainer will acknowledge receipt within 48 hours and provide an estimated
 
 ### Free/Open-Source Requirements
 
-Kyron's default experience maintains these security and privacy principles:
+The current app source has these observable properties:
 
 1. **No mandatory accounts:** All features work without sign-up
-2. **No telemetry:** No data collection or tracking without explicit consent
-3. **Local-first:** User data stays on device by default
-4. **No paid services:** Core functionality works without paid APIs
-5. **Transparent networking:** All network requirements are documented
+2. **No ads or analytics SDK found:** This is a source/dependency review, not a guarantee about third-party network logs
+3. **Local user store:** Favorites, alert rules, and preferences are stored locally; Android backup may transfer included data when enabled
+4. **Network requests:** The app retrieves public inspection data and region packs and requests map tiles
+5. **External directions:** The Directions action can open Google Maps with a place query
 
 ### API Key Policy
 
@@ -87,8 +87,8 @@ Kyron's default experience maintains these security and privacy principles:
 
 - **Official sources only:** Data comes from official health department websites
 - **Read-only access:** No modification of source data
-- **Rate limiting:** Scrapers respect rate limits (2 requests/second)
-- **User-agent:** Uses identifiable user-agent for transparency
+- App network requests also include region-pack hosts and map-tile providers
+- Source-specific pacing and availability vary; do not treat pipeline limits as a guarantee for every app request
 
 ### Android Permissions
 
@@ -96,12 +96,15 @@ Current permissions (from AndroidManifest.xml):
 - `INTERNET` - Fetching health department data
 - `ACCESS_NETWORK_STATE` - Checking connectivity
 - `POST_NOTIFICATIONS` - Alert notifications
-- `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` - User's home location for area alerts
+- `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` - Optional map centering, area-alert setup, and coverage suggestions
 - `WAKE_LOCK` - Background sync
 - `RECEIVE_BOOT_COMPLETED` - Sync scheduling
-- `FOREGROUND_SERVICE` - Background work
+- `FOREGROUND_SERVICE` - Present in the merged WorkManager manifest; current app workers do not call `setForeground`
 
-All permissions are justified and documented in the app's privacy policy.
+Location and notification access are optional at runtime. The repository does
+not currently contain a public privacy-policy URL or a completed Play Data
+Safety declaration. The owner must review permissions, backup behavior, source
+requests, map tiles, and external directions before Play submission.
 
 ### Data Storage
 
@@ -124,15 +127,16 @@ The build pipeline includes automated gates that prevent data quality issues:
 Kyron scrapes public health department websites. This approach:
 - Relies on page structure remaining stable
 - Could break if sources change their formats
-- Is mitigated by server-side monitoring and test fixtures
+- Is covered by local adapter tests where fixtures are available; this is not a guarantee that every source is monitored continuously
 
-### Future Cloud Backend
+### Current Third-Party Requests
 
-The project plans for optional cloud sync (accounts, cross-device sync). When implemented:
-- Will use a production-owned account (not personal test accounts)
-- Will follow Firebase/Supabase security best practices
-- Will maintain the local-first default experience
-- Will require privacy policy and account deletion mechanisms
+The app requests public inspection data and region packs over HTTPS. Map tiles
+are requested from ArcGIS and OpenStreetMap endpoints. Tapping Directions can
+open Google Maps with a place query. Map providers receive the requested tile
+coordinates and standard connection metadata. Optional location is used for
+local map/area setup; review its relationship to map requests in any Play Data
+Safety declaration.
 
 ### Third-Party Libraries
 
@@ -158,6 +162,8 @@ When a security vulnerability is fixed:
 
 ## Reaching the Maintainer
 
-For security-related questions or vulnerability reports, contact the project maintainer through the repository's issue tracker (for non-sensitive questions) or via private email (for vulnerabilities).
+For security-related questions, use the private vulnerability reporting
+channel described above when available. Do not include sensitive details in a
+public issue.
 
 For general security discussions or improvements, please open an issue with the "security" label.

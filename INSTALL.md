@@ -1,13 +1,19 @@
 # Installing Kyron on Android
 
-This guide explains how to download and install Kyron on your Android phone from GitHub releases.
+This guide covers direct installation of a signed APK from a published GitHub
+release. The app is not currently listed on Google Play. Do not distribute or
+install local debug builds as release artifacts.
 
 ## Quick Start
 
 1. Go to the [Kyron Releases page](https://github.com/markbentzjr/kyron/releases)
-2. Download the latest `Kyron-2.0.apk` file
+2. Download the `app-release.apk` asset from the latest published release
 3. Install the APK on your Android device
 4. Open Kyron and start browsing restaurant health scores
+
+If no published release has an APK asset, there is no release installer to
+download yet. Build outputs in this repository are not a substitute for a
+production-signed release.
 
 ## Detailed Instructions
 
@@ -19,8 +25,8 @@ This guide explains how to download and install Kyron on your Android phone from
 2. Navigate to: `https://github.com/markbentzjr/kyron/releases`
 3. Tap on the latest release (the one at the top with the highest version number)
 4. Scroll down to the "Assets" section
-5. Tap on `Kyron-2.0.apk` to download it
-6. Wait for the download to complete (file size is approximately 6-7 MB)
+5. Tap on `app-release.apk` to download it
+6. Wait for the download to complete; file size varies by release
 
 #### From Your Computer
 
@@ -28,8 +34,8 @@ This guide explains how to download and install Kyron on your Android phone from
 2. Navigate to: `https://github.com/markbentzjr/kyron/releases`
 3. Click on the latest release
 4. Scroll down to the "Assets" section
-5. Click on `Kyron-2.0.apk` to download it
-6. Transfer the APK file to your Android phone (USB cable, cloud storage, email, etc.)
+5. Click on `app-release.apk` to download it
+6. Transfer the APK file to your Android phone
 
 ### Step 2: Enable Installation from Unknown Sources
 
@@ -65,7 +71,7 @@ Before you can install the APK, you need to allow your phone to install apps fro
 
 1. Open your **Files** app (or **Downloads** app)
 2. Navigate to your **Downloads** folder
-3. Tap on `Kyron-2.0.apk`
+3. Tap on `app-release.apk`
 4. You may see a warning about installing from unknown sources - tap **Install anyway** or **Settings** to allow it
 5. Wait for the installation to complete
 6. Tap **Open** or **Done**
@@ -75,7 +81,7 @@ Before you can install the APK, you need to allow your phone to install apps fro
 1. Transfer the APK file to your phone (USB, cloud storage, email, etc.)
 2. On your phone, open your **Files** app
 3. Navigate to where you saved the APK
-4. Tap on `Kyron-2.0.apk`
+4. Tap on `app-release.apk`
 5. Follow the same installation steps as above
 
 ### Step 4: First Launch
@@ -102,7 +108,7 @@ Before you can install the APK, you need to allow your phone to install apps fro
 
 **Solution:**
 - Delete the downloaded APK and download it again
-- Make sure the download completed fully (check file size is ~6-7 MB)
+- Make sure the download completed fully and matches the release checksum
 - Try downloading from a different browser or from your computer
 
 ### "App not installed" error
@@ -152,16 +158,21 @@ Kyron requires the following permissions:
 - **Wake lock:** To run background sync when your phone is asleep
 - **Boot completed:** To schedule background sync after your phone restarts
 
-All permissions are justified and necessary for the app's functionality. Kyron does not collect, transmit, or sell your personal data.
+Notifications and location are optional. Permission prompts are shown by
+Android, and declining either permission leaves the rest of the app usable.
 
 ## Data Usage
 
-- **Initial download:** The APK is approximately 6-7 MB
-- **First launch:** The app loads bundled data (~8 MB) from the APK itself (no additional download)
-- **Background sync:** Approximately 1-2 MB every 12 hours when syncing with health department sources
-- **Map tiles:** Downloaded on demand when viewing the map (typically a few MB per area viewed)
+- Previously loaded inspection data can remain available offline. Refreshes,
+  region-pack downloads, and map tiles need an internet connection.
+- Background refresh is scheduled about every 12 hours, subject to Android's
+  background-work limits. The app has no in-app switch to disable this
+  schedule; use Android settings to restrict background data if needed.
+- Data use varies by selected region, source responses, and map area.
 
-Kyron is designed to work well even on limited data plans. You can disable background sync in the Alerts tab if you prefer to sync manually.
+Kyron requests inspection data from official source and pack hosts, and map
+tiles from third-party providers. Providers receive request metadata. Tapping
+Directions can open Google Maps with a place query.
 
 ## Updates
 
@@ -179,45 +190,38 @@ To uninstall Kyron:
 2. Tap **Uninstall**
 3. Confirm the uninstall
 
-**Note:** Uninstalling will delete all app data including your favorites and alert settings. Back up your data from the Alerts tab before uninstalling if you want to preserve it.
+**Note:** Uninstalling will delete app data including favorites and alert settings. Export a backup from the Account tab before uninstalling if you want to preserve it.
 
 ## Safety and Security
 
-### Is the APK safe to install?
+Download APKs only from a published release and verify its checksum and
+signing certificate against that release's notes. Source code is available at
+https://github.com/markbentzjr/kyron.
 
-Yes. The APK is built from the public source code on GitHub and does not contain:
-- Malware or spyware
-- Hidden trackers or analytics
-- Unnecessary permissions
-- Adware or monetization gates
+### Google Play availability
 
-You can verify the source code at: https://github.com/markbentzjr/kyron
+Kyron has not been submitted to Google Play from this release-readiness work.
+A local AAB is unsigned and is not suitable for Play upload. Play availability
+depends on the owner completing signing, privacy, Data Safety, listing, and
+review steps.
 
-### Why isn't Kyron on the Google Play Store?
+### Data and network use
 
-Kyron is currently distributed via GitHub because:
-- It's in active development and not yet ready for Play Store submission
-- Play Store submission requires a $25 one-time fee and additional compliance work
-- GitHub distribution allows for faster iteration and community feedback
+Kyron does not require an account. Inspection refreshes and region-pack
+downloads contact public-source hosts; map tiles come from ArcGIS and
+OpenStreetMap endpoints; Directions can open Google Maps. Those providers
+receive their requests and associated connection metadata. Favorites, alert
+rules, and preferences are stored locally, and Android backup may include the
+user database and preferences when enabled. A public privacy-policy URL and
+Play Data Safety declaration still need owner review.
 
-Future plans include Play Store submission once the app is more mature (see the [2.0 Blueprint](docs/Kyron-2.0-Blueprint.md)).
-
-### What data does Kyron collect?
-
-Kyron is designed to be privacy-focused and local-first:
-- All data is stored on your device
-- No accounts or sign-up required
-- No telemetry or analytics
-- No data is sent to third parties
-- Network access is only for fetching public health department data
-
-See the [Security Policy](SECURITY.md) for more details.
+See the [Security Policy](SECURITY.md) for the current source-level notes.
 
 ## System Requirements
 
 - **Android version:** 9.0 (API level 29) or later
 - **Storage:** 20-30 MB free space
-- **Internet:** Required for initial data sync and background updates (works offline after first sync)
+- **Internet:** Needed for refreshes, region-pack downloads, and map tiles; previously loaded data can remain available offline
 - **GPS:** Optional (for location-based alerts and map positioning)
 
 ## Getting Help
@@ -242,31 +246,31 @@ If you're a developer and want to build Kyron from source:
 2. Follow the build instructions in [CONTRIBUTING.md](CONTRIBUTING.md)
 3. Install the resulting APK on your device
 
-### F-Droid (Future)
+### Other app stores
 
-There are plans to submit Kyron to F-Droid, an open-source app repository. This would provide automatic updates through the F-Droid client app. Check the repository for updates on this.
+No F-Droid or other third-party app-store release is configured.
 
 ## Verification
 
-To verify the authenticity of the APK:
+To verify a published release APK:
 
-1. Check that the APK is signed with the Kyron debug key (this will change to a release key when ready for Play Store)
-2. Compare the file size with the size listed in the GitHub release
-3. Verify the APK's SHA-256 checksum (provided in the release notes) matches your downloaded file
+1. Compare the APK signer with the identity stated in the release notes
+2. Verify the APK's SHA-256 checksum (provided in the release notes) matches your downloaded file
+3. If the GitHub APK and Play build use different signing certificates, Android cannot update one installation with the other; uninstalling may be required when switching channels. Verify the certificates before switching.
 
 On Android, you can verify the signature with:
 ```bash
-apksigner verify --print-certs Kyron-2.0.apk
+apksigner verify --print-certs app-release.apk
 ```
 
 On Linux/Mac, you can check the SHA-256 with:
 ```bash
-shasum -a 256 Kyron-2.0.apk
+shasum -a 256 app-release.apk
 ```
 
 On Windows (PowerShell):
 ```powershell
-Get-FileHash Kyron-2.0.apk -Algorithm SHA256
+Get-FileHash app-release.apk -Algorithm SHA256
 ```
 
 ## What's Next?
@@ -275,9 +279,9 @@ After installing Kyron:
 
 1. **Browse restaurants:** Search for places or filter by county and score
 2. **Check the map:** See restaurant locations with color-coded score pins
-3. **Read violation details:** Tap a place to see why it got its score (Jefferson County only)
+3. **Read available details:** Tap a place to see its source-specific result and any violation details the publishing agency provides
 4. **Watch favorites:** Star places you care about to get alerts
 5. **Set up area alerts:** Get notified when new low scores appear near you
-6. **Explore other states:** Download region packs for Florida, Georgia, and more (from the Coverage tab)
+6. **Explore coverage:** Check each jurisdiction's status in the Coverage tab; registry listing does not mean data is integrated or downloadable
 
 For more information about Kyron's features, see the [README](README.md).

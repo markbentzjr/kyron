@@ -19,6 +19,10 @@ This report replaces an obsolete v2.0.0 readiness report. No branch push, tag bu
 
 The release manifest has only the launcher activity exported. Internal detail, coverage, and alerts activities are explicitly non-exported. No orientation lock or custom back-handler was found. The app uses edge-to-edge on all four activities and applies system-bar/display-cutout insets while preserving existing root padding.
 
+The merged manifest includes WorkManager's foreground-service support and
+`FOREGROUND_SERVICE` permission, but the app's current worker does not call
+`setForeground`. Include this permission in the owner's Play policy review.
+
 ## Verification Evidence
 
 | Check | Result | Evidence |
@@ -41,10 +45,10 @@ This is emulator and JVM verification only. No physical-device matrix, Play pre-
 | Artifact | Path | Verification |
 | :--- | :--- | :--- |
 | Debug APK | `app/build/outputs/apk/debug/app-debug.apk` | Debuggable test artifact; not for distribution |
-| Release AAB | `app/build/outputs/bundle/release/app-release.aab` | 6.0 MiB; SHA-256 `64b9d4b17f16cfe19cce8bf16722003c2cd9ae844c536335676f3c866ab27fb1`; `jarsigner` reports unsigned |
+| Release AAB | `app/build/outputs/bundle/release/app-release.aab` | 6,228,239 bytes; SHA-256 `ec933a3d6898c04a5687cb30e0376ae3577f6f6943b28fe12cc1a883f8c2efe5`; `jarsigner` reports unsigned |
 | Release APK | Not built | The local verification built the debug APK and release AAB only |
 
-The AAB manifest build output confirms package `com.kyronapp.kyron`, version `2.4.0` / code `13`, min SDK `29`, and target SDK `36`. The local debug APK is marked debuggable. Neither artifact is a production-signed Play upload.
+The AAB manifest build output confirms package `com.kyronapp.kyron`, version `2.4.0` / code `13`, min SDK `29`, and target SDK `36`. The local debug APK is marked debuggable and verifies with the Android debug certificate. The AAB ZIP integrity check passed, but it is unsigned. Neither artifact is a production-signed Play upload. The cached standalone bundletool jar could not run because its protobuf runtime dependency was absent; Gradle's generated bundle manifest and metadata were inspected instead.
 
 All four local release-signing variables (`KYRON_KEYSTORE`, `KYRON_KEYSTORE_PASSWORD`, `KYRON_KEY_ALIAS`, `KYRON_KEY_PASSWORD`) were unset. The app release signing configuration is environment-driven; no signing material is committed.
 
@@ -58,15 +62,15 @@ No public privacy-policy URL or completed Play Data Safety declaration was found
 
 ## Workflow Findings
 
-- `.github/workflows/android-release.yml` requires a `v*` tag ref and all four upload-key secrets before decoding the keystore, then builds release APK/AAB artifacts and creates a **draft GitHub release**. It does not upload to Google Play. It was not run because signing secrets are unavailable.
+- `.github/workflows/android-release.yml` requires a `v*` tag ref and all four upload-key secrets before decoding the keystore, then builds release APK/AAB artifacts and creates a **draft GitHub release**. A static regression test covers the guard. It does not upload to Google Play. It was not run because signing secrets are unavailable.
 - `.github/workflows/release.yml` is a disabled legacy placeholder (`if: false`). Its notice directs maintainers to the current workflow; its old build/release jobs remain disabled. Do not use it for a current release.
 - Local tag `v2.4.0` points at commit `c60dfa4`, earlier than this branch's current base. The app is still configured as `2.4.0` / code `13`; confirm the Play Console's existing version and select an unused, increasing version code before any upload.
 
 ## Owner Actions Before Play
 
 1. Confirm the package, version, and signing-key strategy in Play Console. Configure the upload-key secrets in the repository where `android-release.yml` will run (`EMC-MB/kyron`); keep the private key out of source control.
-2. Publish and link a privacy policy, then complete Data Safety, content rating, target audience, ads, app-access, and other Play declarations from the actual network and Android-backup behavior.
-3. Finalize the store listing and provide the required Play screenshots/graphics. The checked-in listing is a draft, not a verified submission package.
+2. Publish and link a privacy policy, then complete Data Safety, foreground-service, content rating, target audience, ads, app-access, and other Play declarations from the actual network and Android-backup behavior.
+3. Finalize the store listing and release notes, align `CHANGELOG.md` with the chosen version, and provide the required Play screenshots/graphics. The checked-in listing is a draft, not a verified submission package.
 4. Build with the production upload key and verify the signed AAB, signer, package ID, version code, and target API before uploading.
 5. Test that signed build on physical devices and a Play internal track, review the Play pre-launch report, and make rollout decisions.
 

@@ -1,14 +1,11 @@
-# Release workflow for Kyron APK
+# Retired legacy release placeholder for Kyron.
 #
-# This workflow builds and publishes the APK as a GitHub release artifact.
-# It is triggered manually or when a tag matching v*.*.* is pushed.
+# The build and GitHub release jobs below are intentionally disabled.
+# Current signed GitHub draft-artifact workflow: android-release.yml.
+# Neither workflow uploads to Google Play.
 #
-# NOTE: This workflow requires the build environment to be set up in CI
-# (Android SDK, Kotlin compiler, build directory structure) before it can
-# run end-to-end. Currently, this is a template for the release process.
-#
-# To enable: Update the "Build APK" job with the actual build steps from
-# app/build_manual.sh once the environment is set up.
+# Do not enable these legacy jobs without replacing their v2.0/manual-build
+# steps and reviewing the current signing and Play release requirements.
 
 name: Release
 
@@ -146,9 +143,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # Manual release preparation guide (always runs)
+  # Keep a concise note visible when this retired workflow is dispatched.
   release-guide:
-    name: Release Preparation Guide
+    name: Legacy Release Workflow Notice
     runs-on: ubuntu-latest
     if: always()
     steps:
@@ -157,38 +154,7 @@ jobs:
 
       - name: Display release instructions
         run: |
-          echo "================================================"
-          echo "Kyron Release Preparation Guide"
-          echo "================================================"
-          echo ""
-          echo "The automated release workflow is currently disabled"
-          echo "because the build environment needs to be set up in CI."
-          echo ""
-          echo "To create a release manually:"
-          echo ""
-          echo "1. Build the APK locally:"
-          echo "   cd app"
-          echo "   ./build_manual.sh"
-          echo ""
-          echo "2. Verify the APK:"
-          echo "   - Check the file size (should be ~6-7 MB)"
-          echo "   - Install on a test device"
-          echo "   - Run through core flows"
-          echo ""
-          echo "3. Create a git tag:"
-          echo "   git tag -a v2.0.1 -m 'Release v2.0.1'"
-          echo "   git push origin v2.0.1"
-          echo ""
-          echo "4. Create a GitHub release:"
-          echo "   - Go to GitHub > Releases > Draft a new release"
-          echo "   - Select the tag you just pushed"
-          echo "   - Upload the APK (app/Kyron-2.0.apk)"
-          echo "   - Add release notes from CHANGELOG.md"
-          echo "   - Publish the release"
-          echo ""
-          echo "5. Update documentation:"
-          echo "   - Verify INSTALL.md has the latest instructions"
-          echo "   - Update README.md if needed"
-          echo ""
-          echo "For detailed installation instructions, see INSTALL.md"
-          echo "================================================"
+          echo "This legacy workflow is disabled and must not be used for releases."
+          echo "See .github/workflows/android-release.yml for signed GitHub draft artifacts."
+          echo "That workflow does not upload to Google Play."
+          echo "Play signing, declarations, listing, and rollout remain owner actions."
