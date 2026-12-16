@@ -1243,7 +1243,7 @@
      "website": "https://data.detroitmi.gov/pages/restaurant-inspections",
      "violations": "full",
      "history": "full-history",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "SCORE_100_HIGH",
      "status": "pack-built",
      "verified": "2026-11-18",
      "blocker": "",

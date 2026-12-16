@@ -161,6 +161,17 @@ class CoveragePipelineTest(unittest.TestCase):
         source = next(s for s in rebuilt["sources"] if s["id"] == "il-chicago")
         self.assertEqual("pack-built", source["status"])
 
+    def test_detroit_source_uses_its_native_numeric_result_model(self):
+        michigan = next(
+            row for row in coverage_pipeline.registry() if row["state"] == "MI"
+        )
+        detroit = next(
+            source for source in michigan["sources"] if source["id"] == "mi-detroit"
+        )
+
+        self.assertEqual("VIOLATIONS_ONLY", michigan["result_model"])
+        self.assertEqual("SCORE_100_HIGH", detroit["result_model"])
+
 
 if __name__ == "__main__":
     unittest.main()

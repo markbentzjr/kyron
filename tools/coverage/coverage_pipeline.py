@@ -672,7 +672,7 @@ def registry():
         src("mi-detroit", "Detroit Health Department — Environmental Health Services",
             "City of Detroit", "api",
             "https://data.detroitmi.gov/pages/restaurant-inspections",
-            "full", "full-history", "pack-built", "VIOLATIONS_ONLY",
+            "full", "full-history", "pack-built", "SCORE_100_HIGH",
             verified="2026-11-18", refresh="Harvest pipeline harvest/opendata",
             last_refresh="2026-11-18",
             notes="ArcGIS food_service_establishment_inspections (establishments, "
