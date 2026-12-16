@@ -61,6 +61,19 @@ class AndroidReleaseWorkflowTests(unittest.TestCase):
         self.assertNotIn("--clobber", release_step)
         self.assertIn("Refusing to overwrite an existing published release", release_step)
 
+    def test_release_build_decodes_and_validates_the_keystore_alias(self):
+        content = WORKFLOW.read_text(encoding="utf-8")
+
+        self.assertIn(
+            "python3 tools/decode_release_keystore.py \"$RUNNER_TEMP/upload.jks\"",
+            content,
+        )
+        self.assertIn(
+            'keytool -list -keystore "$RUNNER_TEMP/upload.jks"',
+            content,
+        )
+        self.assertIn('-alias "$KYRON_KEY_ALIAS"', content)
+
 
 if __name__ == "__main__":
     unittest.main()
