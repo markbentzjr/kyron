@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated": "2026-11-16",
+ "generated": "2026-12-16",
  "license_note": "Registry data describes OFFICIAL public sources; it carries no restaurant records, scores, or violations.",
  "jurisdiction_types": {
   "state": "one of the 50 states",
@@ -293,7 +293,7 @@
      "agency": "Mississippi State Department of Health",
      "coverage": "Statewide",
      "access": "html",
-     "website": "https://apps.msdh.ms.gov/food/",
+     "website": "https://msdh.ms.gov/page/43,0,231,203.html",
      "violations": "partial",
      "history": "full-history",
      "result_model": "LETTER_GRADE",
@@ -404,7 +404,7 @@
      "agency": "Louisiana Department of Health (EatSafe)",
      "coverage": "Statewide",
      "access": "html",
-     "website": "https://la.healthinspections.us/",
+     "website": "https://eatsafe.la.gov/",
      "violations": "full",
      "history": "some-history",
      "result_model": "VIOLATIONS_ONLY",
@@ -933,12 +933,12 @@
    "name": "Wyoming",
    "type": "state",
    "result_model": "PASS_FAIL",
-   "summary": "Statewide compliance platform minus a handful of local jurisdictions.",
-   "pack_status": "none",
+   "summary": "Partial local routine-inspection pack; geocodes unresolved and not downloadable.",
+   "pack_status": "built",
    "pack_manifest_url": null,
-   "pack_availability": "none",
+   "pack_availability": "staged-local",
    "artifact_verified": "",
-   "pack_host_status": "",
+   "pack_host_status": "not-published",
    "pack_host_checked": "",
    "center": {
     "lat": 43.0,
@@ -948,7 +948,7 @@
     {
      "id": "wy-wda",
      "agency": "Wyoming Department of Agriculture — Consumer Health Services",
-     "coverage": "Statewide (excl. 5 local jurisdictions)",
+     "coverage": "WDA-administered areas; excludes local health departments in Laramie, Natrona, Sublette, Sweetwater and Teton Counties, and the City of Laramie",
      "access": "html",
      "website": "https://wda.safefoodinspection.com/Inspection/PublicInspectionSearch.aspx",
      "violations": "full",
@@ -956,11 +956,11 @@
      "result_model": "PASS_FAIL",
      "status": "source-verified",
      "verified": "2026-10-22",
-     "blocker": "",
-     "restrictions": "",
+     "blocker": "Automated search returned no parseable results on 2026-12-16; refresh remains paused.",
+     "restrictions": "Routine inspections only; follow-up and other inspection types are not included. No redistribution terms verified; address-level geocodes are unresolved.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "'Food Safety 5.5' platform (fetched 200 OK); in/out-of-compliance with violation explanation; excludes Laramie, Natrona, Sublette, Sweetwater, Teton + City of Laramie."
+     "notes": "'Food Safety 5.5' public portal; source-native In/Out values and violation explanations are preserved. Local data pack is staged only and is not downloadable."
     }
    ]
   },
@@ -1553,12 +1553,12 @@
    "name": "North Dakota",
    "type": "state",
    "result_model": "VIOLATIONS_ONLY",
-   "summary": "Unverified in this pass; platform-family membership suspected only.",
-   "pack_status": "none",
+   "summary": "Partial local violations-only pack for the state program and five portal-listed local units; geocodes unresolved and not downloadable.",
+   "pack_status": "built",
    "pack_manifest_url": null,
-   "pack_availability": "none",
+   "pack_availability": "staged-local",
    "artifact_verified": "",
-   "pack_host_status": "",
+   "pack_host_status": "not-published",
    "pack_host_checked": "",
    "center": {
     "lat": 47.47,
@@ -1567,20 +1567,20 @@
    "sources": [
     {
      "id": "nd-doh",
-     "agency": "North Dakota Department of Health & Human Services (local food programs)",
-     "coverage": "Statewide",
-     "access": "official-link-only",
-     "website": "https://www.hhs.nd.gov/food-beverage/",
-     "violations": "unverified",
-     "history": "unverified",
+     "agency": "North Dakota Health & Human Services — Food and Lodging",
+     "coverage": "State program + five local health units exposed by the portal",
+     "access": "html",
+     "website": "https://fims.doh.nd.gov/Web/Inspection/PublicInspectionSearch.aspx",
+     "violations": "full",
+     "history": "some-history",
      "result_model": "VIOLATIONS_ONLY",
-     "status": "official-link-only",
-     "verified": "",
-     "blocker": "",
-     "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
+     "status": "source-verified",
+     "verified": "2026-11-17",
+     "blocker": "Automated search returned no parseable results on 2026-12-16; refresh remains paused.",
+     "restrictions": "The portal says only the two most recent inspection reports are available online and lists five local units; other jurisdictions are absent. No redistribution terms verified; address-level geocodes are unresolved.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Not fetch-verified in the LF-N research pass; ND is expected to ride the 'Food Safety 5.5' platform family alongside SD/VT/WY/IL/IA but that is UNCONFIRMED — verify before integration work."
+     "notes": "Real inspection pages were fetched and normalized into a local staged pack. No numeric score is published; violation narratives are preserved. The pack is not downloadable."
     }
    ]
   },

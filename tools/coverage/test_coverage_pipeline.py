@@ -33,11 +33,16 @@ class CoveragePipelineTest(unittest.TestCase):
         for current in asset["jurisdictions"]:
             if current["pack_availability"] == "none":
                 continue
+            fields = (
+                tuple(field for field in pack_fields if field != "summary")
+                if current["pack_availability"] == "staged-local"
+                else pack_fields
+            )
             with self.subTest(region=current["regionId"]):
                 rebuilt = generated_by_region[current["regionId"]]
                 self.assertEqual(
-                    {key: current.get(key) for key in pack_fields},
-                    {key: rebuilt.get(key) for key in pack_fields},
+                    {key: current.get(key) for key in fields},
+                    {key: rebuilt.get(key) for key in fields},
                 )
 
     def test_check_matrix_rejects_stale_generated_content(self):
@@ -47,6 +52,114 @@ class CoveragePipelineTest(unittest.TestCase):
             matrix.write_text("stale content\n", encoding="utf-8")
             with patch.object(coverage_pipeline, "MATRIX", matrix):
                 self.assertFalse(coverage_pipeline.check_matrix(payload))
+
+    def test_sfi_local_packs_are_staged_and_scoped_honestly(self):
+        rows = {
+            row["state"]: row for row in coverage_pipeline.registry()
+        }
+        for state, source_id in (("ND", "nd-doh"), ("WY", "wy-wda")):
+            with self.subTest(state=state):
+                row = rows[state]
+                source = next(
+                    s for s in row["sources"] if s["id"] == source_id
+                )
+                self.assertEqual("built", row["pack_status"])
+                self.assertEqual("staged-local", row["pack_availability"])
+                self.assertIsNone(row["pack_manifest_url"])
+                self.assertEqual("", row["artifact_verified"])
+                self.assertEqual("not-published", row["pack_host_status"])
+                self.assertEqual("source-verified", source["status"])
+                self.assertIn("Partial", row["summary"])
+                self.assertIn("not downloadable", row["summary"])
+
+        nd_source = next(
+            s for s in rows["ND"]["sources"] if s["id"] == "nd-doh"
+        )
+        self.assertIn("PublicInspectionSearch.aspx", nd_source["website"])
+        self.assertIn("five local health units", nd_source["coverage"])
+
+        wy_source = next(
+            s for s in rows["WY"]["sources"] if s["id"] == "wy-wda"
+        )
+        self.assertIn("City of Laramie", wy_source["coverage"])
+        self.assertIn("Routine inspections only", wy_source["restrictions"])
+
+    def test_registry_generation_keeps_city_pack_sources(self):
+        generated = {
+            source["id"]: source
+            for row in coverage_pipeline.registry()
+            for source in row["sources"]
+        }
+        self.assertTrue(
+            {"mi-detroit", "ky-louisville", "oh-cincinnati"} <= generated.keys()
+        )
+        for source_id in (
+            "mi-detroit",
+            "ky-louisville",
+            "oh-cincinnati",
+            "il-chicago",
+        ):
+            with self.subTest(source=source_id):
+                self.assertEqual("pack-built", generated[source_id]["status"])
+
+    def test_registry_generation_matches_checked_in_source_ids(self):
+        asset = json.loads(coverage_pipeline.ASSET.read_text(encoding="utf-8"))
+        checked_in = {
+            source["id"]
+            for row in asset["jurisdictions"]
+            for source in row["sources"]
+        }
+        generated = {
+            source["id"]
+            for row in coverage_pipeline.registry()
+            for source in row["sources"]
+        }
+        self.assertEqual(checked_in, generated)
+
+    def test_matrix_omits_blank_host_check_date(self):
+        matrix = coverage_pipeline.render_matrix_text(
+            {
+                "generated": "2026-12-16",
+                "jurisdictions": coverage_pipeline.registry(),
+            }
+        )
+        self.assertIn("Pack host:** not-published", matrix)
+        self.assertNotIn("not-published (checked )", matrix)
+
+    def test_staged_local_metadata_does_not_override_curated_source_status(self):
+        payload = json.loads(coverage_pipeline.ASSET.read_text(encoding="utf-8"))
+        nd = next(row for row in payload["jurisdictions"] if row["state"] == "ND")
+        nd["summary"] = "stale staged summary"
+        nd_source = next(s for s in nd["sources"] if s["id"] == "nd-doh")
+        nd_source["status"] = "pack-built"
+        with tempfile.TemporaryDirectory() as temp_dir:
+            asset = Path(temp_dir) / "registry.json"
+            asset.write_text(json.dumps(payload), encoding="utf-8")
+            with patch.object(coverage_pipeline, "ASSET", asset):
+                rebuilt = next(
+                    row for row in coverage_pipeline.registry()
+                    if row["state"] == "ND"
+                )
+
+        source = next(s for s in rebuilt["sources"] if s["id"] == "nd-doh")
+        self.assertNotEqual("stale staged summary", rebuilt["summary"])
+        self.assertEqual("source-verified", source["status"])
+
+    def test_curated_chicago_source_remains_pack_built_without_promotion(self):
+        payload = json.loads(coverage_pipeline.ASSET.read_text(encoding="utf-8"))
+        il = next(row for row in payload["jurisdictions"] if row["state"] == "IL")
+        il["pack_availability"] = "none"
+        with tempfile.TemporaryDirectory() as temp_dir:
+            asset = Path(temp_dir) / "registry.json"
+            asset.write_text(json.dumps(payload), encoding="utf-8")
+            with patch.object(coverage_pipeline, "ASSET", asset):
+                rebuilt = next(
+                    row for row in coverage_pipeline.registry()
+                    if row["state"] == "IL"
+                )
+
+        source = next(s for s in rebuilt["sources"] if s["id"] == "il-chicago")
+        self.assertEqual("pack-built", source["status"])
 
 
 if __name__ == "__main__":

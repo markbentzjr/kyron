@@ -194,7 +194,8 @@ def build_state(key, cfg):
             "_ekey": ekey,
             "n": name, "a": e["address"].strip(),
             "c": (e["city"] or "").strip(), "z": (e["zip"] or "")[:5],
-            "ct": (newest_e.get("jurisdiction") or "").strip(),
+            # The portal's "Jurisdiction" field names an agency, not a county.
+            "ct": "",
             "st": cfg["state"], "jur": cfg["jur"],
             "src": cfg["source_id"], "du": cfg["url"],
             "lat": None, "lng": None,

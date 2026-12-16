@@ -133,6 +133,9 @@ def preserve_verified_pack_state(rows):
         if old is None or old.get("pack_availability", "none") == "none":
             continue
         for field in PACK_STATE_FIELDS:
+            if (field == "summary"
+                    and old.get("pack_availability") == "staged-local"):
+                continue
             if field in old:
                 row[field] = old[field]
 
@@ -142,6 +145,9 @@ def preserve_verified_pack_state(rows):
             if old_source is None:
                 continue
             for field in SOURCE_PACK_STATE_FIELDS:
+                if (field == "status"
+                        and old.get("pack_availability") == "staged-local"):
+                    continue
                 if field in old_source:
                     source[field] = old_source[field]
     return rows
@@ -546,14 +552,23 @@ def registry():
 
     add("WY", "Wyoming", "PASS_FAIL", [
         src("wy-wda", "Wyoming Department of Agriculture — Consumer Health Services",
-            "Statewide (excl. 5 local jurisdictions)", "html",
+            "WDA-administered areas; excludes local health departments in "
+            "Laramie, Natrona, Sublette, Sweetwater and Teton Counties, and "
+            "the City of Laramie", "html",
             "https://wda.safefoodinspection.com/Inspection/PublicInspectionSearch.aspx",
             "full", "some-history", "source-verified", "PASS_FAIL",
             verified="2026-10-22",
-            notes="'Food Safety 5.5' platform (fetched 200 OK); in/out-of-compliance "
-                  "with violation explanation; excludes Laramie, Natrona, Sublette, "
-                  "Sweetwater, Teton + City of Laramie."),
-    ], summary="Statewide compliance platform minus a handful of local jurisdictions.")
+            blocker="Automated search returned no parseable results on 2026-12-16; "
+                    "refresh remains paused.",
+            restrictions="Routine inspections only; follow-up and other inspection "
+                         "types are not included. No redistribution terms verified; "
+                         "address-level geocodes are unresolved.",
+            notes="'Food Safety 5.5' public portal; source-native In/Out values and "
+                  "violation explanations are preserved. Local data pack is staged "
+                  "only and is not downloadable."),
+    ], pack="built", host="not-published",
+       summary="Partial local routine-inspection pack; geocodes unresolved and "
+               "not downloadable.")
 
     add("RI", "Rhode Island", "VIOLATIONS_ONLY", [
         src("ri-ridoh", "Rhode Island Department of Health — Center for Food Protection",
@@ -654,7 +669,16 @@ def registry():
                     "inspected by ~45 local health agencies with their own portals.",
             notes="Do not count MiSafe as restaurant data; Kent County et al. are the real "
                   "restaurant publishers."),
-    ], summary="State portal covers groceries only; restaurants are local agencies.")
+        src("mi-detroit", "Detroit Health Department — Environmental Health Services",
+            "City of Detroit", "api",
+            "https://data.detroitmi.gov/pages/restaurant-inspections",
+            "full", "full-history", "pack-built", "VIOLATIONS_ONLY",
+            verified="2026-11-18", refresh="Harvest pipeline harvest/opendata",
+            last_refresh="2026-11-18",
+            notes="ArcGIS food_service_establishment_inspections (establishments, "
+                  "inspections, violations layers); 8,015 establishments fetched "
+                  "2026-11-18."),
+    ], summary="State portal covers groceries only; Detroit has a staged local dataset.")
 
     add("MD", "Maryland", "VIOLATIONS_ONLY", [
         src("md-montgomery", "Montgomery County", "Montgomery County", "api",
@@ -747,16 +771,23 @@ def registry():
     ], summary="Records-on-request at state level; city of Albuquerque has a lookup.")
 
     add("ND", "North Dakota", "VIOLATIONS_ONLY", [
-        src("nd-doh", "North Dakota Department of Health & Human Services (local food programs)", "Statewide", "official-link-only",
-            "https://www.hhs.nd.gov/food-beverage/",
-            "unverified", "unverified", "official-link-only", "VIOLATIONS_ONLY",
-            verified="",
-            restrictions="No reproducible automated access verified; official link "
-                         "only — NOT integrated restaurant data.",
-            notes="Not fetch-verified in the LF-N research pass; ND is expected to ride "
-                  "the 'Food Safety 5.5' platform family alongside SD/VT/WY/IL/IA but "
-                  "that is UNCONFIRMED — verify before integration work."),
-    ], summary="Unverified in this pass; platform-family membership suspected only.")
+        src("nd-doh", "North Dakota Health & Human Services — Food and Lodging",
+            "State program + five local health units exposed by the portal", "html",
+            "https://fims.doh.nd.gov/Web/Inspection/PublicInspectionSearch.aspx",
+            "full", "some-history", "source-verified", "VIOLATIONS_ONLY",
+            verified="2026-11-17",
+            blocker="Automated search returned no parseable results on 2026-12-16; "
+                    "refresh remains paused.",
+            restrictions="The portal says only the two most recent inspection reports "
+                         "are available online and lists five local units; other "
+                         "jurisdictions are absent. No redistribution terms verified; "
+                         "address-level geocodes are unresolved.",
+            notes="Real inspection pages were fetched and normalized into a local "
+                  "staged pack. No numeric score is published; violation narratives "
+                  "are preserved. The pack is not downloadable."),
+    ], pack="built", host="not-published",
+       summary="Partial local violations-only pack for the state program and five "
+               "portal-listed local units; geocodes unresolved and not downloadable.")
 
     add("WV", "West Virginia", "VIOLATIONS_ONLY", [
         link_only("wv-oehs", "WV Bureau for Public Health — Office of Environmental Health Services",
@@ -910,7 +941,15 @@ def registry():
                   "Fragmented (verified in US registry doc 2026-10-13): Louisville, "
                   "Lexington, Northern Kentucky, Jessamine and others publish their own "
                   "scores/violations on different sites."),
-    ], summary="County-fragmented (registry doc research).")
+        src("ky-louisville", "Louisville Metro Department of Public Health & Wellness",
+            "City of Louisville / Jefferson County (Louisville Metro)", "api",
+            "https://louvue.com/", "unverified", "latest-only", "pack-built",
+            "SCORE_100_HIGH", verified="2026-11-18",
+            refresh="Harvest pipeline harvest/opendata", last_refresh="2026-11-18",
+            notes="Louisville Metro KY FoodServiceData ArcGIS layer: 0-100 score and "
+                  "A/B/C grade per inspection, one year of inspections (5,118 "
+                  "establishments fetched 2026-11-18). No coordinates in the source."),
+    ], summary="County-fragmented; Louisville data is staged locally.")
 
     add("IN", "Indiana", "VIOLATIONS_ONLY", [
         link_only("in-fragmented", "Indiana local health departments",
@@ -925,7 +964,14 @@ def registry():
                   "Fragmented (registry doc 2026-10-13): a state database exists but "
                   "public access is via ~local health districts, many on HealthSpace; "
                   "many jurisdictions publish violations without an overall score."),
-    ], summary="Local-district publication (registry doc research).")
+        src("oh-cincinnati", "City of Cincinnati Health Department — Food Safety Program",
+            "City of Cincinnati", "api",
+            "https://data.cincinnati-oh.gov/d/rg6p-b3h3", "full", "full-history",
+            "pack-built", "VIOLATIONS_ONLY", verified="2026-11-18",
+            refresh="Harvest pipeline harvest/opendata", last_refresh="2026-11-18",
+            notes="Socrata rg6p-b3h3, per-violation rows with inspector comments; "
+                  "347,668 rows fetched 2026-11-18."),
+    ], summary="Local-district publication; Cincinnati data is staged locally.")
 
     # D.C. — a federal district, NOT a state. Registered as its own type.
     add("DC", "District of Columbia", "VIOLATIONS_ONLY", [
@@ -968,7 +1014,10 @@ def write_json() -> dict:
         "jurisdictions": registry(),
     }
     ASSET.parent.mkdir(parents=True, exist_ok=True)
-    ASSET.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    ASSET.write_text(
+        json.dumps(payload, indent=1, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
     return payload
 
 
@@ -1156,10 +1205,17 @@ def render_matrix_text(payload: dict) -> str:
         flag = "" if j["type"] == "state" else "  (*federal district, not a state*)"
         lines.append(f"## {j['name']} ({j['state']}) — `{j['regionId']}`{flag}")
         lines.append("")
+        host_label = ""
+        if j.get("pack_host_status"):
+            host_checked = (
+                f" (checked {j['pack_host_checked']})"
+                if j.get("pack_host_checked")
+                else ""
+            )
+            host_label = f" · **Pack host:** {j['pack_host_status']}{host_checked}"
         lines.append(f"**Primary tier:** {primary_tier(j)} · **Result model:** {j['result_model']}"
                      f" · **Pack:** {j['pack_status']} ({j.get('pack_availability', 'none')})"
-                     + (f" · **Pack host:** {j['pack_host_status']} (checked {j['pack_host_checked']})"
-                        if j.get("pack_host_status") else "")
+                     + host_label
                      + (f" · **Artifact verified:** {j['artifact_verified']}"
                         if j.get("artifact_verified") else ""))
         if j.get("summary"):

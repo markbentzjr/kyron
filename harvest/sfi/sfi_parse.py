@@ -115,6 +115,18 @@ def _inspection_cells(row_html, header_n):
     return cells, texts
 
 
+def _header_index(headers, names):
+    normalized = {header.strip().casefold(): i for i, header in enumerate(headers)}
+    return next(
+        (normalized[name] for name in names if name in normalized),
+        None,
+    )
+
+
+def _cell_text(texts, index):
+    return texts[index] if index is not None and index < len(texts) else ""
+
+
 def _row_controls(row_html):
     vm = _LNK_VIOL.search(row_html)
     viol_uid = next((g for g in (vm.groups() if vm else ()) if g), None)
@@ -138,6 +150,14 @@ def parse_results_page(html_text):
                 re.match(r"<tr[^>]*>\s*<th", row_html):
             headers = [_text(c) for c in TH_RE.findall(row_html)]
             continue
+        date_index = _header_index(
+            headers, ("most recent inspection", "inspection date", "date")
+        )
+        type_index = _header_index(headers, ("inspection type", "type"))
+        result_index = _header_index(
+            headers, ("compliance", "result", "disposition", "score", "grade")
+        )
+        jurisdiction_index = _header_index(headers, ("jurisdiction",))
         nam = _NAMEADDR.search(attrs)
         cells, texts = _inspection_cells(row_html, len(headers))
         if len(cells) < 3:
@@ -173,13 +193,10 @@ def parse_results_page(html_text):
             street = " ".join(addr_segs)
         address = " ".join(addr_segs)
         ctl = _row_controls(row_html)
-        latest = {"date": _mdy(texts[1] if len(texts) > 1 else ""),
-                  "type": texts[2] if len(texts) > 2 else "",
-                  "result": texts[3] if len(texts) > 3 else "",
-                  "jurisdiction": (texts[4] if len(texts) > 4 and
-                                   len(headers) > 4 and
-                                   headers[4].lower() == "jurisdiction"
-                                   else ""),
+        latest = {"date": _mdy(_cell_text(texts, date_index)),
+                  "type": _cell_text(texts, type_index),
+                  "result": _cell_text(texts, result_index),
+                  "jurisdiction": _cell_text(texts, jurisdiction_index),
                   **ctl}
         nested = _extract_table(row_html,
                                 r'[^"]*gvPastInspections_\d+')

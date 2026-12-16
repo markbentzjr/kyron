@@ -138,6 +138,51 @@ def log_fetch(log_path, rel, url, body):
         f.write(line)
 
 
+def write_search_page(path, page_html):
+    """Save a page, keeping the first pre-resume snapshot if it changes."""
+    path = os.fspath(path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if os.path.exists(path):
+        with open(path, encoding="utf-8", errors="replace") as f:
+            previous = f.read()
+        if previous == page_html:
+            return False
+        backup = path + ".pre_resume"
+        if not os.path.exists(backup):
+            with open(backup, "w", encoding="utf-8") as f:
+                f.write(previous)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(page_html)
+    return True
+
+
+def _complete_window_result(result):
+    rows = result.get("rows", 0) if isinstance(result, dict) else 0
+    records_found = result.get("records_found") if isinstance(result, dict) else None
+    if records_found is None:
+        has_results = rows > 0
+    elif records_found == 0:
+        has_results = rows == 0
+    else:
+        has_results = records_found > 0 and rows > 0
+    return (
+        isinstance(result, dict)
+        and not result.get("error")
+        and not result.get("split")
+        and not result.get("detail_errors", 0)
+        and has_results
+    )
+
+
+def window_is_complete(marker_path):
+    try:
+        with open(marker_path, encoding="utf-8") as f:
+            result = json.load(f)
+    except (OSError, ValueError):
+        return False
+    return _complete_window_result(result)
+
+
 def mdy(d):
     return d.strftime("%m/%d/%Y")
 
@@ -186,6 +231,16 @@ RECORDS_FOUND = re.compile(r"(\d+)\s+record\(s\)\s+found", re.I)
 SERVER_CAP = 500
 
 
+def _search_response_valid(page_html, row_count):
+    found = RECORDS_FOUND.search(page_html)
+    if found is None:
+        return row_count > 0
+    records_found = int(found.group(1))
+    if records_found == 0:
+        return row_count == 0
+    return row_count > 0
+
+
 class WindowOverflow(Exception):
     """The portal hard-caps every query at 500 records (verified
     2026-11-17 across five states). A capped window must be split —
@@ -207,16 +262,26 @@ def fetch_window(sess, cfg, raw, work, log_path, wfrom, wto, do_details):
     if found and int(found.group(1)) >= SERVER_CAP and wto > wfrom:
         raise WindowOverflow(
             f"{wkey}: {found.group(1)} records hits the 500 cap")
+    first_page = parse_results_page(page_html)
+    if not _search_response_valid(page_html, len(first_page["rows"])):
+        raise RuntimeError(
+            f"{wkey}: search response had no result count or parseable rows"
+        )
     log_fetch(log_path, f"search/{wkey}/p001.html", sess.base,
               page_html.encode())
-    with open(os.path.join(wdir, "p001.html"), "w",
-              encoding="utf-8") as fh:
-        fh.write(page_html)
-    stats = {"window": wkey, "pages": 1, "rows": 0, "viol_pages": 0,
-             "pdfs": 0, "detail_errors": 0}
+    write_search_page(os.path.join(wdir, "p001.html"), page_html)
+    stats = {
+        "window": wkey, "pages": 1, "rows": 0, "viol_pages": 0,
+        "pdfs": 0, "detail_errors": 0,
+        "records_found": int(found.group(1)) if found else None,
+    }
     current = page_html
     for pno in range(1, MAX_PAGES_PER_WINDOW + 1):
         page = parse_results_page(current)
+        if not _search_response_valid(current, len(page["rows"])):
+            raise RuntimeError(
+                f"{wkey}/p{pno:03d}: page had no result count or parsed rows"
+            )
         stats["rows"] += len(page["rows"])
         if do_details:
             seq_keys = ",".join(
@@ -237,9 +302,9 @@ def fetch_window(sess, cfg, raw, work, log_path, wfrom, wto, do_details):
         current = sess.post(f)
         rel = f"search/{wkey}/p{pno + 1:03d}.html"
         log_fetch(log_path, rel, sess.base, current.encode())
-        with open(os.path.join(wdir, f"p{pno + 1:03d}.html"), "w",
-                  encoding="utf-8") as fh:
-            fh.write(current)
+        write_search_page(
+            os.path.join(wdir, f"p{pno + 1:03d}.html"), current
+        )
         stats["pages"] = pno + 1
     return stats
 
@@ -359,7 +424,7 @@ def main():
             wfrom, wto = queue.pop(0)
             wkey = f"{wfrom.isoformat()}_{wto.isoformat()}"
             done_mark = os.path.join(work, f"window_{wkey}.done")
-            if os.path.exists(done_mark):
+            if window_is_complete(done_mark):
                 continue
             try:
                 st = fetch_window(sess, cfg, raw, work, log_path,
@@ -374,7 +439,7 @@ def main():
             except Exception as e:  # noqa: BLE001
                 st = {"window": wkey, "error": str(e)[:200]}
             wstats.append(st)
-            if not st.get("split"):
+            if _complete_window_result(st):
                 with open(done_mark, "w", encoding="utf-8") as f:
                     json.dump(st, f, indent=1)
             print(f"[{key}] {st}", flush=True)

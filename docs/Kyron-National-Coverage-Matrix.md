@@ -1,6 +1,6 @@
 # Kyron National Coverage Matrix
 
-Generated from `tools/coverage/coverage_pipeline.py` on 2026-11-16.
+Generated from `tools/coverage/coverage_pipeline.py` on 2026-12-16.
 
 **Status vocabulary (distinct, do not conflate):**
 - **integrated** — data ships in the app (bundled seed and/or live sync).
@@ -242,13 +242,13 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (9
 
 ## Wyoming (WY) — `us-wy`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** PASS_FAIL · **Pack:** none (none)
+**Primary tier:** Pack built/declared — NOT verified downloadable · **Result model:** PASS_FAIL · **Pack:** built (staged-local) · **Pack host:** not-published
 
-Statewide compliance platform minus a handful of local jurisdictions.
+Partial local routine-inspection pack; geocodes unresolved and not downloadable.
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| wy-wda | Wyoming Department of Agriculture — Consumer Health Services | Statewide (excl. 5 local jurisdictions) | html | full | some-history | source-verified | 2026-10-22 | 'Food Safety 5.5' platform (fetched 200 OK); in/out-of-compliance with violation explanation; excludes Laramie, Natrona, Sublette, Sweetwater, Teton + City of Laramie. |
+| wy-wda | Wyoming Department of Agriculture — Consumer Health Services | WDA-administered areas; excludes local health departments in Laramie, Natrona, Sublette, Sweetwater and Teton Counties, and the City of Laramie | html | full | some-history | source-verified | 2026-10-22 | 'Food Safety 5.5' public portal; source-native In/Out values and violation explanations are preserved. Local data pack is staged only and is not downloadable. — BLOCKER: Automated search returned no parseable results on 2026-12-16; refresh remains paused. |
 
 ## Rhode Island (RI) — `us-ri`
 
@@ -388,13 +388,13 @@ Records-on-request at state level; city of Albuquerque has a lookup.
 
 ## North Dakota (ND) — `us-nd`
 
-**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Pack built/declared — NOT verified downloadable · **Result model:** VIOLATIONS_ONLY · **Pack:** built (staged-local) · **Pack host:** not-published
 
-Unverified in this pass; platform-family membership suspected only.
+Partial local violations-only pack for the state program and five portal-listed local units; geocodes unresolved and not downloadable.
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| nd-doh | North Dakota Department of Health & Human Services (local food programs) | Statewide | official-link-only | unverified | unverified | official-link-only | — | Not fetch-verified in the LF-N research pass; ND is expected to ride the 'Food Safety 5.5' platform family alongside SD/VT/WY/IL/IA but that is UNCONFIRMED — verify before integration work. |
+| nd-doh | North Dakota Health & Human Services — Food and Lodging | State program + five local health units exposed by the portal | html | full | some-history | source-verified | 2026-11-17 | Real inspection pages were fetched and normalized into a local staged pack. No numeric score is published; violation narratives are preserved. The pack is not downloadable. — BLOCKER: Automated search returned no parseable results on 2026-12-16; refresh remains paused. |
 
 ## West Virginia (WV) — `us-wv`
 
@@ -555,8 +555,9 @@ Registered as a jurisdiction, explicitly NOT one of the 50 states.
 
 - Integrated (live in app): **1**
 - Pack downloadable (artifact verified): **28**
-- Source verified (no ingestion yet): **12**
-- Official-link-only / blocked: **9**
+- Source verified (no ingestion yet): **11**
+- Pack built/declared — NOT verified downloadable: **2**
+- Official-link-only / blocked: **8**
 - **States total: 50** (must equal 50)
 
 **Separate federal-district row:** District of Columbia (primary tier: Source verified (no ingestion yet)) — not counted above.
