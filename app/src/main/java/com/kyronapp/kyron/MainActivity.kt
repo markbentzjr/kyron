@@ -63,8 +63,14 @@ class MainActivity : AppCompatActivity() {
     ) { getSharedPreferences("kyron_ui", MODE_PRIVATE).edit().putBoolean("notif_asked", true).apply() }
 
     private val locationPermission = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted -> if (granted) useMyLocation() }
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { granted ->
+        if (LocationPermissionPolicy.canUseLocation(
+                fineGranted = granted[Manifest.permission.ACCESS_FINE_LOCATION] == true,
+                coarseGranted = granted[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+            )
+        ) useMyLocation()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -301,19 +307,28 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun requestLocation() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
+        if (LocationPermissionPolicy.canUseLocation(
+                fineGranted = ContextCompat.checkSelfPermission(
+                    this, Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED,
+                coarseGranted = ContextCompat.checkSelfPermission(
+                    this, Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+            )
         ) {
             useMyLocation()
         } else {
-            locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+            locationPermission.launch(LocationPermissionPolicy.requestPermissions())
         }
     }
 
     private fun useMyLocation() {
         try {
             val lm = getSystemService(LOCATION_SERVICE) as LocationManager
-            val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            val fineGranted = ContextCompat.checkSelfPermission(
+                this, Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+            val providers = LocationPermissionPolicy.providers(fineGranted)
             val loc = providers.firstNotNullOfOrNull { p ->
                 runCatching { lm.getLastKnownLocation(p) }.getOrNull()
             }

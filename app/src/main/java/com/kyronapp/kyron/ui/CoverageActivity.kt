@@ -18,6 +18,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.kyronapp.kyron.KyronApplication
+import com.kyronapp.kyron.LocationPermissionPolicy
 import com.kyronapp.kyron.R
 import com.kyronapp.kyron.data.PackManifest
 import com.kyronapp.kyron.data.Regions
@@ -69,8 +70,14 @@ class CoverageActivity : AppCompatActivity() {
     private val liveProbe = HashMap<String, Boolean>()
 
     private val locationPermission = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted -> if (granted) proposeFromLocation() }
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { granted ->
+        if (LocationPermissionPolicy.canUseLocation(
+                fineGranted = granted[Manifest.permission.ACCESS_FINE_LOCATION] == true,
+                coarseGranted = granted[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+            )
+        ) proposeFromLocation()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -604,21 +611,30 @@ class CoverageActivity : AppCompatActivity() {
     // -------------------------------------------------------------- GPS
 
     private fun onUseLocation() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
+        if (LocationPermissionPolicy.canUseLocation(
+                fineGranted = ContextCompat.checkSelfPermission(
+                    this, Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED,
+                coarseGranted = ContextCompat.checkSelfPermission(
+                    this, Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+            )
         ) {
             proposeFromLocation()
         } else {
-            locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+            locationPermission.launch(LocationPermissionPolicy.requestPermissions())
         }
     }
 
     /** GPS proposes; the user disposes. Nothing here ever switches the
      *  region without an explicit tap on a confirmation. */
     private fun proposeFromLocation() {
+        val fineGranted = ContextCompat.checkSelfPermission(
+            this, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
         val loc = try {
             val lm = getSystemService(LOCATION_SERVICE) as LocationManager
-            listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            LocationPermissionPolicy.providers(fineGranted)
                 .firstNotNullOfOrNull { p -> runCatching { lm.getLastKnownLocation(p) }.getOrNull() }
         } catch (e: SecurityException) {
             null

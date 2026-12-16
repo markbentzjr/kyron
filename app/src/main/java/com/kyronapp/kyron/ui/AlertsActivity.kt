@@ -28,6 +28,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import com.kyronapp.kyron.KyronApplication
+import com.kyronapp.kyron.LocationPermissionPolicy
 import com.kyronapp.kyron.R
 import kotlin.math.roundToInt
 import java.text.DateFormat
@@ -53,8 +54,14 @@ class AlertsActivity : AppCompatActivity() {
     ) { bind() }
 
     private val locationPermission = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted -> if (granted) useMyLocation() }
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { granted ->
+        if (LocationPermissionPolicy.canUseLocation(
+                fineGranted = granted[Manifest.permission.ACCESS_FINE_LOCATION] == true,
+                coarseGranted = granted[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+            )
+        ) useMyLocation()
+    }
 
     companion object {
         val HOME_PRESETS = listOf(
@@ -214,12 +221,18 @@ class AlertsActivity : AppCompatActivity() {
             })
         }
         findViewById<Button>(R.id.use_location).setOnClickListener {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
-                PackageManager.PERMISSION_GRANTED
+            if (LocationPermissionPolicy.canUseLocation(
+                    fineGranted = ContextCompat.checkSelfPermission(
+                        this, Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED,
+                    coarseGranted = ContextCompat.checkSelfPermission(
+                        this, Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                )
             ) {
                 useMyLocation()
             } else {
-                locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                locationPermission.launch(LocationPermissionPolicy.requestPermissions())
             }
         }
 
@@ -273,7 +286,10 @@ class AlertsActivity : AppCompatActivity() {
     private fun useMyLocation() {
         try {
             val lm = getSystemService(LOCATION_SERVICE) as LocationManager
-            val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            val fineGranted = ContextCompat.checkSelfPermission(
+                this, Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+            val providers = LocationPermissionPolicy.providers(fineGranted)
             val loc = providers.firstNotNullOfOrNull { p ->
                 runCatching { lm.getLastKnownLocation(p) }.getOrNull()
             }
