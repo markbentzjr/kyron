@@ -17,6 +17,16 @@ internal object MapMarkerClusterer {
 
     private data class Cell(val x: Int, val y: Int)
 
+    fun <T> shouldShowMemberPicker(
+        points: List<Point<T>>,
+        canZoomIn: Boolean
+    ): Boolean {
+        if (points.size < 2) return false
+        if (!canZoomIn) return true
+        val first = points.first()
+        return points.all { it.x == first.x && it.y == first.y }
+    }
+
     fun <T> cluster(points: List<Point<T>>, minSpacingPx: Float): List<Group<T>> {
         require(minSpacingPx.isFinite() && minSpacingPx > 0f)
         require(points.all { it.x.isFinite() && it.y.isFinite() })

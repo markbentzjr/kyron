@@ -15,6 +15,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.kyronapp.kyron.KyronApplication
@@ -42,15 +43,15 @@ import org.osmdroid.views.overlay.Marker
 
 /**
  * Map (LF-3, Presentation Spec section 3): viewport-based loading with
- * grid clustering, replacing the old home-anchored scan-and-truncate-500.
+ * screen-space clustering, replacing the old home-anchored scan-and-truncate-500.
  *
  *  - The catalog is queried by the VISIBLE bounding box (SQLite lat/lng
  *    index), never scanned whole; queries re-run on camera idle only.
  *  - Only places with a real, accepted address-level geocode are pinned
  *    (LF-1). Places without one stay in Browse/detail with address text —
  *    no centroid ever poses as a restaurant again.
- *  - Pins cluster by projected screen-space distance; a cluster badge
- *    shows the count and is colored by its WORST member's score band.
+ *  - Pins cluster by projected screen-space distance; cluster badges
+ *    show the count and remain selectable when zoom cannot separate them.
  *  - One tap on a pin opens the bottom-sheet place card (Spec 4.1 Peek);
  *    the Browse search (ExploreState) filters the map too — one query
  *    drives both surfaces.
@@ -430,8 +431,6 @@ class MapFragment : Fragment() {
         }
     }
 
-    private data class Cluster(val representative: Place, val members: List<Place>)
-
     private fun render(places: List<Place>) {
         val mv = mapView ?: return
         mv.overlays.removeAll(mv.overlays.filterIsInstance<Marker>())
@@ -458,7 +457,7 @@ class MapFragment : Fragment() {
                 mv.overlays.add(pinMarker(members.first()))
             } else {
                 clusterCount++
-                mv.overlays.add(clusterMarker(Cluster(group.representative.value, members)))
+                mv.overlays.add(clusterMarker(group))
             }
         }
         val overlaysClipped = groups.size > MAX_OVERLAYS
@@ -742,15 +741,7 @@ class MapFragment : Fragment() {
     /** Highlight the tapped pin (filled pill, raised above others) and
      *  open the place card. The previous selection reverts. */
     private fun selectPin(m: Marker, p: Place) {
-        selectedMarker?.let { old ->
-            old.relatedObject?.let { oldPlace ->
-                if (oldPlace is Place) old.icon = pillIcon(
-                    "pin",
-                    if (oldPlace.hasNumericScore) oldPlace.score.toString() else oldPlace.badgeText,
-                    pinFill(oldPlace), big = false, selected = false
-                )
-            }
-        }
+        clearSelectedMarker()
         m.relatedObject = p
         selectedMarker = m
         m.icon = pillIcon(
@@ -777,9 +768,25 @@ class MapFragment : Fragment() {
         }
     }
 
-    private fun clusterMarker(cluster: Cluster): Marker {
+    private fun clearSelectedMarker() {
+        selectedMarker?.let { marker ->
+            (marker.relatedObject as? Place)?.let { place ->
+                marker.icon = pillIcon(
+                    "pin",
+                    if (place.hasNumericScore) place.score.toString() else place.badgeText,
+                    pinFill(place), big = false, selected = false
+                )
+            }
+        }
+        selectedMarker = null
+        mapView?.invalidate()
+    }
+
+    private fun clusterMarker(group: MapMarkerClusterer.Group<Place>): Marker {
         val mv = mapView!!
-        val scored = cluster.members.filter { it.hasNumericScore }
+        val members = group.members.map { it.value }
+        val representative = group.representative.value
+        val scored = members.filter { it.hasNumericScore }
         // "Worst" is model-relative: on a 0–100 scale the LOWEST score is
         // worst; on a penalty scale the HIGHEST penalty is worst. Members
         // may even mix sources with different scales — each is judged by
@@ -796,28 +803,61 @@ class MapFragment : Fragment() {
         val ringColor = if (worst != Place.NO_SCORE) {
             bandColor(worst, worstModel)
         } else {
-            toneColor(cluster.members.maxOfOrNull { it.resultTone } ?: 0)
+            toneColor(members.maxOfOrNull { it.resultTone } ?: 0)
         }
         val marker = Marker(mv)
         marker.id = "__cluster__"
-        marker.position = GeoPoint(cluster.representative.lat!!, cluster.representative.lng!!)
-        marker.icon = clusterIcon(cluster.members.size, ringColor)
+        marker.position = GeoPoint(representative.lat!!, representative.lng!!)
+        marker.icon = clusterIcon(members.size, ringColor)
         marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
         marker.title = if (worst != Place.NO_SCORE) {
-            if (penaltyScale) "${cluster.members.size} places — highest penalty $worst"
-            else "${cluster.members.size} places — lowest score $worst"
+            if (penaltyScale) "${members.size} places — highest penalty $worst"
+            else "${members.size} places — lowest score $worst"
         } else {
-            "${cluster.members.size} places"
+            "${members.size} places"
         }
         marker.setOnMarkerClickListener { _, _ ->
-            // Zoom is the drill-down (Spec 3.2): animate into the cluster.
-            mv.controller.animateTo(
-                GeoPoint(cluster.representative.lat!!, cluster.representative.lng!!)
-            )
-            mv.controller.setZoom(mv.zoomLevelDouble + 2.0)
+            if (MapMarkerClusterer.shouldShowMemberPicker(group.members, mv.canZoomIn())) {
+                showClusterMemberPicker(members)
+            } else {
+                // Zoom is the primary drill-down. At co-located pixels or max
+                // zoom, the member picker keeps every place individually selectable.
+                mv.controller.animateTo(GeoPoint(representative.lat!!, representative.lng!!))
+                mv.controller.setZoom(mv.zoomLevelDouble + 2.0)
+            }
             true
         }
         return marker
+    }
+
+    private fun showClusterMemberPicker(members: List<Place>) {
+        val places = members.sortedWith(
+            compareBy<Place> { it.name }.thenBy { it.city }.thenBy { it.id }
+        )
+        val labels = places.map { place ->
+            buildList {
+                add(place.name)
+                val address = listOf(place.address, place.city)
+                    .filter(String::isNotBlank)
+                    .joinToString(", ")
+                if (address.isNotBlank()) add(address)
+                if (place.badgeText.isNotBlank()) add(place.badgeText)
+            }.joinToString(" · ")
+        }.toTypedArray()
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Choose a place at this location")
+            .setItems(labels) { _, index ->
+                val place = places.getOrNull(index) ?: return@setItems
+                clearSelectedMarker()
+                val point = place.lat?.let { lat ->
+                    place.lng?.let { lng -> GeoPoint(lat, lng) }
+                }
+                if (point != null) mapView?.controller?.animateTo(point)
+                showSheet(place)
+            }
+            .setNegativeButton("Close", null)
+            .show()
     }
 
     // ---------------------------------------------------------------- sheet
@@ -885,16 +925,7 @@ class MapFragment : Fragment() {
     }
 
     private fun hideSheet() {
-        selectedMarker?.let { m ->
-            (m.relatedObject as? Place)?.let { p ->
-                m.icon = pillIcon(
-                    "pin",
-                    if (p.hasNumericScore) p.score.toString() else p.badgeText,
-                    pinFill(p), big = false, selected = false
-                )
-            }
-        }
-        selectedMarker = null
+        clearSelectedMarker()
         selected = null
         mapView?.invalidate()
         val s = sheet ?: return

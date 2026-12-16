@@ -1,6 +1,8 @@
 package com.kyronapp.kyron.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MapMarkerClustererTest {
@@ -41,6 +43,43 @@ class MapMarkerClustererTest {
         assertEquals(
             forward.map { it.representative.id },
             reversed.map { it.representative.id }
+        )
+    }
+
+    @Test
+    fun unseparableClustersOfferMemberSelection() {
+        val coincident = listOf(
+            MapMarkerClusterer.Point(10f, 10f, "a", PlaceRef("a")),
+            MapMarkerClusterer.Point(10f, 10f, "b", PlaceRef("b"))
+        )
+        val nearby = listOf(
+            MapMarkerClusterer.Point(10f, 10f, "a", PlaceRef("a")),
+            MapMarkerClusterer.Point(80f, 10f, "b", PlaceRef("b"))
+        )
+
+        assertTrue(
+            MapMarkerClusterer.shouldShowMemberPicker(
+                coincident,
+                canZoomIn = true
+            )
+        )
+        assertFalse(
+            MapMarkerClusterer.shouldShowMemberPicker(
+                nearby,
+                canZoomIn = true
+            )
+        )
+        assertTrue(
+            MapMarkerClusterer.shouldShowMemberPicker(
+                nearby,
+                canZoomIn = false
+            )
+        )
+        assertFalse(
+            MapMarkerClusterer.shouldShowMemberPicker(
+                nearby.take(1),
+                canZoomIn = false
+            )
         )
     }
 }
