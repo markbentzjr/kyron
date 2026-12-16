@@ -108,7 +108,7 @@ Before you can install the APK, you need to allow your phone to install apps fro
 
 **Solution:**
 - Delete the downloaded APK and download it again
-- Make sure the download completed fully and matches the release checksum
+- Make sure the download completed fully and matches the APK entry in the release's `SHA256SUMS` asset
 - Try downloading from a different browser or from your computer
 
 ### "App not installed" error
@@ -194,8 +194,9 @@ To uninstall Kyron:
 
 ## Safety and Security
 
-Download APKs only from a published release and verify its checksum and
-signing certificate against that release's notes. Source code is available at
+Download APKs only from a published release. Verify the checksum against the
+attached `SHA256SUMS` asset and the signing certificate against the release
+notes. Source code is available at
 https://github.com/markbentzjr/kyron.
 
 ### Google Play availability
@@ -255,7 +256,7 @@ No F-Droid or other third-party app-store release is configured.
 To verify a published release APK:
 
 1. Compare the APK signer with the identity stated in the release notes
-2. Verify the APK's SHA-256 checksum (provided in the release notes) matches your downloaded file
+2. Verify the APK's SHA-256 checksum against the `app-release.apk` entry in the attached `SHA256SUMS` asset
 3. If the GitHub APK and Play build use different signing certificates, Android cannot update one installation with the other; uninstalling may be required when switching channels. Verify the certificates before switching.
 
 On Android, you can verify the signature with:
@@ -263,12 +264,13 @@ On Android, you can verify the signature with:
 apksigner verify --print-certs app-release.apk
 ```
 
-On Linux/Mac, you can check the SHA-256 with:
+On Linux/Mac, verify the APK against the downloaded `SHA256SUMS` asset with:
 ```bash
-shasum -a 256 app-release.apk
+grep ' app-release.apk$' SHA256SUMS | shasum -a 256 -c -
 ```
 
-On Windows (PowerShell):
+On Windows (PowerShell), compare the hash to the first column of the
+`app-release.apk` line in `SHA256SUMS`:
 ```powershell
 Get-FileHash app-release.apk -Algorithm SHA256
 ```

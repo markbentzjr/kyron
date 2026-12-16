@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Dense map pins cluster in screen space; co-located and max-zoom clusters
+  offer a member picker so every place remains selectable.
+- Location setup accepts approximate access when users decline precise
+  location, using the network provider for coarse-only grants.
+- Release builds include a `SHA256SUMS` asset in the draft GitHub release.
+
+### Changed
+- Android targets API 36 and applies edge-to-edge system-bar insets.
+- Coverage registry generation preserves verified pack status and each
+  source's native result model; staged local data is not promoted to downloads.
+
+### Fixed
+- `MainActivity` stores replacement intents delivered through `onNewIntent()`.
+- Release workflow attempts uploads to existing drafts without replacing
+  assets and refuses to alter a published release.
+
 ## [2.3.0] - 2026-11-18
 
 ### Changed
