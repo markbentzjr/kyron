@@ -16,7 +16,7 @@
     <string name="notif_delivery_note">Kyron checks for new inspections about every 12 hours in the background. The rules below decide which results alert you.</string>
     <string name="cd_watch">Watch this place (add to favorites)</string>
     <string name="cd_watching">Watching this place (tap to stop)</string>
-    <string name="cd_my_location">Center the map on my area</string>
+    <string name="cd_my_location">Center the map on my current location</string>
     <string name="cd_zoom_in">Zoom in</string>
     <string name="cd_zoom_out">Zoom out</string>
     <string name="cd_close_card">Close this place card</string>
@@ -33,6 +33,14 @@
     <string name="action_clear_all">Clear all</string>
     <string name="action_use_location">Use my location</string>
     <string name="action_use_current_location">Use my current location</string>
+    <string name="location_permission_title">Use your location</string>
+    <string name="location_permission_message">Allow location to center the map on your device and show nearby inspection insights. Kyron does not track your location in the background.</string>
+    <string name="location_permission_continue">Continue</string>
+    <string name="location_settings_title">Location permission needed</string>
+    <string name="location_settings_message">Allow location in app settings to show your current position on the map.</string>
+    <string name="location_settings_action">Open settings</string>
+    <string name="map_location_unavailable">Could not get a location fix. The map has not moved.</string>
+    <string name="map_location_permission_denied">Location was not granted. The map has not moved.</string>
     <string name="action_refresh">Refresh</string>
     <string name="action_sync_now">Sync now</string>
     <string name="action_save_profile">Save profile</string>
@@ -62,6 +70,8 @@
 
 Tap the star on any place and Kyron will watch it for you — when it gets a new inspection, you\'ll get an alert here.</string>
     <string name="map_attribution">Esri, HERE, Garmin, © OpenStreetMap contributors</string>
+    <string name="map_legend_saved_area">Saved area</string>
+    <string name="map_legend_device">Your location</string>
     <string name="detail_title">Restaurant details</string>
     <string name="detail_history_title">Inspection history</string>
     <string name="detail_violations_title">What the inspector found</string>
@@ -105,6 +115,27 @@ Tap the star on any place and Kyron will watch it for you — when it gets a new
     <string name="home_stat_loading">…</string>
     <string name="home_stat_watched">Watching</string>
     <string name="home_stat_sync">Last sync</string>
+    <string name="home_nearby_title">Scores near you</string>
+    <string name="home_nearby_device_center">Within %1$s mi of your device</string>
+    <string name="home_nearby_saved_center">Within %1$s mi of saved area: %2$s</string>
+    <string name="home_nearby_source_note">Latest results from data installed on this device.</string>
+    <string name="home_nearby_loading">Loading nearby results…</string>
+    <string name="home_nearby_empty">No numeric score or published result outcome is available for geocoded places within this radius in the installed data.</string>
+    <string name="home_nearby_browse">Browse installed places</string>
+    <string name="home_nearby_model_score">Score · 0–100, higher is better</string>
+    <string name="home_nearby_model_penalty">Penalty points, lower is better</string>
+    <string name="home_nearby_model_grade">Official letter grades</string>
+    <string name="home_nearby_model_passfail">Official pass / fail outcomes</string>
+    <string name="home_nearby_model_disposition">Official disposition outcomes</string>
+    <string name="home_nearby_model_violations">Violation-only results</string>
+    <string name="home_nearby_model_unknown">Unresolved result scale</string>
+    <string name="home_nearby_result_count">Latest results · %1$d places</string>
+    <string name="home_nearby_average">Average</string>
+    <string name="home_nearby_best">Best place</string>
+    <string name="home_nearby_worst">Worst place</string>
+    <string name="home_nearby_best_worst">Best and worst place</string>
+    <string name="home_nearby_distribution">Score distribution</string>
+    <string name="home_nearby_outcomes">Published outcomes · no comparable numeric average</string>
     <string name="home_sync_never">Never</string>
     <string name="home_sync_lt1h">&lt;1h ago</string>
     <string name="home_sync_hours">%1$dh ago</string>
@@ -127,7 +158,6 @@ Tap the star on any place and Kyron will watch it for you — when it gets a new
     <string name="home_model_disposition">This source publishes native inspection outcomes rather than a numeric score — read the result text on each entry. Every entry shows its inspection date and the agency that published it.</string>
     <string name="home_model_violations">This source publishes violation records without an overall result. Every entry shows its inspection date and the agency that published it.</string>
     <string name="home_model_unknown">Inspection results as published by the source agency. Every entry shows its inspection date and where the data came from.</string>
-    <string name="home_needs_title">Needs attention in %1$s</string>
     <string name="home_watch_title">Watching (%1$d)</string>
     <string name="alerts_section_rules">NOTIFICATION RULES</string>
     <string name="alerts_section_device">DEVICE &amp; DATA</string>

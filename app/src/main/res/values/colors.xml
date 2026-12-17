@@ -2,6 +2,7 @@
 <resources>
     <color name="kyron_dark">#123C26</color>
     <color name="kyron_primary">#1E6B38</color>
+    <color name="map_device_location">#2D7FF9</color>
     <color name="kyron_green">#2E9E4F</color>
     <color name="kyron_lime">#7AB648</color>
     <color name="kyron_lime_dark">#5C8A2E</color>

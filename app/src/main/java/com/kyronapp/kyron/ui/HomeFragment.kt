@@ -1,6 +1,7 @@
 package com.kyronapp.kyron.ui
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -9,6 +10,8 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
@@ -17,17 +20,18 @@ import com.kyronapp.kyron.KyronApplication
 import com.kyronapp.kyron.MainActivity
 import com.kyronapp.kyron.R
 import com.kyronapp.kyron.data.ExploreState
+import com.kyronapp.kyron.data.NearbyScoreInsights
 import com.kyronapp.kyron.data.NationalCoverage
-import com.kyronapp.kyron.data.PlaceQuery
+import com.kyronapp.kyron.data.Place
 import com.kyronapp.kyron.data.Regions
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 /**
- * Landing tab: greeting + region context, a hero search that routes into
- * Browse with the query pre-filled, honest per-region stats, and shortcut
- * cards into the other tabs / Coverage. Read-only — every action navigates.
+ * Landing tab: greeting and search, active-region stats, scale-safe nearby
+ * insights, and shortcuts into the other tabs / Coverage.
  */
 class HomeFragment : Fragment() {
 
@@ -40,6 +44,17 @@ class HomeFragment : Fragment() {
     private lateinit var modelTitle: TextView
     private lateinit var modelBody: TextView
     private var catalogJob: Job? = null
+    private var catalogLoaded = false
+    private var catalogPlaces: List<Place> = emptyList()
+    private var locationRefreshGeneration = 0
+    private var nearbyCenter: NearbyCenter? = null
+
+    private data class NearbyCenter(
+        val latitude: Double,
+        val longitude: Double,
+        val isDevice: Boolean,
+        val savedLabel: String
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -75,6 +90,9 @@ class HomeFragment : Fragment() {
         v.findViewById<View>(R.id.action_regions).setOnClickListener {
             startActivity(Intent(requireContext(), CoverageActivity::class.java))
         }
+        v.findViewById<View>(R.id.home_nearby_browse).setOnClickListener {
+            openBrowse("")
+        }
 
         // One orchestrated entrance per session — fragments stay alive,
         // so revisiting Home never replays it.
@@ -84,8 +102,9 @@ class HomeFragment : Fragment() {
             Ui.animateIn(regionSub, 50)
             Ui.animateIn(search, 90)
             Ui.animateIn(v.findViewById(R.id.home_stats), 170)
-            Ui.animateIn(v.findViewById(R.id.home_tiles), 230)
-            Ui.animateIn(v.findViewById(R.id.home_model_card), 300)
+            Ui.animateIn(v.findViewById(R.id.home_nearby_card), 215)
+            Ui.animateIn(v.findViewById(R.id.home_tiles), 265)
+            Ui.animateIn(v.findViewById(R.id.home_model_card), 325)
         }
     }
 
@@ -110,7 +129,11 @@ class HomeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         val app = (activity?.application as? KyronApplication) ?: return
+        val host = activity as? MainActivity
         val info = app.regions.activeInfo()
+        val locationGeneration = ++locationRefreshGeneration
+        catalogLoaded = false
+        nearbyCenter = null
 
         greeting.text = when (java.util.Calendar.getInstance()
             .get(java.util.Calendar.HOUR_OF_DAY)) {
@@ -151,6 +174,8 @@ class HomeFragment : Fragment() {
         catalogJob = viewLifecycleOwner.lifecycleScope.launch {
             app.repository.load()
             app.repository.places.collectLatest { places ->
+                catalogPlaces = places
+                catalogLoaded = true
                 statPlaces.text = "%,d".format(places.count { it.regionId == info.regionId })
                 val favorites = app.prefs.favorites
                 val watched = places.filter { it.id in favorites }
@@ -170,23 +195,27 @@ class HomeFragment : Fragment() {
                             }
                         }
                     )
-                bindWatch(watched, model)
-                val worst = app.repository.searchPlaces(PlaceQuery(limit = 5), info.regionId, model)
-                bindNeeds(worst, info.displayName, model)
+                bindWatch(watched)
+                bindNearbyInsights(app)
+            }
+        }
+
+        updateNearbyCenter(app, host?.currentDeviceLocation)
+        host?.refreshDeviceLocation { location ->
+            if (locationGeneration == locationRefreshGeneration && isAdded) {
+                updateNearbyCenter(app, location)
             }
         }
     }
 
     override fun onPause() {
+        locationRefreshGeneration++
         catalogJob?.cancel()
         catalogJob = null
         super.onPause()
     }
 
-    private fun bindWatch(
-        places: List<com.kyronapp.kyron.data.Place>,
-        model: String
-    ) {
+    private fun bindWatch(places: List<Place>) {
         val block = view?.findViewById<View>(R.id.home_watch_block) ?: return
         val list = view?.findViewById<android.widget.LinearLayout>(R.id.home_watch_list) ?: return
         list.removeAllViews()
@@ -202,29 +231,381 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private fun bindNeeds(
-        places: List<com.kyronapp.kyron.data.Place>,
-        regionName: String,
-        model: String
-    ) {
-        val block = view?.findViewById<View>(R.id.home_needs_block) ?: return
-        val list = view?.findViewById<android.widget.LinearLayout>(R.id.home_needs_list) ?: return
-        list.removeAllViews()
-        if (places.isEmpty()) {
-            block.visibility = View.GONE
+    private fun updateNearbyCenter(app: KyronApplication, location: android.location.Location?) {
+        val deviceFix = location?.takeIf {
+            it.latitude.isFinite() && it.longitude.isFinite() &&
+                it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0
+        }
+        nearbyCenter = if (deviceFix != null) {
+            NearbyCenter(deviceFix.latitude, deviceFix.longitude, true, "")
+        } else {
+            NearbyCenter(app.prefs.homeLat, app.prefs.homeLng, false, app.prefs.homeLabel)
+        }
+
+        val radius = formatRadius(app.prefs.radiusMiles)
+        view?.findViewById<TextView>(R.id.home_nearby_subtitle)?.text =
+            if (nearbyCenter?.isDevice == true) {
+                getString(R.string.home_nearby_device_center, radius)
+            } else {
+                getString(
+                    R.string.home_nearby_saved_center,
+                    radius,
+                    nearbyCenter?.savedLabel.orEmpty()
+                )
+            }
+        bindNearbyInsights(app)
+    }
+
+    private fun formatRadius(miles: Double): String {
+        if (!miles.isFinite() || miles < 0.0) return "?"
+        val formatted = String.format(Locale.getDefault(), "%.1f", miles)
+        val decimal = java.text.DecimalFormatSymbols.getInstance().decimalSeparator
+        return formatted.removeSuffix("${decimal}0")
+    }
+
+    private fun bindNearbyInsights(app: KyronApplication) {
+        val models = view?.findViewById<LinearLayout>(R.id.home_nearby_models) ?: return
+        val empty = view?.findViewById<TextView>(R.id.home_nearby_empty) ?: return
+        val browse = view?.findViewById<TextView>(R.id.home_nearby_browse) ?: return
+        models.removeAllViews()
+
+        if (!catalogLoaded) {
+            models.visibility = View.GONE
+            empty.text = getString(R.string.home_nearby_loading)
+            empty.visibility = View.VISIBLE
+            browse.visibility = View.GONE
             return
         }
-        block.visibility = View.VISIBLE
-        view?.findViewById<TextView>(R.id.home_needs_title)?.text =
-            getString(R.string.home_needs_title, regionName)
-        places.forEach { p ->
-            list.addView(placeRow(p, modelFor(p)))
+
+        val center = nearbyCenter ?: NearbyCenter(
+            app.prefs.homeLat,
+            app.prefs.homeLng,
+            false,
+            app.prefs.homeLabel
+        )
+        val summaries = NearbyScoreInsights.summarize(
+            catalogPlaces.map { place ->
+                NearbyScoreInsights.Result(place, modelFor(place))
+            },
+            center.latitude,
+            center.longitude,
+            app.prefs.radiusMiles
+        )
+        if (summaries.isEmpty()) {
+            models.visibility = View.GONE
+            empty.text = getString(R.string.home_nearby_empty)
+            empty.visibility = View.VISIBLE
+            browse.visibility = View.VISIBLE
+            return
+        }
+
+        empty.visibility = View.GONE
+        browse.visibility = View.GONE
+        models.visibility = View.VISIBLE
+        summaries.forEach { summary ->
+            models.addView(nearbyModelCard(summary))
         }
     }
 
-    /** Placard place row: score rendered like the posted card — banded
-     *  tile, condensed numeral — next to name + date/city, tap → Detail.
-     *  Shared by the Watching and Needs-attention lists. */
+    private fun nearbyModelCard(summary: NearbyScoreInsights.Summary): View {
+        val context = requireContext()
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.card_green_bg)
+            setPadding(dp(12f), dp(12f), dp(12f), dp(4f))
+        }
+        card.addView(TextView(context).apply {
+            text = nearbyModelLabel(summary.model)
+            setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.ink))
+            textSize = 14f
+            typeface = ResourcesCompat.getFont(context, R.font.barlow_semibold)
+        })
+        card.addView(TextView(context).apply {
+            text = getString(R.string.home_nearby_result_count, summary.sampleCount)
+            setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.muted))
+            textSize = 11f
+            setPadding(0, dp(2f), 0, dp(8f))
+        })
+
+        val average = summary.average
+        val best = summary.best
+        val worst = summary.worst
+        if (NationalCoverage.isNumeric(summary.model) &&
+            average != null && best != null && worst != null
+        ) {
+            card.addView(nearbyMetricsRow(summary, average, best, worst))
+            card.addView(TextView(context).apply {
+                text = getString(R.string.home_nearby_distribution)
+                setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.muted))
+                textSize = 11f
+                setPadding(0, dp(12f), 0, dp(2f))
+            })
+            addDistributionRows(card, summary)
+            if (best.id == worst.id) {
+                addNearbyPlace(card, getString(R.string.home_nearby_best_worst), best, summary.model)
+            } else {
+                addNearbyPlace(card, getString(R.string.home_nearby_best), best, summary.model)
+                addNearbyPlace(card, getString(R.string.home_nearby_worst), worst, summary.model)
+            }
+        } else {
+            card.addView(TextView(context).apply {
+                text = getString(R.string.home_nearby_outcomes)
+                setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.muted))
+                textSize = 11f
+                setPadding(0, dp(4f), 0, dp(6f))
+            })
+            summary.outcomes.forEach { outcome ->
+                card.addView(outcomeRow(outcome.label, outcome.count))
+            }
+        }
+        return card.apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(10f) }
+        }
+    }
+
+    private fun nearbyModelLabel(model: String): String = getString(
+        when (model) {
+            NationalCoverage.MODEL_SCORE_100_HIGH -> R.string.home_nearby_model_score
+            NationalCoverage.MODEL_PENALTY_LOW -> R.string.home_nearby_model_penalty
+            NationalCoverage.MODEL_LETTER_GRADE -> R.string.home_nearby_model_grade
+            NationalCoverage.MODEL_PASS_FAIL -> R.string.home_nearby_model_passfail
+            NationalCoverage.MODEL_DISPOSITION -> R.string.home_nearby_model_disposition
+            NationalCoverage.MODEL_VIOLATIONS_ONLY -> R.string.home_nearby_model_violations
+            else -> R.string.home_nearby_model_unknown
+        }
+    )
+
+    private fun nearbyMetricsRow(
+        summary: NearbyScoreInsights.Summary,
+        average: Double,
+        best: Place,
+        worst: Place
+    ): View {
+        val context = requireContext()
+        val metrics = listOf(
+            Triple(
+                getString(R.string.home_nearby_average),
+                String.format(Locale.getDefault(), "%.1f", average),
+                androidx.core.content.ContextCompat.getColor(context, R.color.ink)
+            ),
+            Triple(
+                getString(R.string.home_nearby_best),
+                best.score.toString(),
+                Ui.scoreColor(context, best, summary.model)
+            ),
+            Triple(
+                getString(R.string.home_nearby_worst),
+                worst.score.toString(),
+                Ui.scoreColor(context, worst, summary.model)
+            )
+        )
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            metrics.forEachIndexed { index, metric ->
+                if (index > 0) {
+                    addView(View(context).apply {
+                        setBackgroundColor(
+                            androidx.core.content.ContextCompat.getColor(context, R.color.line)
+                        )
+                    }, LinearLayout.LayoutParams(dp(1f), dp(32f)))
+                }
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    addView(TextView(context).apply {
+                        text = metric.first
+                        setTextColor(
+                            androidx.core.content.ContextCompat.getColor(context, R.color.muted)
+                        )
+                        textSize = 10f
+                    })
+                    addView(TextView(context).apply {
+                        text = metric.second
+                        setTextColor(metric.third)
+                        textSize = 22f
+                        typeface = ResourcesCompat.getFont(context, R.font.barlowcondensed_bold)
+                    })
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }
+        }
+    }
+
+    private fun addDistributionRows(
+        parent: LinearLayout,
+        summary: NearbyScoreInsights.Summary
+    ) {
+        summary.buckets.forEachIndexed { index, bucket ->
+            val row = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            row.addView(TextView(requireContext()).apply {
+                text = bucket.label
+                setTextColor(
+                    androidx.core.content.ContextCompat.getColor(context, R.color.ink)
+                )
+                textSize = 11f
+                maxLines = 1
+            }, LinearLayout.LayoutParams(dp(66f), ViewGroup.LayoutParams.WRAP_CONTENT))
+            row.addView(ProgressBar(
+                requireContext(),
+                null,
+                android.R.attr.progressBarStyleHorizontal
+            ).apply {
+                max = summary.sampleCount.coerceAtLeast(1)
+                progress = bucket.count
+                isIndeterminate = false
+                progressTintList = ColorStateList.valueOf(bucketColor(summary.model, index))
+                progressBackgroundTintList = ColorStateList.valueOf(
+                    androidx.core.content.ContextCompat.getColor(context, R.color.line)
+                )
+            }, LinearLayout.LayoutParams(0, dp(7f), 1f))
+            row.addView(TextView(requireContext()).apply {
+                text = bucket.count.toString()
+                gravity = Gravity.END
+                setTextColor(
+                    androidx.core.content.ContextCompat.getColor(context, R.color.muted)
+                )
+                textSize = 11f
+            }, LinearLayout.LayoutParams(dp(28f), ViewGroup.LayoutParams.WRAP_CONTENT))
+            parent.addView(row, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(5f) })
+        }
+    }
+
+    private fun bucketColor(model: String, index: Int): Int {
+        val colors = when (model) {
+            NationalCoverage.MODEL_SCORE_100_HIGH ->
+                listOf(0xFFD9534F.toInt(), 0xFF7AB648.toInt(), 0xFF2E9E4F.toInt())
+            else ->
+                listOf(0xFF2E9E4F.toInt(), 0xFFE8A13A.toInt(), 0xFFD9534F.toInt())
+        }
+        return colors.getOrElse(index) { colors.last() }
+    }
+
+    private fun addNearbyPlace(
+        parent: LinearLayout,
+        label: String,
+        place: Place,
+        model: String
+    ) {
+        val context = requireContext()
+        val content = NearbyPlaceRowContent.from(label, place)
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.card_bg)
+            setPadding(dp(10f), dp(7f), dp(10f), dp(7f))
+            isClickable = true
+            isFocusable = true
+            contentDescription = listOf(
+                content.rank,
+                content.placeName,
+                content.badge,
+                content.metadata
+            ).joinToString(", ")
+            stateListAnimator = android.animation.AnimatorInflater
+                .loadStateListAnimator(context, R.animator.press_scale)
+            setOnClickListener {
+                (activity as? MainActivity)?.openPlace(place.id)
+            }
+        }
+        row.addView(TextView(context).apply {
+            text = content.rank.uppercase(Locale.getDefault())
+            setTextColor(
+                androidx.core.content.ContextCompat.getColor(context, R.color.muted)
+            )
+            textSize = 9f
+            typeface = ResourcesCompat.getFont(context, R.font.barlow_semibold)
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }, LinearLayout.LayoutParams(dp(68f), ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        val details = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        details.addView(TextView(context).apply {
+            text = content.placeName
+            setTextColor(
+                androidx.core.content.ContextCompat.getColor(context, R.color.ink)
+            )
+            textSize = 13f
+            typeface = ResourcesCompat.getFont(context, R.font.barlow_semibold)
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        })
+        details.addView(TextView(context).apply {
+            text = content.metadata
+            setTextColor(
+                androidx.core.content.ContextCompat.getColor(context, R.color.muted)
+            )
+            textSize = 11f
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        })
+        row.addView(
+            details,
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        row.addView(TextView(context).apply {
+            text = content.badge
+            setTextColor(Ui.scoreColor(context, place, model))
+            textSize = 18f
+            typeface = ResourcesCompat.getFont(context, R.font.barlowcondensed_bold)
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            maxLines = 1
+            setPadding(dp(8f), 0, 0, 0)
+        })
+        row.addView(TextView(context).apply {
+            text = content.trailingAffordance
+            setTextColor(
+                androidx.core.content.ContextCompat.getColor(context, R.color.muted)
+            )
+            textSize = 18f
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(dp(20f), ViewGroup.LayoutParams.WRAP_CONTENT))
+        parent.addView(row, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(6f) })
+    }
+
+    private fun outcomeRow(label: String, count: Int): View =
+        LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(TextView(context).apply {
+                text = label
+                setTextColor(
+                    androidx.core.content.ContextCompat.getColor(context, R.color.ink)
+                )
+                textSize = 12f
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(TextView(context).apply {
+                text = count.toString()
+                setTextColor(
+                    androidx.core.content.ContextCompat.getColor(context, R.color.ink)
+                )
+                textSize = 13f
+                typeface = ResourcesCompat.getFont(context, R.font.barlowcondensed_bold)
+            })
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(6f) }
+        }
+
+    private fun dp(value: Float): Int =
+        (value * resources.displayMetrics.density).toInt()
+
+    /** Placard row with the source-native result; tapping opens its detail. */
     private fun placeRow(
         p: com.kyronapp.kyron.data.Place,
         model: String

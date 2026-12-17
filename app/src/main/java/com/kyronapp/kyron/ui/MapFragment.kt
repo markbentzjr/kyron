@@ -5,8 +5,8 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
+import android.location.Location
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -64,10 +64,11 @@ class MapFragment : Fragment() {
     private var statusView: TextView? = null
     private var viewportEmpty = false
     // Region-wide pin extent/count — cached per region switch for the
-    // fit-to-data flight and the empty-state card's honest messaging.
+    // one-time fit to data and the unmapped-region Browse fallback.
     private var regionCache: com.kyronapp.kyron.data.db.RegionPinInfo? = null
     private var sheet: View? = null
     private var selected: Place? = null
+    private var deviceLocation: Location? = null
     private var viewportJob: Job? = null
     private var currentFilter = ExploreState.current()
     private var filterRegionId: String? = null
@@ -81,8 +82,12 @@ class MapFragment : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         app = requireActivity().application as KyronApplication
+        deviceLocation = (activity as? MainActivity)?.currentDeviceLocation
+            ?.takeIf { MapLocationPolicy.isUsable(it.latitude, it.longitude) }
         val v = inflater.inflate(R.layout.fragment_map, container, false)
         statusView = v.findViewById(R.id.map_status)
+        v.findViewById<View>(R.id.map_device_location_legend_item).visibility =
+            if (deviceLocation == null) View.GONE else View.VISIBLE
         sheet = v.findViewById(R.id.place_sheet)
         val mv = v.findViewById<MapView>(R.id.map)
         mapView = mv
@@ -113,9 +118,6 @@ class MapFragment : Fragment() {
             if (homeInInit) GeoPoint(app.prefs.homeLat, app.prefs.homeLng)
             else GeoPoint(initInfo.centerLat, initInfo.centerLng)
         )
-        mv.overlays.add(0, PulseOverlay(mv) {
-            GeoPoint(app.prefs.homeLat, app.prefs.homeLng)
-        })
         mv.addMapListener(DelayedMapListener(object : MapListener {
             override fun onScroll(event: ScrollEvent?): Boolean { refreshViewport(); return true }
             override fun onZoom(event: ZoomEvent?): Boolean { refreshViewport(); return true }
@@ -168,14 +170,39 @@ class MapFragment : Fragment() {
             }
         }
         v.findViewById<View>(R.id.map_locate).setOnClickListener {
-            val info = app.regions.activeInfo()
-            val homeInRegion = app.prefs.homeLat in (info.centerLat - 6)..(info.centerLat + 6) &&
-                app.prefs.homeLng in (info.centerLng - 7)..(info.centerLng + 7)
-            mv.controller.animateTo(
-                if (homeInRegion) GeoPoint(app.prefs.homeLat, app.prefs.homeLng)
-                else GeoPoint(info.centerLat, info.centerLng)
-            )
-            mv.controller.setZoom(13.0)
+            val host = activity as? MainActivity ?: return@setOnClickListener
+            val regionId = app.regions.activeRegionId()
+            host.requestDeviceLocation { location ->
+                if (!isAdded || mapView !== mv) return@requestDeviceLocation
+                deviceLocation = location?.takeIf {
+                    MapLocationPolicy.isUsable(it.latitude, it.longitude)
+                }
+                v.findViewById<View>(R.id.map_device_location_legend_item).visibility =
+                    if (deviceLocation == null) View.GONE else View.VISIBLE
+                mv.overlays.removeAll(
+                    mv.overlays.filterIsInstance<Marker>().filter { it.id == "__device_location__" }
+                )
+                val currentLocation = deviceLocation
+                if (currentLocation == null) {
+                    Toast.makeText(
+                        requireContext(),
+                        if (host.hasForegroundLocationPermission()) {
+                            R.string.map_location_unavailable
+                        } else {
+                            R.string.map_location_permission_denied
+                        },
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    fittedRegions.add(regionId)
+                    mv.overlays.add(deviceLocationMarker(mv, currentLocation))
+                    mv.controller.setZoom(13.0)
+                    mv.controller.animateTo(
+                        GeoPoint(currentLocation.latitude, currentLocation.longitude)
+                    )
+                }
+                mv.invalidate()
+            }
         }
         v.findViewById<View>(R.id.map_zoom_in).setOnClickListener {
             mv.controller.zoomIn()
@@ -340,12 +367,7 @@ class MapFragment : Fragment() {
 
     private val fittedRegions = mutableSetOf<String>()
 
-    /**
-     * Center-stage empty state. Only appears when the viewport really has
-     * zero pins — two honest variants:
-     *  - region has pins elsewhere: offer a flight to the data extent
-     *  - region has no mappable places at all: route to Browse
-     */
+    /** Only an unmapped region gets a Browse fallback; mapped regions stay map-only. */
     private fun updateEmptyCard(show: Boolean) {
         val card = view?.findViewById<View>(R.id.map_empty_card) ?: return
         if (!show) {
@@ -362,31 +384,19 @@ class MapFragment : Fragment() {
         val action = card.findViewById<android.widget.Button>(R.id.map_empty_action)
         val mapped = regionCache?.mapped ?: 0
         val total = regionCache?.total ?: 0
-        if (mapped > 0) {
-            text.text = "${String.format("%,d", mapped)} verified places in ${info.displayName}\nThey're outside this view."
-            action.text = "Show me"
-            action.setOnClickListener {
-                regionCache?.bounds?.let { r ->
-                    val pad = 0.6f
-                    mapView?.zoomToBoundingBox(
-                        org.osmdroid.util.BoundingBox(
-                            (r.top + pad).toDouble(), (r.right + pad).toDouble(),
-                            (r.bottom - pad).toDouble(), (r.left - pad).toDouble()
-                        ), true
-                    )
-                }
-            }
+        if (!MapEmptyStatePolicy.shouldShowBrowseFallback(mapped)) {
+            card.visibility = View.GONE
+            return
+        }
+        text.text = if (total > 0) {
+            "${info.displayName} places aren't mapped yet\n${String.format("%,d", total)} stay listed in Browse."
         } else {
-            text.text = if (total > 0) {
-                "${info.displayName} places aren't mapped yet\n${String.format("%,d", total)} stay listed in Browse."
-            } else {
-                "No places loaded for ${info.displayName} yet"
-            }
-            action.text = "Open Browse"
-            action.setOnClickListener {
-                // Browse is tab index 1 in MainActivity's tab bar.
-                (activity as? MainActivity)?.selectTab(1)
-            }
+            "No places loaded for ${info.displayName} yet"
+        }
+        action.text = "Open Browse"
+        action.setOnClickListener {
+            // Browse is tab index 1 in MainActivity's tab bar.
+            (activity as? MainActivity)?.selectTab(1)
         }
         if (card.visibility != View.VISIBLE) {
             card.alpha = 0f
@@ -462,9 +472,7 @@ class MapFragment : Fragment() {
         }
         val overlaysClipped = groups.size > MAX_OVERLAYS
 
-        // Home marker sits at the BOTTOM of the overlay stack (index 0)
-        // so place pins always draw above it; its pulse ring is drawn
-        // beneath everything by PulseOverlay (index 0 of the stack).
+        // The saved alert-area marker stays separate from the device fix.
         val home = Marker(mv)
         home.id = "__home__"
         home.position = GeoPoint(app.prefs.homeLat, app.prefs.homeLng)
@@ -472,6 +480,7 @@ class MapFragment : Fragment() {
         home.icon = homeDotIcon()
         home.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
         mv.overlays.add(0, home)
+        deviceLocation?.let { mv.overlays.add(deviceLocationMarker(mv, it)) }
 
         // Pop-in: pins/clusters stagger-fade in so fresh renders read
         // as alive rather than appearing all at once.
@@ -496,10 +505,12 @@ class MapFragment : Fragment() {
         val filtered = currentFilter.text.isNotBlank() || currentFilter.county != null ||
             currentFilter.band != "All scores"
         val region = app.regions.activeInfo()
+        val mappedCount = regionCache?.mapped ?: 0
+        val mappedEmptyViewport = places.isEmpty() && mappedCount > 0
         val newStatus = buildString {
             if (places.isEmpty()) {
-                if ((regionCache?.mapped ?: 0) > 0) {
-                    append("No pins in this view — ${String.format("%,d", regionCache!!.mapped)} places mapped in ${region.displayName}")
+                if (mappedCount > 0) {
+                    append(MapEmptyStatePolicy.mappedEmptyStatus(mappedCount, region.displayName))
                 } else {
                     append("No verified locations in ${region.displayName} — places stay listed in Browse")
                 }
@@ -511,7 +522,7 @@ class MapFragment : Fragment() {
                 }
                 if (overlaysClipped) append(" · showing first $MAX_OVERLAYS groups")
             }
-            if (filtered) append(" · filtered")
+            if (filtered && !mappedEmptyViewport) append(" · filtered")
         }
         viewportEmpty = places.isEmpty()
         statusView?.let { sv ->
@@ -652,8 +663,7 @@ class MapFragment : Fragment() {
     private fun pinFill(p: Place): Int =
         if (p.hasNumericScore) bandColor(p.score, modelFor(p)) else toneColor(p.resultTone)
 
-    /** Small branded dot for the user's area center — pulsing-halo style,
-     *  visually distinct from place pills. */
+    /** Static marker for the saved alert-area center. */
     private fun homeDotIcon(): BitmapDrawable {
         iconCache["__home_dot__"]?.let { return it }
         val size = 56
@@ -672,6 +682,42 @@ class MapFragment : Fragment() {
         val d = BitmapDrawable(resources, bmp)
         iconCache["__home_dot__"] = d
         return d
+    }
+
+    private fun deviceLocationMarker(mv: MapView, location: Location): Marker =
+        Marker(mv).apply {
+            id = "__device_location__"
+            position = GeoPoint(location.latitude, location.longitude)
+            title = "Device location"
+            snippet = if (location.accuracy > 0f) {
+                "Accuracy about ${location.accuracy.toInt()} m"
+            } else {
+                null
+            }
+            icon = deviceLocationIcon()
+            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+        }
+
+    private fun deviceLocationIcon(): BitmapDrawable {
+        iconCache["__device_location_icon__"]?.let { return it }
+        val size = 56
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val center = size / 2f
+        canvas.drawCircle(center, center, 22f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x332D7FF9
+        })
+        canvas.drawCircle(center, center, 13f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFF2D7FF9.toInt()
+        })
+        canvas.drawCircle(center, center, 10f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFFFFFFF.toInt()
+            style = Paint.Style.STROKE
+            strokeWidth = 4f
+        })
+        return BitmapDrawable(resources, bmp).also {
+            iconCache["__device_location_icon__"] = it
+        }
     }
 
     private var selectedMarker: Marker? = null
@@ -947,7 +993,7 @@ class MapFragment : Fragment() {
      *  dense city re-render doesn't queue hundreds of animators. */
     private fun animateMarkersIn(mv: MapView) {
         val pins = mv.overlays.filterIsInstance<Marker>()
-            .filter { it.id != "__home__" }
+            .filter { it.id != "__home__" && it.id != "__device_location__" }
         if (pins.size > 80) return  // too dense — instant is kinder
         pins.forEachIndexed { i, m ->
             m.alpha = 0f
@@ -983,38 +1029,6 @@ class MapFragment : Fragment() {
                 org.osmdroid.util.MapTileIndex.getY(pMapTileIndex) + "/" +
                 org.osmdroid.util.MapTileIndex.getX(pMapTileIndex) +
                 mImageFilenameEnding
-    }
-
-    /** Expanding "radar" ring around the area-center dot — drawn in the
-     *  overlay pass and driven by invalidateOnAnimation, so it pulses
-     *  continuously without a thread of its own. */
-    private inner class PulseOverlay(
-        private val mv: MapView,
-        private val point: () -> GeoPoint
-    ) : org.osmdroid.views.overlay.Overlay() {
-        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF1E6B38.toInt()
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
-        }
-        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF1E6B38.toInt()
-            style = Paint.Style.FILL
-        }
-        private val t0 = SystemClock.uptimeMillis()
-        private val px = android.graphics.Point()
-
-        override fun draw(canvas: Canvas, map: MapView, shadow: Boolean) {
-            if (shadow) return
-            val frac = ((SystemClock.uptimeMillis() - t0) % 2200L) / 2200f
-            mv.projection.toPixels(point(), px)
-            val r = 14f + frac * 46f
-            fill.alpha = ((1f - frac) * 40).toInt()
-            ring.alpha = ((1f - frac) * 110).toInt()
-            canvas.drawCircle(px.x.toFloat(), px.y.toFloat(), r, fill)
-            canvas.drawCircle(px.x.toFloat(), px.y.toFloat(), r, ring)
-            mv.postInvalidateOnAnimation()
-        }
     }
 
     override fun onResume() {
