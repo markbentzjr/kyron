@@ -39,4 +39,19 @@ class LocationPermissionPolicyTest {
             LocationPermissionPolicy.providers(fineGranted = true)
         )
     }
+
+    @Test
+    fun firstDenialWithoutRationaleDoesNotOfferSettings() {
+        assertFalse(LocationPermissionPolicy.shouldOpenSettings(askedBefore = false, shouldShowRationale = false))
+    }
+
+    @Test
+    fun priorDenialWithRationaleCanBeRetried() {
+        assertFalse(LocationPermissionPolicy.shouldOpenSettings(askedBefore = true, shouldShowRationale = true))
+    }
+
+    @Test
+    fun priorDenialWithoutRationaleOffersSettings() {
+        assertTrue(LocationPermissionPolicy.shouldOpenSettings(askedBefore = true, shouldShowRationale = false))
+    }
 }

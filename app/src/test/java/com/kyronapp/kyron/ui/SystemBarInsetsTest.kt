@@ -1,5 +1,6 @@
 package com.kyronapp.kyron.ui
 
+import android.app.Application
 import android.widget.FrameLayout
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -9,8 +10,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class, manifest = Config.NONE, sdk = [34])
 class SystemBarInsetsTest {
     @Test
     fun safeInsetsPreserveBasePaddingAndDoNotAccumulate() {

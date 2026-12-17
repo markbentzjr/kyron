@@ -3,9 +3,15 @@ package com.kyronapp.kyron
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationListener
 import android.location.LocationManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,7 +21,6 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.core.app.ActivityOptionsCompat
-import androidx.dynamicanimation.animation.DynamicAnimation
 import com.kyronapp.kyron.ui.AccountFragment
 import com.kyronapp.kyron.ui.AlertsActivity
 import com.kyronapp.kyron.ui.BrowseFragment
@@ -36,12 +41,19 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_PLACE_ID = "place_id"
+        private const val LOCATION_PREFS = "kyron_location"
+        private const val PREF_LOCATION_PERMISSION_ASKED = "location_permission_asked"
+        private const val PREF_LOCATION_REQUEST_WAS_ASKED = "location_request_was_asked"
     }
 
     private lateinit var app: KyronApplication
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var tab: Int = 0
     private var litTab: Int = -1
+    private var pendingLocationResult: ((Location?) -> Unit)? = null
+
+    var currentDeviceLocation: Location? = null
+        private set
 
     /** Classic tab bar (LF4FIX2): four labeled tabs, the pre-2.1
      *  navigation. Selection is rendered directly by [selectTab]. */
@@ -64,13 +76,7 @@ class MainActivity : AppCompatActivity() {
 
     private val locationPermission = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { granted ->
-        if (LocationPermissionPolicy.canUseLocation(
-                fineGranted = granted[Manifest.permission.ACCESS_FINE_LOCATION] == true,
-                coarseGranted = granted[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-            )
-        ) useMyLocation()
-    }
+    ) { handleLocationPermissionResult() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -162,7 +168,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
         litTab = i
-        moveDockIndicator(i)
         val target = frags[i]
             ?: supportFragmentManager.findFragmentByTag("tab$i")
             ?: when (i) {
@@ -188,25 +193,6 @@ class MainActivity : AppCompatActivity() {
         }
         tx.setMaxLifecycle(target, Lifecycle.State.RESUMED)
         tx.commit()
-    }
-
-    private var indicatorReady = false
-
-    /** Slides the little bar under the dock to the active tab — springs
-     *  on user switches, snaps on first layout / reduced motion. */
-    private fun moveDockIndicator(i: Int) {
-        val ind = findViewById<android.view.View>(R.id.dock_indicator) ?: return
-        val dock = findViewById<android.view.View>(R.id.dock) ?: return
-        val tab = findViewById<android.view.View>(tabIds[i]) ?: return
-        dock.post {
-            val target = dock.left + tab.left + (tab.width - ind.width) / 2f
-            if (!indicatorReady || Ui.reduceMotion(this)) {
-                ind.x = target
-            } else {
-                Ui.springTo(ind, DynamicAnimation.X, target, stiffness = 700f, damping = 0.72f)
-            }
-            indicatorReady = true
-        }
     }
 
     private fun maybeShowWelcome(): Boolean {
@@ -306,43 +292,204 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    fun requestLocation() {
-        if (LocationPermissionPolicy.canUseLocation(
-                fineGranted = ContextCompat.checkSelfPermission(
-                    this, Manifest.permission.ACCESS_FINE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED,
-                coarseGranted = ContextCompat.checkSelfPermission(
-                    this, Manifest.permission.ACCESS_COARSE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED
-            )
-        ) {
-            useMyLocation()
+    /** User-initiated location access, used by the map crosshair. */
+    fun requestDeviceLocation(onResult: (Location?) -> Unit) {
+        if (hasLocationPermission()) {
+            requestCurrentDeviceLocation(onResult)
+            return
+        }
+
+        pendingLocationResult = onResult
+        val prefs = getSharedPreferences(LOCATION_PREFS, MODE_PRIVATE)
+        val askedBefore = prefs.getBoolean(PREF_LOCATION_PERMISSION_ASKED, false)
+        val shouldShowRationale = shouldShowLocationRationale()
+        if (LocationPermissionPolicy.shouldOpenSettings(askedBefore, shouldShowRationale)) {
+            finishPendingLocationRequest(null)
+            showLocationSettingsDialog()
+        } else if (shouldShowRationale) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.location_permission_title)
+                .setMessage(R.string.location_permission_message)
+                .setNegativeButton(android.R.string.cancel) { _, _ ->
+                    finishPendingLocationRequest(null)
+                }
+                .setPositiveButton(R.string.location_permission_continue) { _, _ ->
+                    launchLocationPermission(askedBefore)
+                }
+                .setOnCancelListener { finishPendingLocationRequest(null) }
+                .show()
         } else {
-            locationPermission.launch(LocationPermissionPolicy.requestPermissions())
+            launchLocationPermission(askedBefore)
         }
     }
 
-    private fun useMyLocation() {
-        try {
-            val lm = getSystemService(LOCATION_SERVICE) as LocationManager
-            val fineGranted = ContextCompat.checkSelfPermission(
+    /** Refreshes location only when foreground permission is already granted. */
+    fun refreshDeviceLocation(onResult: (Location?) -> Unit) {
+        if (!hasLocationPermission()) {
+            currentDeviceLocation = null
+            onResult(null)
+            return
+        }
+        requestCurrentDeviceLocation(onResult)
+    }
+
+    fun hasForegroundLocationPermission(): Boolean = hasLocationPermission()
+
+    /** Backwards-compatible entry point; it no longer changes the alert area. */
+    fun requestLocation() {
+        requestDeviceLocation { }
+    }
+
+    private fun launchLocationPermission(askedBefore: Boolean) {
+        getSharedPreferences(LOCATION_PREFS, MODE_PRIVATE).edit()
+            .putBoolean(PREF_LOCATION_REQUEST_WAS_ASKED, askedBefore)
+            .apply()
+        locationPermission.launch(LocationPermissionPolicy.requestPermissions())
+    }
+
+    private fun handleLocationPermissionResult() {
+        val prefs = getSharedPreferences(LOCATION_PREFS, MODE_PRIVATE)
+        val askedBefore = prefs.getBoolean(PREF_LOCATION_REQUEST_WAS_ASKED, false)
+        prefs.edit()
+            .putBoolean(PREF_LOCATION_PERMISSION_ASKED, true)
+            .remove(PREF_LOCATION_REQUEST_WAS_ASKED)
+            .apply()
+
+        val callback = pendingLocationResult
+        pendingLocationResult = null
+        if (hasLocationPermission()) {
+            requestCurrentDeviceLocation { location ->
+                currentDeviceLocation = location
+                callback?.invoke(location)
+            }
+            return
+        }
+
+        currentDeviceLocation = null
+        callback?.invoke(null)
+        val shouldShowRationale = shouldShowLocationRationale()
+        if (LocationPermissionPolicy.shouldOpenSettings(askedBefore, shouldShowRationale)) {
+            showLocationSettingsDialog()
+        } else if (callback == null) {
+            Toast.makeText(this, R.string.map_location_permission_denied, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showLocationSettingsDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.location_settings_title)
+            .setMessage(R.string.location_settings_message)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.location_settings_action) { _, _ ->
+                startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", packageName, null)
+                    )
+                )
+            }
+            .show()
+    }
+
+    private fun finishPendingLocationRequest(location: Location?) {
+        currentDeviceLocation = location
+        val callback = pendingLocationResult
+        pendingLocationResult = null
+        callback?.invoke(location)
+    }
+
+    private fun hasLocationPermission(): Boolean =
+        LocationPermissionPolicy.canUseLocation(
+            fineGranted = ContextCompat.checkSelfPermission(
                 this, Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED,
+            coarseGranted = ContextCompat.checkSelfPermission(
+                this, Manifest.permission.ACCESS_COARSE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED
-            val providers = LocationPermissionPolicy.providers(fineGranted)
-            val loc = providers.firstNotNullOfOrNull { p ->
-                runCatching { lm.getLastKnownLocation(p) }.getOrNull()
+        )
+
+    private fun shouldShowLocationRationale(): Boolean =
+        shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) ||
+            shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION)
+
+    private fun requestCurrentDeviceLocation(onResult: (Location?) -> Unit) {
+        if (!hasLocationPermission()) {
+            currentDeviceLocation = null
+            onResult(null)
+            return
+        }
+
+        val manager = getSystemService(LOCATION_SERVICE) as LocationManager
+        val fineGranted = ContextCompat.checkSelfPermission(
+            this, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val provider = LocationPermissionPolicy.providers(fineGranted)
+            .firstOrNull { candidate ->
+                runCatching { manager.isProviderEnabled(candidate) }.getOrDefault(false)
             }
-            if (loc != null) {
-                app.prefs.homeLat = loc.latitude
-                app.prefs.homeLng = loc.longitude
-                app.prefs.homeLabel = "My location"
-                Toast.makeText(this, "Area center set to your location", Toast.LENGTH_SHORT).show()
-                (frags.getOrNull(3) as? AccountFragment)?.refresh()
-            } else {
-                Toast.makeText(this, "No location fix yet — try again outdoors or pick a preset", Toast.LENGTH_LONG).show()
+        if (provider == null) {
+            currentDeviceLocation = null
+            onResult(null)
+            return
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                manager.getCurrentLocation(
+                    provider,
+                    null,
+                    ContextCompat.getMainExecutor(this)
+                ) { location ->
+                    currentDeviceLocation = location
+                    onResult(location)
+                }
+            } catch (_: SecurityException) {
+                currentDeviceLocation = null
+                onResult(null)
             }
-        } catch (e: SecurityException) {
-            Toast.makeText(this, "Location permission not granted", Toast.LENGTH_SHORT).show()
+        } else {
+            requestSingleLocationUpdate(manager, provider, onResult)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun requestSingleLocationUpdate(
+        manager: LocationManager,
+        provider: String,
+        onResult: (Location?) -> Unit
+    ) {
+        val handler = Handler(Looper.getMainLooper())
+        var completed = false
+        var locationListener: LocationListener? = null
+        var timeout: Runnable? = null
+
+        fun complete(location: Location?) {
+            if (completed) return
+            completed = true
+            timeout?.let(handler::removeCallbacks)
+            locationListener?.let { listener ->
+                runCatching { manager.removeUpdates(listener) }
+            }
+            currentDeviceLocation = location
+            onResult(location)
+        }
+
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) = complete(location)
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+            override fun onProviderEnabled(provider: String) = Unit
+            override fun onProviderDisabled(provider: String) = complete(null)
+        }
+        locationListener = listener
+        val timeoutTask = Runnable { complete(null) }
+        timeout = timeoutTask
+        handler.postDelayed(timeoutTask, 15_000L)
+        try {
+            manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
+        } catch (_: SecurityException) {
+            complete(null)
+        } catch (_: IllegalArgumentException) {
+            complete(null)
         }
     }
 

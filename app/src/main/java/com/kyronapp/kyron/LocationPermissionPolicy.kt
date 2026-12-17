@@ -19,4 +19,7 @@ internal object LocationPermissionPolicy {
         } else {
             listOf(LocationManager.NETWORK_PROVIDER)
         }
+
+    fun shouldOpenSettings(askedBefore: Boolean, shouldShowRationale: Boolean): Boolean =
+        askedBefore && !shouldShowRationale
 }

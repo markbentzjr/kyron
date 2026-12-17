@@ -9,8 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Status line: what is on the map, and the honesty note that every
-         pin is a verified address location (LF-1). Compact floating pill. -->
+    <!-- Status line: current mapped-place count and verified-location note. -->
     <TextView
         android:id="@+id/map_status"
         android:layout_width="wrap_content"
@@ -28,9 +27,74 @@
         android:textColor="@color/ink_soft"
         android:textSize="12sp" />
 
-    <!-- Empty-state card: only appears when the viewport truly has zero
-         pins. It either flies you to where the region's data is, or
-         honestly offers the Browse list for unmapped regions. -->
+    <!-- The saved-area key is always shown; the live-device key is toggled
+         only while a valid device fix is rendered. -->
+    <LinearLayout
+        android:id="@+id/map_location_legend"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="72dp"
+        android:background="@drawable/status_pill"
+        android:elevation="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingTop="7dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="7dp">
+
+        <LinearLayout
+            android:id="@+id/map_saved_area_legend_item"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/ic_dot"
+                android:backgroundTint="@color/kyron_primary" />
+
+            <TextView
+                android:id="@+id/map_saved_area_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="@string/map_legend_saved_area"
+                android:textColor="@color/ink_soft"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/map_device_location_legend_item"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/ic_dot"
+                android:backgroundTint="@color/map_device_location" />
+
+            <TextView
+                android:id="@+id/map_device_location_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="@string/map_legend_device"
+                android:textColor="@color/ink_soft"
+                android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Browse fallback appears only for regions with no mapped locations. -->
     <LinearLayout
         android:id="@+id/map_empty_card"
         android:layout_width="wrap_content"
