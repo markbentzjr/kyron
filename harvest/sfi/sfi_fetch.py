@@ -45,7 +45,9 @@ import html as htmlmod
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sfi_states import STATES  # noqa: E402
-from sfi_parse import parse_results_page, VIEWER_URL  # noqa: E402
+from sfi_parse import (  # noqa: E402
+    VIEWER_URL, has_explicit_zero_results, parse_results_page,
+)
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -245,11 +247,19 @@ RECORDS_FOUND = re.compile(r"(\d+)\s+record\(s\)\s+found", re.I)
 SERVER_CAP = 500
 
 
-def _search_response_valid(page_html, row_count):
+def _records_found(page_html):
     found = RECORDS_FOUND.search(page_html)
-    if found is None:
+    if found is not None:
+        return int(found.group(1))
+    if has_explicit_zero_results(page_html):
+        return 0
+    return None
+
+
+def _search_response_valid(page_html, row_count):
+    records_found = _records_found(page_html)
+    if records_found is None:
         return row_count > 0
-    records_found = int(found.group(1))
     if records_found == 0:
         return row_count == 0
     return row_count > 0
@@ -279,7 +289,8 @@ def fetch_window(sess, cfg, raw, work, log_path, wfrom, wto, do_details):
     first_page = parse_results_page(page_html)
     if not _search_response_valid(page_html, len(first_page["rows"])):
         raise RuntimeError(
-            f"{wkey}: search response had no result count or parseable rows"
+            f"{wkey}: search response was neither parseable results "
+            "nor an explicit empty grid"
         )
     log_fetch(log_path, f"search/{wkey}/p001.html", sess.base,
               page_html.encode())
@@ -287,7 +298,7 @@ def fetch_window(sess, cfg, raw, work, log_path, wfrom, wto, do_details):
     stats = {
         "window": wkey, "pages": 1, "rows": 0, "viol_pages": 0,
         "pdfs": 0, "detail_errors": 0,
-        "records_found": int(found.group(1)) if found else None,
+        "records_found": _records_found(page_html),
     }
     current = page_html
     page = first_page
@@ -313,7 +324,8 @@ def fetch_window(sess, cfg, raw, work, log_path, wfrom, wto, do_details):
         next_page = parse_results_page(next_html)
         if not _search_response_valid(next_html, len(next_page["rows"])):
             raise RuntimeError(
-                f"{wkey}/p{pno + 1:03d}: page had no result count or parsed rows"
+                f"{wkey}/p{pno + 1:03d}: page was neither parseable "
+                "results nor an explicit empty grid"
             )
         current = next_html
         page = next_page

@@ -7,6 +7,13 @@ from pathlib import Path
 from harvest.sfi import sfi_fetch
 
 
+TESTDATA = Path(__file__).with_name("testdata")
+ZERO_RESULTS_FIXTURES = {
+    "nd": (TESTDATA / "nd_zero_results_grid.html").read_text(encoding="utf-8"),
+    "wy": (TESTDATA / "wy_zero_results_grid.html").read_text(encoding="utf-8"),
+}
+
+
 def results_html(next_page=False):
     page_link = (
         '<a href="javascript:__doPostBack(\'ctl00$MainContent$gvInspections\','
@@ -87,6 +94,19 @@ class FetchResumeTests(unittest.TestCase):
                         "pages": 1,
                         "rows": 0,
                         "records_found": 0,
+                        "detail_errors": 1,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertFalse(sfi_fetch.window_is_complete(marker))
+
+            marker.write_text(
+                json.dumps(
+                    {
+                        "pages": 1,
+                        "rows": 0,
+                        "records_found": 0,
                         "detail_errors": 0,
                     }
                 ),
@@ -99,8 +119,14 @@ class FetchResumeTests(unittest.TestCase):
         self.assertFalse(
             sfi_fetch._search_response_valid("12 record(s) found", 0)
         )
-        self.assertTrue(sfi_fetch._search_response_valid("0 record(s) found", 0))
-        self.assertFalse(sfi_fetch._search_response_valid("0 record(s) found", 1))
+        for zero_html in ZERO_RESULTS_FIXTURES.values():
+            self.assertTrue(sfi_fetch._search_response_valid(zero_html, 0))
+            self.assertFalse(sfi_fetch._search_response_valid(zero_html, 1))
+        self.assertFalse(
+            sfi_fetch._search_response_valid(
+                "There are no records to display outside the results grid", 0
+            )
+        )
         self.assertTrue(sfi_fetch._search_response_valid("12 rows", 1))
 
     def test_malformed_completion_marker_counts_are_retryable(self):
@@ -150,21 +176,25 @@ class FetchResumeTests(unittest.TestCase):
             self.assertFalse(Path(str(saved) + ".pre_resume").exists())
 
     def test_explicit_zero_response_is_complete(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            raw = root / "raw"
-            work = root / "work"
-            work.mkdir()
-            sess = FakeSession(["<span>0 record(s) found</span>"])
+        for state, zero_html in ZERO_RESULTS_FIXTURES.items():
+            with self.subTest(state=state):
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    raw = root / "raw"
+                    work = root / "work"
+                    work.mkdir()
+                    sess = FakeSession([zero_html])
 
-            stats = sfi_fetch.fetch_window(
-                sess, {}, str(raw), str(work), str(work / "fetch_log.tsv"),
-                datetime.date(2026, 1, 1), datetime.date(2026, 1, 31), False,
-            )
+                    stats = sfi_fetch.fetch_window(
+                        sess, {}, str(raw), str(work),
+                        str(work / "fetch_log.tsv"),
+                        datetime.date(2026, 1, 1), datetime.date(2026, 1, 31),
+                        False,
+                    )
 
-            self.assertEqual(0, stats["rows"])
-            self.assertEqual(0, stats["records_found"])
-            self.assertTrue(sfi_fetch._complete_window_result(stats))
+                    self.assertEqual(0, stats["rows"])
+                    self.assertEqual(0, stats["records_found"])
+                    self.assertTrue(sfi_fetch._complete_window_result(stats))
 
     def test_invalid_paged_response_does_not_replace_saved_page(self):
         with tempfile.TemporaryDirectory() as tmp:
