@@ -156,20 +156,34 @@ def write_search_page(path, page_html):
     return True
 
 
+def _valid_count(value):
+    return (
+        isinstance(value, int)
+        and not isinstance(value, bool)
+        and value >= 0
+    )
+
+
 def _complete_window_result(result):
-    rows = result.get("rows", 0) if isinstance(result, dict) else 0
-    records_found = result.get("records_found") if isinstance(result, dict) else None
+    if not isinstance(result, dict):
+        return False
+    rows = result.get("rows", 0)
+    detail_errors = result.get("detail_errors", 0)
+    records_found = result.get("records_found")
+    if not _valid_count(rows) or not _valid_count(detail_errors):
+        return False
+    if records_found is not None and not _valid_count(records_found):
+        return False
     if records_found is None:
         has_results = rows > 0
     elif records_found == 0:
         has_results = rows == 0
     else:
-        has_results = records_found > 0 and rows > 0
+        has_results = rows > 0
     return (
-        isinstance(result, dict)
-        and not result.get("error")
+        not result.get("error")
         and not result.get("split")
-        and not result.get("detail_errors", 0)
+        and not detail_errors
         and has_results
     )
 
@@ -276,12 +290,8 @@ def fetch_window(sess, cfg, raw, work, log_path, wfrom, wto, do_details):
         "records_found": int(found.group(1)) if found else None,
     }
     current = page_html
+    page = first_page
     for pno in range(1, MAX_PAGES_PER_WINDOW + 1):
-        page = parse_results_page(current)
-        if not _search_response_valid(current, len(page["rows"])):
-            raise RuntimeError(
-                f"{wkey}/p{pno:03d}: page had no result count or parsed rows"
-            )
         stats["rows"] += len(page["rows"])
         if do_details:
             seq_keys = ",".join(
@@ -299,7 +309,14 @@ def fetch_window(sess, cfg, raw, work, log_path, wfrom, wto, do_details):
             "ctl00$MainContent$dteInspectionBeginDate$txtDate":
                 mdy(wfrom),
             "ctl00$MainContent$dteInspectionEndDate$txtDate": mdy(wto)})
-        current = sess.post(f)
+        next_html = sess.post(f)
+        next_page = parse_results_page(next_html)
+        if not _search_response_valid(next_html, len(next_page["rows"])):
+            raise RuntimeError(
+                f"{wkey}/p{pno + 1:03d}: page had no result count or parsed rows"
+            )
+        current = next_html
+        page = next_page
         rel = f"search/{wkey}/p{pno + 1:03d}.html"
         log_fetch(log_path, rel, sess.base, current.encode())
         write_search_page(

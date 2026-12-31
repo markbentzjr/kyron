@@ -1,9 +1,41 @@
+import datetime
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from harvest.sfi import sfi_fetch
+
+
+def results_html(next_page=False):
+    page_link = (
+        '<a href="javascript:__doPostBack(\'ctl00$MainContent$gvInspections\','
+        '\'Page$2\')">2</a>'
+        if next_page else ""
+    )
+    return (
+        "<span>1 record(s) found</span>"
+        '<table id="MainContent_gvInspections">'
+        '<tr class="GridHeader"><th>Name / Address</th>'
+        "<th>Most Recent Inspection</th><th>Inspection Type</th></tr>"
+        '<tr NonFormattedNameAddress="TEST CAFE" Key="123" '
+        'InspectionSequenceKey="7">'
+        "<td>TEST CAFE<br/><i>1 MAIN ST  TEST, ND 58102</i></td>"
+        "<td>01/15/2026</td><td>Routine</td></tr></table>"
+        + page_link
+    )
+
+
+class FakeSession:
+    base = "https://example.test/PublicInspectionSearch.aspx"
+
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.last_html = ""
+
+    def post(self, fields):
+        self.last_html = self.responses.pop(0)
+        return self.last_html
 
 
 class FetchResumeTests(unittest.TestCase):
@@ -69,6 +101,53 @@ class FetchResumeTests(unittest.TestCase):
         self.assertTrue(sfi_fetch._search_response_valid("0 record(s) found", 0))
         self.assertFalse(sfi_fetch._search_response_valid("0 record(s) found", 1))
         self.assertTrue(sfi_fetch._search_response_valid("12 rows", 1))
+
+    def test_malformed_completion_marker_counts_are_retryable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "window.done"
+            payloads = [
+                {"pages": 1, "rows": "1", "detail_errors": 0},
+                {
+                    "pages": 1,
+                    "rows": 0,
+                    "records_found": "0",
+                    "detail_errors": 0,
+                },
+                {"pages": 1, "rows": 1, "detail_errors": True},
+            ]
+            for payload in payloads:
+                with self.subTest(payload=payload):
+                    marker.write_text(json.dumps(payload), encoding="utf-8")
+                    self.assertFalse(sfi_fetch.window_is_complete(marker))
+
+    def test_invalid_paged_response_does_not_replace_saved_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw = root / "raw"
+            work = root / "work"
+            work.mkdir()
+            wfrom = datetime.date(2026, 1, 1)
+            wto = datetime.date(2026, 1, 31)
+            wkey = f"{wfrom.isoformat()}_{wto.isoformat()}"
+            wdir = raw / "search" / wkey
+            wdir.mkdir(parents=True)
+            saved = wdir / "p002.html"
+            saved.write_text("previous snapshot", encoding="utf-8")
+            sess = FakeSession([
+                results_html(next_page=True),
+                "portal shell without a result count or rows",
+            ])
+
+            with self.assertRaises(RuntimeError):
+                sfi_fetch.fetch_window(
+                    sess, {}, str(raw), str(work), str(work / "fetch_log.tsv"),
+                    wfrom, wto, False,
+                )
+
+            self.assertEqual(
+                "previous snapshot", saved.read_text(encoding="utf-8")
+            )
+            self.assertFalse(Path(str(saved) + ".pre_resume").exists())
 
     def test_replacing_an_incomplete_search_page_preserves_original(self):
         with tempfile.TemporaryDirectory() as tmp:
