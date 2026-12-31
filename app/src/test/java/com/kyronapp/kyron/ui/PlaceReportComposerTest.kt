@@ -1,0 +1,159 @@
+package com.kyronapp.kyron.ui
+
+import com.kyronapp.kyron.data.Inspection
+import com.kyronapp.kyron.data.NationalCoverage
+import com.kyronapp.kyron.data.Place
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PlaceReportComposerTest {
+
+    @Test
+    fun composeUsesSelectedInspectionAndNamedRegistryAgency() {
+        val registry = listOf(
+            jurisdiction(
+                sources = listOf(
+                    source(
+                        id = "al-mchd",
+                        agency = "Mobile County Health Department",
+                        website = "https://mchd.org/"
+                    )
+                )
+            )
+        )
+        val place = place(
+            id = "mchd_123",
+            source = "MCHD",
+            date = "9/1/2026",
+            inspections = listOf(
+                Inspection(score = 91, date = "9/1/2026"),
+                Inspection(score = 84, date = "6/1/2026")
+            )
+        )
+        val attribution = PlaceReportComposer.attributionFor(place, registry)
+
+        val report = PlaceReportComposer.compose(place, place.inspections[1], attribution)
+
+        assertEquals("Mobile County Health Department", attribution.agencyName)
+        assertTrue(report.body.contains("Place identifier: mchd_123"))
+        assertTrue(report.body.contains("Source agency: Mobile County Health Department"))
+        assertTrue(report.body.contains("Source ID: MCHD"))
+        assertTrue(report.body.contains("Inspection date shown: 6/1/2026"))
+        assertFalse(report.body.contains("Inspection date shown: 9/1/2026"))
+        assertTrue(report.body.contains("Result shown: Score 84"))
+        assertTrue(report.body.contains("Agency website: https://mchd.org/"))
+        assertTrue(report.body.contains("Kyron did not send it automatically"))
+    }
+
+    @Test
+    fun composeLeavesAnEditableProblemPromptAndOmitsMissingOptionalLinks() {
+        val place = place(id = "adph_abc", source = "ADPH", detailUrl = null)
+        val attribution = PlaceReportSource("Alabama Department of Public Health")
+
+        val report = PlaceReportComposer.compose(place, null, attribution)
+
+        assertEquals("Possible inspection listing correction: Test Restaurant", report.subject)
+        assertTrue(report.body.contains("Inspection date shown: 9/1/2026"))
+        assertTrue(report.body.contains("What is wrong with this listing?"))
+        assertFalse(report.body.contains("Official inspection record:"))
+        assertFalse(report.body.contains("Agency website:"))
+    }
+
+    @Test
+    fun composePreservesNativeResultsWithoutInventingAScore() {
+        val inspection = Inspection(
+            score = Place.NO_SCORE,
+            date = "10/4/2026",
+            nativeResult = "Warning Issued"
+        )
+        val place = place(
+            date = "10/4/2026",
+            inspections = listOf(inspection)
+        ).copy(score = Place.NO_SCORE, nativeResult = "Warning Issued")
+
+        val report = PlaceReportComposer.compose(
+            place,
+            inspection,
+            PlaceReportSource("Florida Department of Business & Professional Regulation")
+        )
+
+        assertTrue(report.body.contains("Inspection date shown: 10/4/2026"))
+        assertTrue(report.body.contains("Result shown: Warning Issued"))
+        assertFalse(report.body.contains("Score -1"))
+    }
+
+    @Test
+    fun attributionFallsBackToKnownPackAgencyNamesWhenRegistryIsUnavailable() {
+        val reportSource = PlaceReportComposer.attributionFor(
+            place(source = "GA-DPH", state = "GA"),
+            emptyList()
+        )
+
+        assertEquals("Georgia Dept. of Public Health", reportSource.agencyName)
+    }
+
+    private fun place(
+        id: String = "test_place",
+        source: String = "ADPH",
+        state: String = "AL",
+        date: String = "9/1/2026",
+        detailUrl: String? = "https://example.test/record",
+        inspections: List<Inspection> = emptyList()
+    ) = Place(
+        id = id,
+        name = "Test Restaurant",
+        address = "100 Main St",
+        city = "Birmingham",
+        zip = "35203",
+        county = "Jefferson",
+        score = 91,
+        date = date,
+        source = source,
+        detailUrl = detailUrl,
+        inspections = inspections,
+        state = state
+    )
+
+    private fun jurisdiction(
+        sources: List<NationalCoverage.Source>
+    ) = NationalCoverage.Jurisdiction(
+        regionId = "us-al",
+        state = "AL",
+        name = "Alabama",
+        type = "state",
+        resultModel = NationalCoverage.MODEL_SCORE_100_HIGH,
+        sources = sources,
+        packStatus = "bundled",
+        packManifestUrl = null,
+        packAvailability = NationalCoverage.AVAIL_DOWNLOADABLE,
+        artifactVerified = "",
+        packHostStatus = "",
+        packHostChecked = "",
+        centerLat = null,
+        centerLng = null
+    )
+
+    private fun source(
+        id: String,
+        agency: String,
+        website: String
+    ) = NationalCoverage.Source(
+        id = id,
+        agency = agency,
+        coverage = "Mobile County",
+        access = "html",
+        website = website,
+        violations = "none",
+        history = "some-history",
+        resultModel = NationalCoverage.MODEL_SCORE_100_HIGH,
+        status = NationalCoverage.STATUS_INTEGRATED,
+        verified = "",
+        blocker = "",
+        restrictions = "",
+        refresh = "",
+        lastRefresh = "",
+        notes = ""
+    )
+}
