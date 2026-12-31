@@ -31,7 +31,7 @@ Shipped bundled in the APK; three live sync sources.
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
 | al-jcdh | Jefferson County Department of Health | Jefferson County | live-sync | full | full-history | integrated | 2026-10-13 | Scores plus full violation detail and per-place inspection history. |
-| al-adph | Alabama Department of Public Health | Statewide (65 counties) | html | none | latest-only | integrated | 2026-10-13 | ASP.NET statewide search; latest score + inspection date only. Tallapoosa County upstream HTTP 500 (README caveat). |
+| al-adph | Alabama Department of Public Health | Statewide (65 counties) | html | none | latest-only | integrated | 2026-10-13 | ASP.NET statewide search; latest score + inspection date only. Tallapoosa County upstream HTTP 500 (README caveat). — RESTRICTIONS: Jefferson and Mobile are NOT served by ADPH — separate agencies. |
 | al-mchd | Mobile County Health Department | Mobile County | html | none | some-history | integrated | 2026-10-13 | Up to 4 dated inspections per establishment; no violation detail. |
 
 ## Florida (FL) — `us-fl`
@@ -52,7 +52,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (3
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| ga-dph | Georgia Department of Public Health | Statewide (excl. Gwinnett/Newton/Rockdale) | html | full | some-history | pack-built | 2026-10-13 | 100-point scale with A/B/C/U grades; full inspector notes. |
+| ga-dph | Georgia Department of Public Health | Statewide (excl. Gwinnett/Newton/Rockdale) | html | full | some-history | pack-built | 2026-10-13 | 100-point scale with A/B/C/U grades; full inspector notes. — RESTRICTIONS: Gwinnett, Newton and Rockdale counties are NOT in the statewide search. |
 
 ## Tennessee (TN) — `us-tn`
 
@@ -132,7 +132,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (9
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| pa-pda | Pennsylvania Department of Agriculture | Statewide (excl. some city/county programs) | html | full | some-history | pack-built | 2026-10-13 | Violations + inspector comments in full report view. |
+| pa-pda | Pennsylvania Department of Agriculture | Statewide (excl. some city/county programs) | html | full | some-history | pack-built | 2026-10-13 | Violations + inspector comments in full report view. — RESTRICTIONS: Covers state-inspected facilities; Philadelphia and Allegheny County run their own programs. |
 
 ## New York (NY) — `us-ny`
 
@@ -142,8 +142,8 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (3
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| ny-nyc-dohmh | NYC Department of Health & Mental Hygiene | New York City | api | full | full-history | pack-built | 2026-10-25 | Socrata API (resource/43nn-pn8j.json): one row per violation citation; score = violation points (LOWER is better; A=0-13, B=14-27, C=28+), letter grade carried as result text. Pack BUILT locally 2026-10-25 (31,368 places / 92,713 inspections / 287,206 violations). Attribution: NYC DOHMH via NYC Open Data. |
-| ny-statewide | Rest of New York State (county health departments) | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | No statewide public portal verified; county-level publication. |
+| ny-nyc-dohmh | NYC Department of Health & Mental Hygiene | New York City | api | full | full-history | pack-built | 2026-10-25 | Socrata API (resource/43nn-pn8j.json): one row per violation citation; score = violation points (LOWER is better; A=0-13, B=14-27, C=28+), letter grade carried as result text. Pack BUILT locally 2026-10-25 (31,368 places / 92,713 inspections / 287,206 violations). Attribution: NYC DOHMH via NYC Open Data. — RESTRICTIONS: NYC only — the rest of New York State is fragmented by county. |
+| ny-statewide | Rest of New York State (county health departments) | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | No statewide public portal verified; county-level publication. — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## Illinois (IL) — `us-il`
 
@@ -153,8 +153,8 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (1
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| il-chicago | Chicago Department of Public Health | Chicago | api | full | some-history | pack-built | 2026-10-25 | Socrata (SODA) API; pass / pass-with-conditions / fail; violations field with codes and inspector comments. Pack BUILT locally 2026-10-25 over a 2-year window (14,823 places / 36,070 inspections). Attribution: City of Chicago Data Portal. |
-| il-statewide | Rest of Illinois (local health departments) | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | No statewide results portal verified. |
+| il-chicago | Chicago Department of Public Health | Chicago | api | full | some-history | pack-built | 2026-10-25 | Socrata (SODA) API; pass / pass-with-conditions / fail; violations field with codes and inspector comments. Pack BUILT locally 2026-10-25 over a 2-year window (14,823 places / 36,070 inspections). Attribution: City of Chicago Data Portal. — RESTRICTIONS: Chicago only; the rest of Illinois is fragmented. |
+| il-statewide | Rest of Illinois (local health departments) | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | No statewide results portal verified. — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## California (CA) — `us-ca`
 
@@ -164,9 +164,9 @@ San Francisco pack published to the data-packs release, artifact sha256-verified
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| ca-lacounty | Los Angeles County Department of Public Health | Los Angeles County (excl. Pasadena/Long Beach/Vernon) | api | full | full-history | source-verified | 2026-10-13 | Inspections + separate violations dataset (8jyd-4pv9); numeric score + letter grade. |
+| ca-lacounty | Los Angeles County Department of Public Health | Los Angeles County (excl. Pasadena/Long Beach/Vernon) | api | full | full-history | source-verified | 2026-10-13 | Inspections + separate violations dataset (8jyd-4pv9); numeric score + letter grade. — RESTRICTIONS: Excludes Pasadena, Long Beach and Vernon (own health departments). |
 | ca-sf | San Francisco Department of Public Health | San Francisco | api | full | some-history | pack-built | 2026-10-13 | Numeric 0-100 score plus dedicated violations dataset (f29f-c3np). Pack BUILT locally 2026-11-16 (6,253 places / 890 inspections — full dataset, one inspection row per violation-bearing inspection). |
-| ca-statewide | California Department of Public Health (Retail Food Program) | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | CalCode makes 60+ county EHDs the publishers; no statewide portal, bulk download, or API (AFDO index lists counties only; CDPH page fetch-blocked on 2026-10-22). |
+| ca-statewide | California Department of Public Health (Retail Food Program) | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | CalCode makes 60+ county EHDs the publishers; no statewide portal, bulk download, or API (AFDO index lists counties only; CDPH page fetch-blocked on 2026-10-22). — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## Massachusetts (MA) — `us-ma`
 
@@ -187,8 +187,8 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (1
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| wa-kingcounty | Public Health — Seattle & King County | King County (incl. Seattle) | api | full | some-history | pack-built | 2026-10-25 | Socrata r878-4sxa (old gkhn-e8mn now requires login): one row per violation, red (critical)/blue points; score = inspection points (LOWER is better); result + Excellent/Good/Okay/Needs to Improve rating as result text. No coordinates published. Pack BUILT locally 2026-10-25 (12,167 places / 32,971 inspections, 2-year window). |
-| wa-statewide | Washington State DOH + county health departments | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | No statewide results portal verified. |
+| wa-kingcounty | Public Health — Seattle & King County | King County (incl. Seattle) | api | full | some-history | pack-built | 2026-10-25 | Socrata r878-4sxa (old gkhn-e8mn now requires login): one row per violation, red (critical)/blue points; score = inspection points (LOWER is better); result + Excellent/Good/Okay/Needs to Improve rating as result text. No coordinates published. Pack BUILT locally 2026-10-25 (12,167 places / 32,971 inspections, 2-year window). — RESTRICTIONS: King County only; other counties publish separately. |
+| wa-statewide | Washington State DOH + county health departments | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | No statewide results portal verified. — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## Oregon (OR) — `us-or`
 
@@ -208,7 +208,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (1
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| wi-datcp | Wisconsin DATCP (state-inspected facilities) | Statewide (state-inspected) | html | full | some-history | pack-built | 2026-10-22 | DATCP publishes directly (fetched 200 OK); ~130 agency-managed local health departments publish separately in HealthSpace. Generic MHD adapter (harvest/mhd) validated end-to-end 2026-11-16 — bounded proof pack: 196 places / 202 inspections / 495 violations, 0 unverified; full-history harvest pending. |
+| wi-datcp | Wisconsin DATCP (state-inspected facilities) | Statewide (state-inspected) | html | full | some-history | pack-built | 2026-10-22 | DATCP publishes directly (fetched 200 OK); ~130 agency-managed local health departments publish separately in HealthSpace. Generic MHD adapter (harvest/mhd) validated end-to-end 2026-11-16 — bounded proof pack: 196 places / 202 inspections / 495 violations, 0 unverified; full-history harvest pending. — RESTRICTIONS: State-inspected jurisdictions only; agency-delegated ones are a second source. |
 
 ## Oklahoma (OK) — `us-ok`
 
@@ -248,7 +248,7 @@ Partial local routine-inspection pack; geocodes unresolved and not downloadable.
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| wy-wda | Wyoming Department of Agriculture — Consumer Health Services | WDA-administered areas; excludes local health departments in Laramie, Natrona, Sublette, Sweetwater and Teton Counties, and the City of Laramie | html | full | some-history | source-verified | 2026-10-22 | 'Food Safety 5.5' public portal; source-native In/Out values and violation explanations are preserved. Local data pack is staged only and is not downloadable. — BLOCKER: Automated search returned no parseable results on 2026-12-16; refresh remains paused. |
+| wy-wda | Wyoming Department of Agriculture — Consumer Health Services | WDA-administered areas; excludes local health departments in Laramie, Natrona, Sublette, Sweetwater and Teton Counties, and the City of Laramie | html | full | some-history | source-verified | 2026-10-22 | 'Food Safety 5.5' public portal; source-native In/Out values and violation explanations are preserved. Local data pack is staged only and is not downloadable. — RESTRICTIONS: Routine inspections only; follow-up and other inspection types are not included. No redistribution terms verified; address-level geocodes are unresolved. — BLOCKER: Automated search returned no parseable results on 2026-12-16; refresh remains paused. |
 
 ## Rhode Island (RI) — `us-ri`
 
@@ -269,7 +269,7 @@ Fragmented into local agencies; dispositions are the common currency.
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
 | nj-burlington | Burlington County Health Department (HDGov pattern) | Burlington County | html | partial | some-history | source-verified | 2026-10-22 | Satisfactory / Conditionally Satisfactory / Unsatisfactory dispositions; XLSX export; the HDGov 'Views/HealthInspections' app recurs across NJ counties (Camden, Cape May, Gloucester, Ocean). |
-| nj-statewide | New Jersey Department of Health (local agencies) | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | ~110 delegated local agencies publish in their own formats; no statewide public database. |
+| nj-statewide | New Jersey Department of Health (local agencies) | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | ~110 delegated local agencies publish in their own formats; no statewide public database. — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## Nevada (NV) — `us-nv`
 
@@ -279,7 +279,7 @@ SNHD's nightly CSV is best-in-class bulk data; pack published to the data-packs 
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| nv-snhd | Southern Nevada Health District (Clark County / Las Vegas) | Southern Nevada | bulk-csv | full | full-history | pack-built | 2026-10-22 | Nightly developer CSV download (restaurants.zip + SQL schema; both pages fetched 200) — ~5-day posting lag. Pack BUILT locally 2026-11-16 (19,755 active-permit places / 238,876 inspections / 425,909 violations, 96.8% geocoded): A/B/C-grade text carried natively with demerit points as the score (lower is better; closures land ~44+). Lat/lng columns are swapped at source — adapter un-swaps; legacy stanford-file violations resolve via query_insp_violations codebook; closed (record_status 02/04/05) permits and their ~95k inspections excluded by convention. |
+| nv-snhd | Southern Nevada Health District (Clark County / Las Vegas) | Southern Nevada | bulk-csv | full | full-history | pack-built | 2026-10-22 | Nightly developer CSV download (restaurants.zip + SQL schema; both pages fetched 200) — ~5-day posting lag. Pack BUILT locally 2026-11-16 (19,755 active-permit places / 238,876 inspections / 425,909 violations, 96.8% geocoded): A/B/C-grade text carried natively with demerit points as the score (lower is better; closures land ~44+). Lat/lng columns are swapped at source — adapter un-swaps; legacy stanford-file violations resolve via query_insp_violations codebook; closed (record_status 02/04/05) permits and their ~95k inspections excluded by convention. — RESTRICTIONS: Southern Nevada only; Washoe County (Reno) and rural DPBH counties are separate. |
 
 ## Texas (TX) — `us-tx`
 
@@ -290,7 +290,7 @@ Austin pack published to the data-packs release, artifact sha256-verified 2026-1
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
 | tx-austin | Austin Public Health | Austin | api | partial | full-history | pack-built | 2026-10-22 | Socrata API (fetched 200 JSON): numeric 0-100 with color bands. Pack BUILT locally 2026-11-16 (6,448 places — full dataset). |
-| tx-dshs | Texas DSHS Retail Food Safety Unit | Where no local program exists | official-link-only | unverified | unverified | official-link-only | 2026-10-22 | DSHS (fetched 200) publishes no public results search — only an ArcGIS jurisdiction map and open-records requests. |
+| tx-dshs | Texas DSHS Retail Food Safety Unit | Where no local program exists | official-link-only | unverified | unverified | official-link-only | 2026-10-22 | DSHS (fetched 200) publishes no public results search — only an ArcGIS jurisdiction map and open-records requests. — RESTRICTIONS: DSHS inspects only where no local program exists; Houston/Dallas/San Antonio/El Paso publish their own (Dallas/SOCRATA unverified-cited). |
 
 ## Utah (UT) — `us-ut`
 
@@ -301,7 +301,7 @@ Austin pack published to the data-packs release, artifact sha256-verified 2026-1
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
 | ut-slco | Salt Lake County Health Department | Salt Lake County | html | full | some-history | source-verified | 2026-10-22 | Live ASP.NET search incl. closures (fetched 200 OK). |
-| ut-statewide | Utah's 13 local health districts | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | No statewide public search; Utah, Davis, Weber, Cache counties are separate integrations. |
+| ut-statewide | Utah's 13 local health districts | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | No statewide public search; Utah, Davis, Weber, Cache counties are separate integrations. — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## Michigan (MI) — `us-mi`
 
@@ -323,7 +323,7 @@ Montgomery County pack published to the data-packs release, artifact sha256-veri
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
 | md-montgomery | Montgomery County | Montgomery County | api | partial | some-history | pack-built | 2026-10-22 | Socrata (fetched 200 with data): per-item In/Out of Compliance rows. Pack BUILT locally 2026-11-16 (4,160 places / 6,708 violations — full dataset). Data caveat: ~32 place names carry a literal U+FFFD where the county's own import mangled 'é' ('CAF�') — source-side corruption in older rows, unrecoverable (the 'organization' field is the legal entity, not the trade name); shipped verbatim. |
-| md-statewide | Maryland DHMH Office of Food Protection (24 LHDs) | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | Statewide search vsi.maryland.gov was unreachable on 2026-10-22 (3 attempts); many counties publish by records request. |
+| md-statewide | Maryland DHMH Office of Food Protection (24 LHDs) | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | Statewide search vsi.maryland.gov was unreachable on 2026-10-22 (3 attempts); many counties publish by records request. — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## Missouri (MO) — `us-mo`
 
@@ -334,7 +334,7 @@ City-level sources (St. Louis verified); state publishes nothing centrally.
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
 | mo-stl | City of St. Louis Department of Health | City of St. Louis | html | partial | some-history | source-verified | 2026-10-22 | Lookup runs on HealthSpace (fetched 200). Kansas City (Socrata, dataset unconfirmed), Springfield-Greene, Joplin also publish. |
-| mo-statewide | Missouri DHSS | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | No statewide public restaurant-inspection portal. |
+| mo-statewide | Missouri DHSS | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | No statewide public restaurant-inspection portal. — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## Minnesota (MN) — `us-mn`
 
@@ -344,7 +344,7 @@ State page verified absent of portal; Minneapolis open data recommended next.
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| mn-mdh | Minnesota Department of Health (FPLS) | Statewide-program page only | official-link-only | none | unverified | official-link-only | 2026-10-22 | Page fetched 200 but confirms: no online inspection portal; reports by request. Minneapolis open-data lookup is the big-population coverage (dashboard fetch failed 2026-10-22). |
+| mn-mdh | Minnesota Department of Health (FPLS) | Statewide-program page only | official-link-only | none | unverified | official-link-only | 2026-10-22 | Page fetched 200 but confirms: no online inspection portal; reports by request. Minneapolis open-data lookup is the big-population coverage (dashboard fetch failed 2026-10-22). — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## Montana (MT) — `us-mt`
 
@@ -384,7 +384,7 @@ Records-on-request at state level; city of Albuquerque has a lookup.
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| nm-nmed | New Mexico Environment Department — Food Program | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | NMED states inspection records are public but publishes no searchable portal (AFDO-cited; not fetched this session) — records custodian path; Albuquerque has its own lookup. |
+| nm-nmed | New Mexico Environment Department — Food Program | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | NMED states inspection records are public but publishes no searchable portal (AFDO-cited; not fetched this session) — records custodian path; Albuquerque has its own lookup. — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## North Dakota (ND) — `us-nd`
 
@@ -394,7 +394,7 @@ Partial local violations-only pack for the state program and five portal-listed 
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| nd-doh | North Dakota Health & Human Services — Food and Lodging | State program + five local health units exposed by the portal | html | full | some-history | source-verified | 2026-11-17 | Real inspection pages were fetched and normalized into a local staged pack. No numeric score is published; violation narratives are preserved. The pack is not downloadable. — BLOCKER: Automated search returned no parseable results on 2026-12-16; refresh remains paused. |
+| nd-doh | North Dakota Health & Human Services — Food and Lodging | State program + five local health units exposed by the portal | html | full | some-history | source-verified | 2026-11-17 | Real inspection pages were fetched and normalized into a local staged pack. No numeric score is published; violation narratives are preserved. The pack is not downloadable. — RESTRICTIONS: The portal says only the two most recent inspection reports are available online and lists five local units; other jurisdictions are absent. No redistribution terms verified; address-level geocodes are unresolved. — BLOCKER: Automated search returned no parseable results on 2026-12-16; refresh remains paused. |
 
 ## West Virginia (WV) — `us-wv`
 
@@ -404,7 +404,7 @@ Partial local violations-only pack for the state program and five portal-listed 
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| wv-oehs | WV Bureau for Public Health — Office of Environmental Health Services | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | No consolidated portal; ~50 county/subcounty departments publish in their own formats (AFDO lists no state entry) — highest integration burden in the batch. |
+| wv-oehs | WV Bureau for Public Health — Office of Environmental Health Services | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | No consolidated portal; ~50 county/subcounty departments publish in their own formats (AFDO lists no state entry) — highest integration burden in the batch. — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## Arizona (AZ) — `us-az`
 
@@ -416,7 +416,7 @@ County-run; Maricopa letter grades verified; no statewide search.
 |---|---|---|---|---|---|---|---|---|
 | az-maricopa | Maricopa County Environmental Health | Maricopa County (~4.6M, incl. Phoenix) | html | full | some-history | source-verified | 2026-10-22 | Fetched 200 OK; letter grade cards ('A' for Food Safety) + full reports — NOT a numeric-score jurisdiction. |
 | az-pima | Pima County Health | Pima County (Tucson) | html | unverified | unverified | source-verified | 2026-10-22 | Fetched 200 OK; JS portal app. |
-| az-rest | Arizona ADHS + smaller counties | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | ADHS (fetched 200) has NO statewide results search — records requests only; ~15 county/city departments publish separately (Coconino, Yavapai, …). |
+| az-rest | Arizona ADHS + smaller counties | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | ADHS (fetched 200) has NO statewide results search — records requests only; ~15 county/city departments publish separately (Coconino, Yavapai, …). — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## Colorado (CO) — `us-co`
 
@@ -437,7 +437,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (2
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| ak-dec | Alaska DEC — Food Safety & Sanitation | Statewide (excl. Anchorage) | html | full | some-history | source-verified | 2026-10-22 | DEC-run ASP.NET portal fetched 200 OK; FDA Food Code citations, no score/grade. dec.alaska.gov program page 403s automated fetches. |
+| ak-dec | Alaska DEC — Food Safety & Sanitation | Statewide (excl. Anchorage) | html | full | some-history | source-verified | 2026-10-22 | DEC-run ASP.NET portal fetched 200 OK; FDA Food Code citations, no score/grade. dec.alaska.gov program page 403s automated fetches. — RESTRICTIONS: Municipality of Anchorage runs its own program and is NOT in the state portal. |
 
 ## Hawaii (HI) — `us-hi`
 
@@ -457,7 +457,7 @@ No statewide portal (verified negative finding); town-by-town.
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| ct-dph | Connecticut DPH Food Protection Program | Statewide program page | official-link-only | none | unverified | official-link-only | 2026-10-22 | Page fetched 200 contains only the blank inspection form — NO statewide results portal; consumers go town-by-town. ~60 local departments; some towns (e.g. Farmington Valley HD) publish 0–100 scores higher-is-better. |
+| ct-dph | Connecticut DPH Food Protection Program | Statewide program page | official-link-only | none | unverified | official-link-only | 2026-10-22 | Page fetched 200 contains only the blank inspection form — NO statewide results portal; consumers go town-by-town. ~60 local departments; some towns (e.g. Farmington Valley HD) publish 0–100 scores higher-is-better. — RESTRICTIONS: Publication left to ~60 local health departments. |
 
 ## Delaware (DE) — `us-de`
 
@@ -477,7 +477,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-16 (3
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| id-dhw | Idaho DHW + 7 Public Health Districts | Statewide via 7 districts | official-link-only | none | unverified | official-link-only | 2026-10-22 | State page (fetched 200) has no results tool; the 7 independent district portals are the publishers — pages verified: phd5.idaho.gov/inspections (200), eiph.id.gov program page (200), cdh.idaho.gov program page (fetch 200, portal 403 Cloudflare); the underlying search apps are cited, not fetch-verified. ~7 integrations. |
+| id-dhw | Idaho DHW + 7 Public Health Districts | Statewide via 7 districts | official-link-only | none | unverified | official-link-only | 2026-10-22 | State page (fetched 200) has no results tool; the 7 independent district portals are the publishers — pages verified: phd5.idaho.gov/inspections (200), eiph.id.gov program page (200), cdh.idaho.gov program page (fetch 200, portal 403 Cloudflare); the underlying search apps are cited, not fetch-verified. ~7 integrations. — RESTRICTIONS: Seven independent districts; Central District Health (Boise ~700k) is the biggest. |
 
 ## Iowa (IA) — `us-ia`
 
@@ -517,7 +517,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (5
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| ky-fragmented | Kentucky local health departments | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | Fragmented (verified in US registry doc 2026-10-13): Louisville, Lexington, Northern Kentucky, Jessamine and others publish their own scores/violations on different sites. |
+| ky-fragmented | Kentucky local health departments | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | Fragmented (verified in US registry doc 2026-10-13): Louisville, Lexington, Northern Kentucky, Jessamine and others publish their own scores/violations on different sites. — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 | ky-louisville | Louisville Metro Department of Public Health & Wellness | City of Louisville / Jefferson County (Louisville Metro) | api | unverified | latest-only | pack-built | 2026-11-18 | Louisville Metro KY FoodServiceData ArcGIS layer: 0-100 score and A/B/C grade per inspection, one year of inspections (5,118 establishments fetched 2026-11-18). No coordinates in the source. |
 
 ## Indiana (IN) — `us-in`
@@ -528,7 +528,7 @@ County-fragmented (registry doc research).
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| in-fragmented | Indiana local health departments | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | Fragmented (registry doc 2026-10-13): counties use varied platforms; Marion County/Indianapolis publishes via hhcwebfood.hhcorp.org. |
+| in-fragmented | Indiana local health departments | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | Fragmented (registry doc 2026-10-13): counties use varied platforms; Marion County/Indianapolis publishes via hhcwebfood.hhcorp.org. — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 
 ## Ohio (OH) — `us-oh`
 
@@ -538,7 +538,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (6
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| oh-odh | Ohio Department of Health + local health districts | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | Fragmented (registry doc 2026-10-13): a state database exists but public access is via ~local health districts, many on HealthSpace; many jurisdictions publish violations without an overall score. |
+| oh-odh | Ohio Department of Health + local health districts | Statewide (not verified) | official-link-only | unverified | unverified | official-link-only | — | Fragmented (registry doc 2026-10-13): a state database exists but public access is via ~local health districts, many on HealthSpace; many jurisdictions publish violations without an overall score. — RESTRICTIONS: No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 | oh-cincinnati | City of Cincinnati Health Department — Food Safety Program | City of Cincinnati | api | full | full-history | pack-built | 2026-11-18 | Socrata rg6p-b3h3, per-violation rows with inspector comments; 347,668 rows fetched 2026-11-18. |
 
 ## District of Columbia (DC) — `us-dc`  (*federal district, not a state*)

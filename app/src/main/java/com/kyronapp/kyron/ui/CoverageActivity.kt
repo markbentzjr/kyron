@@ -397,6 +397,7 @@ class CoverageActivity : AppCompatActivity() {
             lines.append("${i + 1}. ${s.agency}\n")
             lines.append("   Coverage: ${s.coverage} · Access: ${s.access} · Status: ${s.status}\n")
             if (s.verified.isNotBlank()) lines.append("   Last verified: ${s.verified}\n")
+            if (s.restrictions.isNotBlank()) lines.append("   Restrictions: ${s.restrictions}\n")
             if (s.blocker.isNotBlank()) lines.append("   Blocker: ${s.blocker}\n")
             if (s.notes.isNotBlank()) lines.append("   ${s.notes}\n")
         }

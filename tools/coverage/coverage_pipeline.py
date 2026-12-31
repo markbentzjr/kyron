@@ -1227,6 +1227,8 @@ def render_matrix_text(payload: dict) -> str:
             lines.append("|---|---|---|---|---|---|---|---|---|")
             for s in j["sources"]:
                 notes = s.get("notes", "")
+                if s.get("restrictions"):
+                    notes = (notes + " — RESTRICTIONS: " + s["restrictions"]).strip(" —")
                 if s.get("blocker"):
                     notes = (notes + " — BLOCKER: " + s["blocker"]).strip(" —")
                 lines.append(
