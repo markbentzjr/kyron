@@ -47,7 +47,8 @@ class FetchResumeTests(unittest.TestCase):
             self.assertFalse(sfi_fetch.window_is_complete(marker))
 
             marker.write_text(
-                json.dumps({"pages": 1, "detail_errors": 1}), encoding="utf-8"
+                json.dumps({"pages": 1, "rows": 1, "detail_errors": 1}),
+                encoding="utf-8",
             )
             self.assertFalse(sfi_fetch.window_is_complete(marker))
 
@@ -119,6 +120,51 @@ class FetchResumeTests(unittest.TestCase):
                 with self.subTest(payload=payload):
                     marker.write_text(json.dumps(payload), encoding="utf-8")
                     self.assertFalse(sfi_fetch.window_is_complete(marker))
+
+    def test_invalid_initial_response_does_not_replace_saved_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw = root / "raw"
+            work = root / "work"
+            work.mkdir()
+            wfrom = datetime.date(2026, 1, 1)
+            wto = datetime.date(2026, 1, 31)
+            wkey = f"{wfrom.isoformat()}_{wto.isoformat()}"
+            wdir = raw / "search" / wkey
+            wdir.mkdir(parents=True)
+            saved = wdir / "p001.html"
+            saved.write_text("previous snapshot", encoding="utf-8")
+            sess = FakeSession([
+                "portal shell without a result count or rows",
+            ])
+
+            with self.assertRaises(RuntimeError):
+                sfi_fetch.fetch_window(
+                    sess, {}, str(raw), str(work), str(work / "fetch_log.tsv"),
+                    wfrom, wto, False,
+                )
+
+            self.assertEqual(
+                "previous snapshot", saved.read_text(encoding="utf-8")
+            )
+            self.assertFalse(Path(str(saved) + ".pre_resume").exists())
+
+    def test_explicit_zero_response_is_complete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw = root / "raw"
+            work = root / "work"
+            work.mkdir()
+            sess = FakeSession(["<span>0 record(s) found</span>"])
+
+            stats = sfi_fetch.fetch_window(
+                sess, {}, str(raw), str(work), str(work / "fetch_log.tsv"),
+                datetime.date(2026, 1, 1), datetime.date(2026, 1, 31), False,
+            )
+
+            self.assertEqual(0, stats["rows"])
+            self.assertEqual(0, stats["records_found"])
+            self.assertTrue(sfi_fetch._complete_window_result(stats))
 
     def test_invalid_paged_response_does_not_replace_saved_page(self):
         with tempfile.TemporaryDirectory() as tmp:
