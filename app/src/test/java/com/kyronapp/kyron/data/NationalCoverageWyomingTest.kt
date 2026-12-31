@@ -1,6 +1,7 @@
 package com.kyronapp.kyron.data
 
 import android.app.Application
+import com.kyronapp.kyron.ui.formatOfficialSources
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -39,5 +40,9 @@ class NationalCoverageWyomingTest {
         assertEquals("", wyoming.artifactVerified)
         assertEquals("not-published", wyoming.packHostStatus)
         assertTrue(source.notes.contains("not downloadable"))
+
+        val details = formatOfficialSources(wyoming)
+        assertTrue(details.contains("Coverage: ${source.coverage}"))
+        assertTrue(details.contains("Restrictions: ${source.restrictions}"))
     }
 }

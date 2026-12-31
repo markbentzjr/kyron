@@ -390,20 +390,9 @@ class CoverageActivity : AppCompatActivity() {
      *  opens the AGENCY's site in the browser; nothing here pretends to be
      *  crawlable restaurant data. */
     private fun showSources(jur: com.kyronapp.kyron.data.NationalCoverage.Jurisdiction) {
-        val lines = StringBuilder()
-        lines.append(com.kyronapp.kyron.data.NationalCoverage.legend(jur.resultModel))
-        lines.append("\n\n")
-        jur.sources.forEachIndexed { i, s ->
-            lines.append("${i + 1}. ${s.agency}\n")
-            lines.append("   Coverage: ${s.coverage} · Access: ${s.access} · Status: ${s.status}\n")
-            if (s.verified.isNotBlank()) lines.append("   Last verified: ${s.verified}\n")
-            if (s.restrictions.isNotBlank()) lines.append("   Restrictions: ${s.restrictions}\n")
-            if (s.blocker.isNotBlank()) lines.append("   Blocker: ${s.blocker}\n")
-            if (s.notes.isNotBlank()) lines.append("   ${s.notes}\n")
-        }
         AlertDialog.Builder(this)
             .setTitle("${jur.name} — official sources")
-            .setMessage(lines.toString())
+            .setMessage(formatOfficialSources(jur))
             .setPositiveButton("OK", null)
             .setNeutralButton("Open first source") { _, _ ->
                 runCatching {
@@ -693,4 +682,21 @@ class CoverageActivity : AppCompatActivity() {
         scope.cancel()
         super.onDestroy()
     }
+}
+
+internal fun formatOfficialSources(
+    jur: com.kyronapp.kyron.data.NationalCoverage.Jurisdiction
+): String {
+    val lines = StringBuilder()
+    lines.append(com.kyronapp.kyron.data.NationalCoverage.legend(jur.resultModel))
+    lines.append("\n\n")
+    jur.sources.forEachIndexed { i, s ->
+        lines.append("${i + 1}. ${s.agency}\n")
+        lines.append("   Coverage: ${s.coverage} · Access: ${s.access} · Status: ${s.status}\n")
+        if (s.verified.isNotBlank()) lines.append("   Last verified: ${s.verified}\n")
+        if (s.restrictions.isNotBlank()) lines.append("   Restrictions: ${s.restrictions}\n")
+        if (s.blocker.isNotBlank()) lines.append("   Blocker: ${s.blocker}\n")
+        if (s.notes.isNotBlank()) lines.append("   ${s.notes}\n")
+    }
+    return lines.toString()
 }
