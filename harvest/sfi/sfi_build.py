@@ -186,8 +186,6 @@ def build_state(key, cfg):
                 "disp": disp, "comments": None, "v": viol,
                 "du": cfg["url"]})
         newest = insp_out[0]
-        newest_e = max(e["inspections"].values(),
-                       key=lambda x: x["date"])
         places.append({
             "id": f"{cfg['source_id'].replace('-', '')}_"
                   f"{base64.urlsafe_b64encode(ekey.encode()).decode()[:12]}",

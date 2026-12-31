@@ -5,10 +5,10 @@ Two parse targets:
 
   parse_results_page(html) -> {"headers": [...], "rows": [master_row]}
       master_row: {estab_key, seq_key, name, address_raw, phone,
-                   latest: {date, type, result, viol_uid, report_uid,
-                            viol_count},
-                   past:   [{date, type, viol_uid, report_uid,
-                             viol_count}]}
+                   latest: {date, type, result, jurisdiction, viol_uid,
+                            report_uid, viol_count},
+                   past:   [{date, type, result, jurisdiction, viol_uid,
+                             report_uid, viol_count}]}
       The master grid nests each establishment's gvPastInspections
       inside its last cell — rows are extracted depth-aware so nested
       <tr>s never masquerade as master rows.
@@ -139,6 +139,28 @@ def _row_controls(row_html):
     }
 
 
+DATE_HEADER_NAMES = ("most recent inspection", "inspection date", "date")
+TYPE_HEADER_NAMES = ("inspection type", "type")
+RESULT_HEADER_NAMES = (
+    "compliance",
+    "in compliance",
+    "result",
+    "disposition",
+    "score",
+    "grade",
+)
+JURISDICTION_HEADER_NAMES = ("jurisdiction",)
+
+
+def _inspection_indexes(headers):
+    return {
+        "date": _header_index(headers, DATE_HEADER_NAMES),
+        "type": _header_index(headers, TYPE_HEADER_NAMES),
+        "result": _header_index(headers, RESULT_HEADER_NAMES),
+        "jurisdiction": _header_index(headers, JURISDICTION_HEADER_NAMES),
+    }
+
+
 def parse_results_page(html_text):
     headers = []
     inner = _extract_table(html_text, r'[^"]*gvInspections')
@@ -146,18 +168,15 @@ def parse_results_page(html_text):
         return {"headers": headers, "rows": []}
     out_rows = []
     for row_html, attrs in _iter_top_rows(inner):
-        if "GridHeader" in attrs or \
-                re.match(r"<tr[^>]*>\s*<th", row_html):
+        is_header = "GridHeader" in attrs or re.match(
+            r"<tr[^>]*>\s*<th", row_html
+        )
+        if is_header:
             headers = [_text(c) for c in TH_RE.findall(row_html)]
             continue
-        date_index = _header_index(
-            headers, ("most recent inspection", "inspection date", "date")
-        )
-        type_index = _header_index(headers, ("inspection type", "type"))
-        result_index = _header_index(
-            headers, ("compliance", "result", "disposition", "score", "grade")
-        )
-        jurisdiction_index = _header_index(headers, ("jurisdiction",))
+        if "GridPager" in attrs:
+            continue
+        indexes = _inspection_indexes(headers)
         nam = _NAMEADDR.search(attrs)
         cells, texts = _inspection_cells(row_html, len(headers))
         if len(cells) < 3:
@@ -193,27 +212,37 @@ def parse_results_page(html_text):
             street = " ".join(addr_segs)
         address = " ".join(addr_segs)
         ctl = _row_controls(row_html)
-        latest = {"date": _mdy(_cell_text(texts, date_index)),
-                  "type": _cell_text(texts, type_index),
-                  "result": _cell_text(texts, result_index),
-                  "jurisdiction": _cell_text(texts, jurisdiction_index),
+        latest = {"date": _mdy(_cell_text(texts, indexes["date"])),
+                  "type": _cell_text(texts, indexes["type"]),
+                  "result": _cell_text(texts, indexes["result"]),
+                  "jurisdiction": _cell_text(texts, indexes["jurisdiction"]),
                   **ctl}
         nested = _extract_table(row_html,
                                 r'[^"]*gvPastInspections_\d+')
         past = []
+        past_headers = []
         if nested:
             for prow, pattrs in _iter_top_rows(nested):
-                if "GridHeader" in pattrs or \
-                        re.match(r"<tr[^>]*>\s*<th", prow):
+                is_past_header = "GridHeader" in pattrs or re.match(
+                    r"<tr[^>]*>\s*<th", prow
+                )
+                if is_past_header:
+                    past_headers = [_text(c) for c in TH_RE.findall(prow)]
                     continue
                 pc, pt = _inspection_cells(prow, 0)
                 if len(pc) < 2:
                     continue
+                past_indexes = _inspection_indexes(past_headers)
                 pctl = _row_controls(prow)
-                past.append({"date": _mdy(pt[0]),
-                             "type": pt[1] if len(pt) > 1 else "",
-                             "result": "",
-                             **pctl})
+                past.append({
+                    "date": _mdy(_cell_text(pt, past_indexes["date"])),
+                    "type": _cell_text(pt, past_indexes["type"]),
+                    "result": _cell_text(pt, past_indexes["result"]),
+                    "jurisdiction": _cell_text(
+                        pt, past_indexes["jurisdiction"]
+                    ),
+                    **pctl,
+                })
         out_rows.append({
             "estab_key": ks.group(1) if ks else None,
             "seq_key": ks.group(2) if ks else None,
