@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Open-data city harvests on CKAN (Boston), Socrata (Cincinnati) and
-ArcGIS FeatureServer (Detroit): fetch -> normalize -> validate.
+ArcGIS FeatureServer (Louisville, Detroit, Minneapolis): fetch -> normalize -> validate.
 
-Usage:  python harvest.py boston|cincinnati|detroit [--limit-rows N]
+Usage:  python harvest.py boston|cincinnati|louisville|detroit|minneapolis [--limit-rows N]
 Output: out/<key>/{places.json, fetch_log.json, validate_report.json,
         manifest.json}
 Then:   python ../../tools/packs/build_pack_opendata.py <key>
@@ -26,6 +26,8 @@ LOUISVILLE = ("https://services1.arcgis.com/79kfd2K6fskCAkyg/arcgis/rest/"
               "services/FoodServiceData/FeatureServer")
 ARCGIS_DETROIT = ("https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/"
                   "services/food_service_establishment_inspections/FeatureServer")
+ARCGIS_MINNEAPOLIS = ("https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/"
+                      "services/Food_Inspections/FeatureServer")
 
 SOURCES = {
     "boston": {
@@ -56,6 +58,7 @@ SOURCES = {
         "jur_name": "Louisville Metro Department of Public Health & Wellness",
         "dataset": "FoodServiceData", "county": "Jefferson",
         "model": "SCORE_100_HIGH", "detail": "https://louvue.com/",
+        "origin": "arcgis-FoodServiceData",
         "attribution": "Louisville Metro Department of Public Health & Wellness — "
                        "Restaurant Inspection Scores, Louisville Metro KY ArcGIS "
                        "(FoodServiceData). Public data; Louisville Metro open data terms.",
@@ -66,9 +69,24 @@ SOURCES = {
         "jur_name": "Detroit Health Department — Environmental Health Services",
         "dataset": "food_service_establishment_inspections", "county": "Wayne",
         "model": "VIOLATIONS_ONLY", "detail": "https://data.detroitmi.gov/pages/restaurant-inspections",
+        "geo_provenance": "mi-detroit-arcgis-latlng",
+        "origin": "arcgis-food-service-establishment-inspections",
         "attribution": "City of Detroit — Restaurant Inspections, Detroit Open "
                        "Data Portal (food_service_establishment_inspections). "
                        "Public data; City of Detroit open data terms of use.",
+    },
+    "minneapolis": {
+        "region": "us-mn", "state": "MN", "name": "Minnesota (Minneapolis)",
+        "source_id": "mn-minneapolis", "jurisdiction": "MN-MPLS-HD",
+        "jur_name": "City of Minneapolis Health Department — Environmental Health",
+        "dataset": "Food_Inspections", "county": "Hennepin",
+        "model": "SCORE_100_HIGH",
+        "detail": "https://www.minneapolismn.gov/business-services/business-assistance/run/food-safety/health-inspection-reports/bulk/",
+        "geo_provenance": "mn-minneapolis-arcgis-latlng",
+        "origin": "arcgis-Food_Inspections",
+        "attribution": "City of Minneapolis — Food Inspections open data "
+                       "(Food_Inspections ArcGIS Feature Service), CC0 1.0 "
+                       "public-domain dedication; weekly official refresh.",
     },
 }
 
@@ -213,6 +231,69 @@ def normalize_louisville(feats, cfg):
     return _finish(places)
 
 
+def normalize_minneapolis(feats, cfg):
+    """Minneapolis Food_Inspections: one row per violation, plus a
+    ViolationIDNumber=-1 row when an inspection has no violation. The
+    source publishes the inspection score, result text, coordinates,
+    priority, status, violation points, food-code text, and inspector
+    comments; all are carried without converting the score model."""
+    places = {}
+    for f in feats:
+        a = f["attributes"]
+        key = (a.get("HealthFacilityIDNumber") or "").strip()
+        name = (a.get("BusinessName") or "").strip()
+        if not key or not name:
+            continue
+        p = places.get(key)
+        if p is None:
+            lat, lng = _coord(a.get("Latitude"), a.get("Longitude"))
+            p = places[key] = _place(
+                cfg, key, name, a.get("FullAddress") or "",
+                (a.get("City") or "Minneapolis").title(),
+                str(a.get("ZipCode") or ""), a.get("County") or cfg["county"],
+                lat, lng, cfg["detail"])
+        ms = a.get("DateOfInspection")
+        d = ""
+        if isinstance(ms, (int, float)):
+            d = datetime.fromtimestamp(ms / 1000, timezone.utc).date().isoformat()
+        iid = str(a.get("InspectionIDNumber") or f"{key}|{d}")
+        if not d:
+            continue
+        ins = p["_insp"].get(iid)
+        if ins is None:
+            score = a.get("InspectionScore")
+            ins = p["_insp"][iid] = {
+                "d": d, "t": (a.get("InspectionType") or "").title(),
+                "s": int(score) if isinstance(score, (int, float)) else NO_SCORE,
+                "disp": (a.get("InspectionResult") or "").strip(),
+                "v": [], "_seen": set()}
+        vid = a.get("ViolationIDNumber")
+        if vid in (None, -1, "-1"):
+            continue
+        vid = str(vid)
+        if vid in ins["_seen"]:
+            continue
+        ins["_seen"].add(vid)
+        item = (a.get("FoodCodeItem") or "").strip()
+        text = (a.get("FoodCodeText") or "").strip()
+        comments = (a.get("InspectorComments") or "").strip()
+        status = (a.get("ViolationStatus") or "").strip()
+        pieces = []
+        if item:
+            pieces.append(item)
+        if text:
+            pieces.append(text)
+        if comments:
+            pieces.append("Inspector comments: " + comments)
+        if status:
+            pieces.append("Status: " + status)
+        ins["v"].append({
+            "p": a.get("ViolationPoints") or 0,
+            "c": (a.get("ViolationPriority") or "") == "Priority1",
+            "r": " — ".join(pieces)[:1000]})
+    return _finish(places)
+
+
 def normalize_detroit(ests, insps, viols, cfg):
     places, by_insp = {}, {}
     for f in ests:
@@ -262,6 +343,9 @@ def main():
     elif a.source == "louisville":
         feats, flog = fetch_arcgis_layer(LOUISVILLE + "/0", False, a.limit_rows)
         places = normalize_louisville(feats, cfg)
+    elif a.source == "minneapolis":
+        feats, flog = fetch_arcgis_layer(ARCGIS_MINNEAPOLIS + "/0", True, a.limit_rows)
+        places = normalize_minneapolis(feats, cfg)
     else:
         ests, e1 = fetch_arcgis_layer(ARCGIS_DETROIT + "/0", True, a.limit_rows)
         insps, e2 = fetch_arcgis_layer(ARCGIS_DETROIT + "/1", False, a.limit_rows)

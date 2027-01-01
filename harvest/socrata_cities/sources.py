@@ -55,9 +55,11 @@ def _place(cfg, key, name, addr, city, zip_, county, lat, lng, du):
         "lat": lat if has else None, "lng": lng if has else None,
         "gs": "ACCEPTED" if has else "UNRESOLVED",
         "ga": "ADDRESS_RANGE" if has else "NONE",
-        "gp": f"{cfg['source_id']}-socrata-latlng" if has else "",
+        "gp": (cfg.get("geo_provenance") or
+               f"{cfg['source_id']}-socrata-latlng") if has else "",
         "gm": "", "s": NO_SCORE, "d": "", "disp": "",
-        "origin": f"socrata-{cfg['dataset']}", "_insp": {},
+        "origin": cfg.get("origin") or f"socrata-{cfg['dataset']}",
+        "_insp": {},
     }
 
 
