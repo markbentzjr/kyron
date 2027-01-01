@@ -252,6 +252,15 @@ class CoverageActivity : AppCompatActivity() {
                 setTextColor(statusColor)
             })
             row.addView(statusRow)
+            com.kyronapp.kyron.data.NationalCoverage.packScopeNotice(jur.packScope)?.let { notice ->
+                row.addView(TextView(this).apply {
+                    text = notice
+                    textSize = 12f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setTextColor(0xFFE8A13A.toInt())
+                    setPadding(0, dp(3), 0, 0)
+                })
+            }
             row.addView(TextView(this).apply {
                 text = com.kyronapp.kyron.data.NationalCoverage.legend(jur.resultModel)
                 textSize = 12f

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Coverage counting now uses the canonical registry's explicit pack scope:
+  the generated matrix distinguishes verified downloads, statewide coverage,
+  partial-jurisdiction packs, bounded proof artifacts, staged-local packs,
+  and states with no integrated or downloadable data.
+
 ## [2.4.2] - 2026-12-16
 
 ### Added
@@ -33,12 +39,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one score-tone palette shared by Home, Browse, Map and Detail, a floating
   tab dock with a sliding indicator, and coordinated entrance, press, list
   and detail animations (reduced-motion aware).
-- Region coverage: 29 of 50 states now have a verified, downloadable region
-  pack (including bundled Alabama). Newly integrated: Alaska, Colorado,
-  Delaware, Georgia, Illinois, Iowa, Maryland, Massachusetts, Michigan,
-  Montana, New York, Ohio, Pennsylvania, Rhode Island, South Dakota,
-  Tennessee, Vermont, Virginia, Washington, Wisconsin, Kentucky (Louisville)
-  and others, each byte-verified against the signed index.
+- Region coverage: 28 states have a verified downloadable region pack;
+  including bundled Alabama, 29 of 50 states have artifact-backed data.
+  Those 29 divide into 9 states with statewide coverage (bundled Alabama
+  plus 8 verified downloadable statewide packs), 16 partial
+  city/county/region packs, and 4 bounded proof artifacts. Partial and proof
+  packs are real data for their named scope but are NOT statewide coverage.
+  Newly integrated: Alaska, Colorado, Delaware, Georgia, Illinois, Iowa,
+  Maryland, Massachusetts, Michigan, Montana, New York, Ohio, Pennsylvania, Rhode
+  Island, South Dakota, Tennessee, Vermont, Virginia, Washington, Wisconsin,
+  Kentucky (Louisville) and others, each byte-verified against the signed
+  index.
 
 ### Fixed
 - Search: prefix matching works ("Zaxby" finds "Zaxbys"), and a LIKE fallback
