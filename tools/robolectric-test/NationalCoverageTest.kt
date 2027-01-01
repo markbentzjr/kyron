@@ -100,6 +100,20 @@ class NationalCoverageTest {
         assertNull(de.packManifestUrl)
     }
 
+    @Test
+    fun packScopesMakePartialAndProofCoverageExplicit() {
+        val ca = coverage().first { it.state == "CA" }
+        val vt = coverage().first { it.state == "VT" }
+        val nc = coverage().first { it.state == "NC" }
+
+        assertEquals("partial", ca.packScope)
+        assertEquals("proof", vt.packScope)
+        assertEquals("none", nc.packScope)
+        assertTrue(NationalCoverage.packScopeNotice(ca.packScope)!!.contains("not cover the whole state"))
+        assertTrue(NationalCoverage.packScopeNotice(vt.packScope)!!.contains("not full statewide"))
+        assertNull(NationalCoverage.packScopeNotice(nc.packScope))
+    }
+
     // 2 ------------------------------------------------------------------
 
     @Test

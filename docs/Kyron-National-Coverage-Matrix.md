@@ -1,6 +1,6 @@
 # Kyron National Coverage Matrix
 
-Generated from `tools/coverage/coverage_pipeline.py` on 2026-12-16.
+Generated from `tools/coverage/coverage_pipeline.py` on 2026-12-31.
 
 **Status vocabulary (distinct, do not conflate):**
 - **integrated** — data ships in the app (bundled seed and/or live sync).
@@ -17,6 +17,17 @@ fetched and hash-checked) is the ONLY state in which the app may offer a
 download. `declared-only` = publication claimed but the artifact could not
 be verified (e.g. host 404). `staged-local` = built locally, not published.
 
+**Pack scope vocabulary:** `statewide` is the ONLY scope counted as
+statewide coverage. `partial` means a named city/county/region or a
+geographically excluded state program. `proof` means a bounded proof or
+sample artifact. Partial and proof artifacts are never statewide coverage.
+
+**Current 50-state artifact count (derived from the registry):**
+- **28** states have a verified downloadable pack.
+- Including bundled Alabama, **29 of 50** states have artifact-backed data either integrated in the app or available as a verified download: **9 statewide**, **16 partial-jurisdiction**, and **4 bounded proof** datasets.
+- Only the **9 statewide** rows count as statewide coverage: **1** integrated/bundled state plus **8** verified downloadable statewide packs. Partial and proof artifacts are real data for their named or bounded scope, but they are never statewide coverage.
+- **2** more states have partial staged-local packs (built but not published or downloadable); **19** states have no integrated or downloadable artifact. Therefore **21** states currently lack installable artifact-backed data.
+
 Each of the 50 states is assigned to EXACTLY ONE primary tier below
 (first matching rule: integrated → pack downloadable → pack built/declared
 → source verified → link-only/blocked); D.C. is reported as its own
@@ -24,7 +35,7 @@ federal-district row and is not folded into the 50-state tallies.
 
 ## Alabama (AL) — `us-al`
 
-**Primary tier:** Integrated (live in app) · **Result model:** SCORE_100_HIGH · **Pack:** bundled (bundled)
+**Primary tier:** Integrated (live in app) · **Result model:** SCORE_100_HIGH · **Pack:** bundled (bundled) · **Pack scope:** statewide — counts as statewide coverage; source-specific model/history limits remain documented below
 
 Shipped bundled in the APK; three live sync sources.
 
@@ -36,7 +47,7 @@ Shipped bundled in the APK; three live sync sources.
 
 ## Florida (FL) — `us-fl`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** DISPOSITION · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** DISPOSITION · **Pack:** published (downloadable-verified) · **Pack scope:** statewide — counts as statewide coverage; source-specific model/history limits remain documented below · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
 
 Pack published to the data-packs release; artifact downloaded and sha256-verified 2026-11-16 (70,033 places).
 
@@ -46,7 +57,7 @@ Pack published to the data-packs release; artifact downloaded and sha256-verifie
 
 ## Georgia (GA) — `us-ga`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (36,175 places).
 
@@ -56,7 +67,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (3
 
 ## Tennessee (TN) — `us-tn`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack scope:** statewide — counts as statewide coverage; source-specific model/history limits remain documented below · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
 
 Ingestion verified (138 MB place dataset, QA crosscheck pass); pack published to the data-packs release, artifact sha256-verified 2026-11-16 (33,262 places).
 
@@ -66,7 +77,7 @@ Ingestion verified (138 MB place dataset, QA crosscheck pass); pack published to
 
 ## South Carolina (SC) — `us-sc`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack scope:** statewide — counts as statewide coverage; source-specific model/history limits remain documented below · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
 
 Ingestion verified (35,862 places, QA all-pass); pack published to the data-packs release, artifact sha256-verified 2026-11-16.
 
@@ -76,7 +87,7 @@ Ingestion verified (35,862 places, QA all-pass); pack published to the data-pack
 
 ## North Carolina (NC) — `us-nc`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** SCORE_100_HIGH · **Pack:** none (none)
+**Primary tier:** Source verified (no ingestion yet) · **Result model:** SCORE_100_HIGH · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 Statewide web front-end over county inspections.
 
@@ -86,7 +97,7 @@ Statewide web front-end over county inspections.
 
 ## Mississippi (MS) — `us-ms`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** LETTER_GRADE · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** LETTER_GRADE · **Pack:** published (downloadable-verified) · **Pack scope:** statewide — counts as statewide coverage; source-specific model/history limits remain documented below · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (16,444 places).
 
@@ -96,7 +107,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (1
 
 ## Virginia (VA) — `us-va`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack scope:** statewide — counts as statewide coverage; source-specific model/history limits remain documented below · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (20,976 places).
 
@@ -106,7 +117,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (2
 
 ## Arkansas (AR) — `us-ar`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 In/out-of-compliance model.
 
@@ -116,7 +127,7 @@ In/out-of-compliance model.
 
 ## Louisiana (LA) — `us-la`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack scope:** statewide — counts as statewide coverage; source-specific model/history limits remain documented below · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (28,337 places).
 
@@ -126,7 +137,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (2
 
 ## Pennsylvania (PA) — `us-pa`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (985 places).
 
@@ -136,7 +147,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (9
 
 ## New York (NY) — `us-ny`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PENALTY_LOW · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PENALTY_LOW · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (31,512 places).
 
@@ -147,7 +158,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (3
 
 ## Illinois (IL) — `us-il`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (14,704 places).
 
@@ -158,7 +169,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (1
 
 ## California (CA) — `us-ca`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
 
 San Francisco pack published to the data-packs release, artifact sha256-verified 2026-11-16 (6,253 places, 0-100 scores); county-fragmented otherwise (CalCode).
 
@@ -170,7 +181,7 @@ San Francisco pack published to the data-packs release, artifact sha256-verified
 
 ## Massachusetts (MA) — `us-ma`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (11,409 places).
 
@@ -181,7 +192,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (1
 
 ## Washington (WA) — `us-wa`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PENALTY_LOW · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PENALTY_LOW · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (12,250 places).
 
@@ -192,7 +203,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (1
 
 ## Oregon (OR) — `us-or`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** SCORE_100_HIGH · **Pack:** none (none)
+**Primary tier:** Source verified (no ingestion yet) · **Result model:** SCORE_100_HIGH · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 Statewide, scored, full history — top integration candidate; MHD adapter staged but disabled pending district-GUID discovery.
 
@@ -202,7 +213,7 @@ Statewide, scored, full history — top integration candidate; MHD adapter stage
 
 ## Wisconsin (WI) — `us-wi`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack scope:** bounded proof/sample — NOT statewide or full-source coverage · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (196 places).
 
@@ -212,7 +223,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (1
 
 ## Oklahoma (OK) — `us-ok`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 Statewide form-based search on a legacy ASP.NET site.
 
@@ -222,7 +233,7 @@ Statewide form-based search on a legacy ASP.NET site.
 
 ## Vermont (VT) — `us-vt`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack scope:** bounded proof/sample — NOT statewide or full-source coverage · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (20 places).
 
@@ -232,7 +243,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (2
 
 ## South Dakota (SD) — `us-sd`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (985 places).
 
@@ -242,7 +253,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (9
 
 ## Wyoming (WY) — `us-wy`
 
-**Primary tier:** Pack built/declared — NOT verified downloadable · **Result model:** PASS_FAIL · **Pack:** built (staged-local) · **Pack host:** not-published
+**Primary tier:** Pack built/declared — NOT verified downloadable · **Result model:** PASS_FAIL · **Pack:** built (staged-local) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** not-published
 
 Partial local routine-inspection pack; geocodes unresolved and not downloadable.
 
@@ -252,7 +263,7 @@ Partial local routine-inspection pack; geocodes unresolved and not downloadable.
 
 ## Rhode Island (RI) — `us-ri`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack scope:** bounded proof/sample — NOT statewide or full-source coverage · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (20 places).
 
@@ -262,7 +273,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (2
 
 ## New Jersey (NJ) — `us-nj`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** DISPOSITION · **Pack:** none (none)
+**Primary tier:** Source verified (no ingestion yet) · **Result model:** DISPOSITION · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 Fragmented into local agencies; dispositions are the common currency.
 
@@ -273,7 +284,7 @@ Fragmented into local agencies; dispositions are the common currency.
 
 ## Nevada (NV) — `us-nv`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PENALTY_LOW · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PENALTY_LOW · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
 
 SNHD's nightly CSV is best-in-class bulk data; pack published to the data-packs release, artifact sha256-verified 2026-11-16 (19,755 places, Clark County ~73% of NV population).
 
@@ -283,7 +294,7 @@ SNHD's nightly CSV is best-in-class bulk data; pack published to the data-packs 
 
 ## Texas (TX) — `us-tx`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
 
 Austin pack published to the data-packs release, artifact sha256-verified 2026-11-16 (6,448 places, 0-100 scores); no statewide results search.
 
@@ -294,7 +305,7 @@ Austin pack published to the data-packs release, artifact sha256-verified 2026-1
 
 ## Utah (UT) — `us-ut`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 13 local districts; Salt Lake County portal verified.
 
@@ -305,7 +316,7 @@ Austin pack published to the data-packs release, artifact sha256-verified 2026-1
 
 ## Michigan (MI) — `us-mi`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (8,017 places).
 
@@ -316,7 +327,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (8
 
 ## Maryland (MD) — `us-md`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
 
 Montgomery County pack published to the data-packs release, artifact sha256-verified 2026-11-16 (4,160 places, compliance flags); statewide portal at present unreachable.
 
@@ -327,7 +338,7 @@ Montgomery County pack published to the data-packs release, artifact sha256-veri
 
 ## Missouri (MO) — `us-mo`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** DISPOSITION · **Pack:** none (none)
+**Primary tier:** Source verified (no ingestion yet) · **Result model:** DISPOSITION · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 City-level sources (St. Louis verified); state publishes nothing centrally.
 
@@ -338,7 +349,7 @@ City-level sources (St. Louis verified); state publishes nothing centrally.
 
 ## Minnesota (MN) — `us-mn`
 
-**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 State page verified absent of portal; Minneapolis open data recommended next.
 
@@ -348,7 +359,7 @@ State page verified absent of portal; Minneapolis open data recommended next.
 
 ## Montana (MT) — `us-mt`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (278 places).
 
@@ -358,7 +369,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (2
 
 ## Nebraska (NE) — `us-ne`
 
-**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 JS-only state app; can't be confirmed without a browser session.
 
@@ -368,7 +379,7 @@ JS-only state app; can't be confirmed without a browser session.
 
 ## New Hampshire (NH) — `us-nh`
 
-**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 No public online database; records by email request.
 
@@ -378,7 +389,7 @@ No public online database; records by email request.
 
 ## New Mexico (NM) — `us-nm`
 
-**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 Records-on-request at state level; city of Albuquerque has a lookup.
 
@@ -388,7 +399,7 @@ Records-on-request at state level; city of Albuquerque has a lookup.
 
 ## North Dakota (ND) — `us-nd`
 
-**Primary tier:** Pack built/declared — NOT verified downloadable · **Result model:** VIOLATIONS_ONLY · **Pack:** built (staged-local) · **Pack host:** not-published
+**Primary tier:** Pack built/declared — NOT verified downloadable · **Result model:** VIOLATIONS_ONLY · **Pack:** built (staged-local) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** not-published
 
 Partial local violations-only pack for the state program and five portal-listed local units; geocodes unresolved and not downloadable.
 
@@ -398,7 +409,7 @@ Partial local violations-only pack for the state program and five portal-listed 
 
 ## West Virginia (WV) — `us-wv`
 
-**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 ~50 separate county publishers; no statewide portal.
 
@@ -408,7 +419,7 @@ Partial local violations-only pack for the state program and five portal-listed 
 
 ## Arizona (AZ) — `us-az`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** LETTER_GRADE · **Pack:** none (none)
+**Primary tier:** Source verified (no ingestion yet) · **Result model:** LETTER_GRADE · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 County-run; Maricopa letter grades verified; no statewide search.
 
@@ -420,7 +431,7 @@ County-run; Maricopa letter grades verified; no statewide search.
 
 ## Colorado (CO) — `us-co`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** PASS_FAIL · **Pack:** published (downloadable-verified) · **Pack scope:** bounded proof/sample — NOT statewide or full-source coverage · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (151 places).
 
@@ -431,7 +442,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (1
 
 ## Alaska (AK) — `us-ak`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-17) · **Artifact verified:** 2026-11-17
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (2,541 places).
 
@@ -441,7 +452,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (2
 
 ## Hawaii (HI) — `us-hi`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** PASS_FAIL · **Pack:** none (none)
+**Primary tier:** Source verified (no ingestion yet) · **Result model:** PASS_FAIL · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 Statewide placard system; no numeric score.
 
@@ -451,7 +462,7 @@ Statewide placard system; no numeric score.
 
 ## Connecticut (CT) — `us-ct`
 
-**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 No statewide portal (verified negative finding); town-by-town.
 
@@ -461,7 +472,7 @@ No statewide portal (verified negative finding); town-by-town.
 
 ## Delaware (DE) — `us-de`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack scope:** statewide — counts as statewide coverage; source-specific model/history limits remain documented below · **Pack host:** reachable (checked 2026-11-16) · **Artifact verified:** 2026-11-16
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-16 (3,740 places, datasetVersion 2026-11-16.1). Violations-only model — no scores exist in this data.
 
@@ -471,7 +482,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-16 (3
 
 ## Idaho (ID) — `us-id`
 
-**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 7 independent district portals; state page verified without results.
 
@@ -481,7 +492,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-16 (3
 
 ## Iowa (IA) — `us-ia`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack scope:** statewide — counts as statewide coverage; source-specific model/history limits remain documented below · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (8,659 places).
 
@@ -491,7 +502,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (8
 
 ## Kansas (KS) — `us-ks`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 Statewide nightly-updated public record search (new portal).
 
@@ -501,7 +512,7 @@ Statewide nightly-updated public record search (new portal).
 
 ## Maine (ME) — `us-me`
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 Statewide search app; pass/fail via C/NC counts.
 
@@ -511,7 +522,7 @@ Statewide search app; pass/fail via C/NC counts.
 
 ## Kentucky (KY) — `us-ky`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** SCORE_100_HIGH · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (5,118 places).
 
@@ -522,7 +533,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (5
 
 ## Indiana (IN) — `us-in`
 
-**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Official-link-only / blocked · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 County-fragmented (registry doc research).
 
@@ -532,7 +543,7 @@ County-fragmented (registry doc research).
 
 ## Ohio (OH) — `us-oh`
 
-**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
+**Primary tier:** Pack downloadable (artifact verified) · **Result model:** VIOLATIONS_ONLY · **Pack:** published (downloadable-verified) · **Pack scope:** partial — NOT statewide coverage · **Pack host:** reachable (checked 2026-11-18) · **Artifact verified:** 2026-11-18
 
 Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (6,995 places).
 
@@ -543,7 +554,7 @@ Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (6
 
 ## District of Columbia (DC) — `us-dc`  (*federal district, not a state*)
 
-**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none)
+**Primary tier:** Source verified (no ingestion yet) · **Result model:** VIOLATIONS_ONLY · **Pack:** none (none) · **Pack scope:** none — no integrated or downloadable restaurant-inspection data
 
 Registered as a jurisdiction, explicitly NOT one of the 50 states.
 

@@ -1,4 +1,6 @@
+import contextlib
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
@@ -115,6 +117,50 @@ class CoveragePipelineTest(unittest.TestCase):
             for source in row["sources"]
         }
         self.assertEqual(checked_in, generated)
+
+    def test_artifact_scope_counts_are_derived_from_canonical_registry(self):
+        payload = {"jurisdictions": coverage_pipeline.registry()}
+
+        counts = coverage_pipeline.coverage_counts(payload)
+
+        self.assertEqual(28, counts["downloadable"])
+        self.assertEqual(29, counts["installable"])
+        self.assertEqual(9, counts["statewide"])
+        self.assertEqual(8, counts["statewide_downloadable"])
+        self.assertEqual(1, counts["statewide_bundled"])
+        self.assertEqual(16, counts["partial"])
+        self.assertEqual(4, counts["proof"])
+        self.assertEqual(2, counts["staged_partial"])
+        self.assertEqual(19, counts["no_pack"])
+        self.assertEqual(21, counts["without_installable"])
+
+    def test_matrix_renders_derived_scope_counts_and_warnings(self):
+        matrix = coverage_pipeline.render_matrix_text(
+            {
+                "generated": "2026-12-16",
+                "jurisdictions": coverage_pipeline.registry(),
+            }
+        )
+
+        self.assertIn("**28** states have a verified downloadable pack.", matrix)
+        self.assertIn("**29 of 50** states have artifact-backed data", matrix)
+        self.assertIn("**9 statewide**", matrix)
+        self.assertIn("**1** integrated/bundled state plus **8** verified downloadable statewide packs", matrix)
+        self.assertIn("**16 partial-jurisdiction**", matrix)
+        self.assertIn("**4 bounded proof**", matrix)
+        self.assertIn("**19** states have no integrated or downloadable artifact", matrix)
+        self.assertIn("partial — NOT statewide coverage", matrix)
+        self.assertIn("bounded proof/sample — NOT statewide or full-source coverage", matrix)
+
+    def test_gate_rejects_scope_availability_mismatch(self):
+        rows = coverage_pipeline.registry()
+        alabama = next(row for row in rows if row["state"] == "AL")
+        alabama["pack_scope"] = "none"
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = coverage_pipeline.gate({"jurisdictions": rows})
+
+        self.assertEqual(1, result)
 
     def test_matrix_omits_blank_host_check_date(self):
         matrix = coverage_pipeline.render_matrix_text(
