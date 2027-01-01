@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   smoke:
-    name: Boot emulator; launch app; verify Coverage screen
+    name: Boot API 36 emulator; verify core app flows
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -35,35 +35,19 @@ jobs:
             ls -l /dev/kvm || true
             exit 1
           fi
-      - name: Run emulator smoke
+      - name: Run API 36 emulator smoke
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 36
           arch: x86_64
           target: google_apis
           script: |
             set -e
-            mkdir -p smoke
-            adb logcat -c
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell pm grant com.kyronapp.kyron android.permission.POST_NOTIFICATIONS || true
-            adb shell settings put global window_animation_scale 0
-            adb shell settings put global transition_animation_scale 0
-            adb shell settings put global animator_duration_scale 0
-            adb shell am start -n com.kyronapp.kyron/.MainActivity
-            sleep 75
-            adb logcat -d > smoke/logcat-main.txt 2>&1 || true
-            adb exec-out screencap -p > smoke/01-browse.png 2>/dev/null || true
-            adb shell dumpsys activity activities | grep -q 'com.kyronapp.kyron/.MainActivity'
-            # Coverage screen is reached via the in-app navigation affordance
-            # (CoverageActivity is intentionally not exported). Verify the
-            # registry-driven Coverage UI through the Robolectric suite, which
-            # loads the real asset and renders all 50 + D.C. cards in <5s.
-            echo "MainActivity + process alive on a real Android runtime: PASS" 
+            python3 tools/api36_emulator_smoke.py app/build/outputs/apk/debug/app-debug.apk --artifact-dir smoke --expect-api 36
       - name: Upload smoke artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: emulator-smoke
+          name: emulator-smoke-api36
           path: smoke/
           if-no-files-found: warn

@@ -22,12 +22,28 @@ The merged manifest and permission audit is maintained at `play/manifest-permiss
 
 `FOREGROUND_SERVICE` is merged by WorkManager, but `SyncWorker` does not call `setForeground` and no foreground-service type is declared. This is disclosed for the owner's Play declaration review rather than hidden.
 
+## Android 15/16 behavior-change review
+
+The API 36 migration was already present in this candidate; this audit re-reviewed the intervening Android 15/16 behavior changes against current source instead of treating the SDK numbers as sufficient. Relevant results:
+
+- Edge-to-edge enforcement: all four activities call `enableKyronEdgeToEdge()` and apply system-bar/display-cutout insets. `SystemBarInsetsTest` covers the inset helper, and the API 36 smoke captures Home, Browse, Detail, Map, Alerts, and Coverage screen evidence.
+- Predictive back: the app has no custom back-event interception to migrate. The API 36 smoke exercises system back navigation from Detail to Browse and from Coverage to Main.
+- Adaptive layouts: the manifest has no `screenOrientation`, resizability, or aspect-ratio restriction. Its `configChanges` entries only mean the activities handle rotation themselves; they are not orientation locks.
+- Text rendering: no `elegantTextHeight` use was found. The explicit Barlow font resources are app-selected fonts, not reliance on the deprecated elegant-font attribute.
+- Background work: Kyron uses WorkManager rather than direct `scheduleAtFixedRate` or self-managed `JobParameters`; the API 36 smoke observes `SyncWorker` completing with a WorkManager `SUCCESS` result and the WorkManager `SystemJobService` registered in `dumpsys jobscheduler`.
+- Runtime permissions: the first-run notification request is deliberately sequenced after the welcome dialog, and the smoke grants notification and approximate-location access through the API 36 system permission UI rather than pre-granting them.
+
+No additional app-source migration was required. The remaining correctness gap was repeatable API 36 flow evidence; that evidence is now automated in `.github/workflows/emulator-smoke.yml` through `tools/api36_emulator_smoke.py`.
+
+References reviewed on 2027-01-01: [Android 16 behavior changes for apps targeting Android 16](https://developer.android.com/about/versions/16/behavior-changes-16), [Android 16 behavior changes for all apps](https://developer.android.com/about/versions/16/behavior-changes-all), [Android 15 behavior changes](https://developer.android.com/about/versions/15/behavior-changes-15), and [Google Play target API level requirements](https://developer.android.com/google/play/requirements/target-sdk).
+
 ## Verification evidence gathered for this package
 
 | Check | Result | Evidence |
 | :--- | :--- | :--- |
 | Gradle unit tests and release builds | PASS | `./gradlew --no-daemon clean :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease` with a throwaway signing key; `BUILD SUCCESSFUL`, 81 actionable tasks, 0 failures |
-| Release tooling tests | PASS | the exact CI unittest module list plus `bash -n tools/verify_release_install_upgrade.sh`; 30 tests, 0 failures |
+| Release tooling tests | PASS | the exact CI unittest module list plus `bash -n tools/verify_release_install_upgrade.sh`; 43 tests, 0 failures |
+| API 36 interactive emulator smoke | PASS locally; repeatable in pull-request CI | `python -u tools/api36_emulator_smoke.py app/build/outputs/apk/debug/app-debug.apk --artifact-dir smoke-local --expect-api 36`; fresh-install API 36 google_apis x86_64 emulator passed first-run notification-permission sequencing, Home edge-to-edge rendering, WorkManager `SyncWorker` success/job registration, Browse-to-Detail and system-back navigation, map rendering, approximate-location permission, Alerts notification status, the enabled `health_alerts` notification channel, and Coverage navigation; at least 20 screenshot/XML/log artifacts produced. The emulator's coarse-only network-location provider produced no fix, so the script granted precise permission with adb only after the approximate-permission assertion to verify marker mechanics. |
 | Play listing package validation | PASS | `python tools/validate_play_listing.py`; required copy/files present, text limits satisfied, PNG dimensions exact |
 | Release notes/tag metadata | PASS | `tools/release_metadata.py check-tag v2.5.2`; notes extract only the 2.5.2 changelog section |
 | Build-tools signer-output rehearsal | PASS | build-tools 37 prints scheme-prefixed lines such as `V2 Signer: certificate SHA-256 digest`; the verifier now parses those lines, rejects contradictory signer digests, and can independently recover the signer certificate digest from the APK Signature Scheme block while still requiring `apksigner verify` to pass |
@@ -38,6 +54,8 @@ The merged manifest and permission audit is maintained at `play/manifest-permiss
 | AAB reproducibility rehearsal | PASS | two clean signed local 2.5.2 AAB builds had canonical payload SHA-256 `595c5b8ffa5d567b49e293f6f24e25e563873f5e02d4c6e2b05a5bc722f69d69`; only the time-varying JAR signature block is excluded |
 | Exact-AAB universal APK generation rehearsal | PASS | pinned bundletool 1.18.3 produced a universal APK from the local signed 2.5.2 candidate AAB; resulting APK verified with the same throwaway signer and correct package/version/SDK metadata |
 | Emulator install mechanics rehearsal | PASS with key-boundary note | the exact-AAB universal APK installed and launched on an Android 36 emulator, and the workflowed script passed a same-signer reinstall rehearsal with version `2.5.2` / code `18` and a live post-upgrade process. Because the rehearsal key is deliberately not the release upload key, final v2.4.2-to-v2.5.2 continuity must still be proven by the CI workflow using the configured release key. |
+
+The API 36 smoke does not synthesize a source-data correction, so it does not claim end-to-end posting of a visible alert notification. Its notification evidence is the runtime permission grant, the Alerts delivery state, and the enabled channel; final physical-device or Play pre-launch validation remains an owner step.
 
 The temporary local key used for rehearsal is not the release upload key and must never be treated as one. It exists only to prove the build, signing, reproducibility, verification, and bundletool mechanics without exposing repository secrets.
 
