@@ -139,14 +139,11 @@ Packs are published by CI, never by hand-editing the registry:
 
 ## Repository layout
 
-- `app/` — the Android app (Kotlin). Note on the build: Kyron is currently
-  built with a **manual single-process pipeline** (`app/build_manual.sh`):
-  `aapt2` + `kotlinc` + R8/D8 + `apksigner`, with library manifests merged by
-  `app/merge_manifest.py` and dependencies fetched by `app/fetch_deps.sh`.
-  It exists because the development sandbox blocks the inter-process TCP the
-  Gradle daemon needs; the source layout under `app/src/main` is a standard
-  Android project layout, and porting back to a Gradle build is
-  straightforward.
+- `app/` — the Android app (Kotlin). The supported application and release
+  build is Gradle (`./gradlew`); `.github/workflows/android-release.yml` is the
+  only supported release path. `app/build_manual.sh` and its helper scripts are
+  legacy local-development tooling for constrained environments, not release
+  tooling.
 - `harvest/` — Python tooling that builds the bundled statewide snapshot
   (`app/src/main/assets/places_seed.json`): ADPH county harvester, JCDH
   catalog enumerator, MCHD harvester, and the seed builder that merges them.
@@ -154,6 +151,8 @@ Packs are published by CI, never by hand-editing the registry:
   geocoding tools, region pack tools, and Robolectric test suite.
 - `docs/` — The 1.x audit, the 2.0 product blueprint, the Alabama / USA
   source research, and detailed dev update reports.
+- `play/` — Google Play listing copy, graphical assets, privacy/Data safety
+  worksheets, release artifact contract, and owner-only Console checklist.
 - `CONTRIBUTING.md` — Build instructions, development guidelines, and how to
   add new data sources.
 - `CHANGELOG.md` — Version history and release notes.
