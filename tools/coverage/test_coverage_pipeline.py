@@ -243,6 +243,92 @@ class CoveragePipelineTest(unittest.TestCase):
         self.assertIn("partial — NOT statewide coverage", matrix)
         self.assertIn("bounded proof/sample — NOT statewide or full-source coverage", matrix)
 
+    def count_claim_text(self, counts):
+        return (
+            f"{counts['downloadable']} states have verified downloadable packs. "
+            f"{counts['installable']} of 50 states have artifact-backed data: "
+            f"{counts['statewide']} statewide, {counts['partial']} partial, "
+            f"{counts['proof']} bounded proof. "
+            f"{counts['staged_partial']} more states have partial staged-local packs. "
+            f"{counts['no_pack']} states have no integrated or downloadable artifact. "
+            f"{counts['without_installable']} states have no installable artifact."
+        )
+
+    def write_public_count_docs(self, temp_dir, readme_text, changelog_text):
+        readme = Path(temp_dir) / "README.md"
+        changelog = Path(temp_dir) / "CHANGELOG.md"
+        readme.write_text(readme_text, encoding="utf-8")
+        changelog.write_text(changelog_text, encoding="utf-8")
+        return readme, changelog
+
+    def test_public_count_claims_match_canonical_registry(self):
+        payload = json.loads(coverage_pipeline.ASSET.read_text(encoding="utf-8"))
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = coverage_pipeline.check_public_count_claims(payload)
+
+        self.assertTrue(result)
+
+    def test_public_count_claims_reject_stale_and_contradictory_counts(self):
+        payload = {"jurisdictions": coverage_pipeline.registry()}
+        counts = coverage_pipeline.coverage_counts(payload)
+        claim_text = self.count_claim_text(counts)
+        readme_text = (
+            claim_text
+            + "\n\n18 states have no installable artifact.\n"
+            + "9 statewide, 16 partial, 4 bounded proof.\n"
+        )
+        changelog_text = (
+            "## [Unreleased]\n\n### Changed\n- Current coverage count: "
+            + claim_text
+            + "\n\n## [2.5.2] - 2027-01-01\n"
+        )
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            readme, changelog = self.write_public_count_docs(
+                temp_dir,
+                readme_text,
+                changelog_text,
+            )
+            output = io.StringIO()
+            with patch.object(coverage_pipeline, "README", readme):
+                with patch.object(coverage_pipeline, "CHANGELOG", changelog):
+                    with contextlib.redirect_stdout(output):
+                        result = coverage_pipeline.check_public_count_claims(payload)
+
+        self.assertFalse(result)
+        self.assertIn("states without installable artifacts count drifted", output.getvalue())
+        self.assertIn("expected 20, found 20, 18", output.getvalue())
+        self.assertIn(
+            "statewide/partial/proof artifact-backed split count drifted",
+            output.getvalue(),
+        )
+
+    def test_public_count_claims_ignore_released_changelog_history(self):
+        payload = {"jurisdictions": coverage_pipeline.registry()}
+        counts = coverage_pipeline.coverage_counts(payload)
+        claim_text = self.count_claim_text(counts)
+        changelog_text = (
+            "## [Unreleased]\n\n### Changed\n- Current coverage count: "
+            + claim_text
+            + "\n\n## [2.3.0] - 2026-11-18\n\n"
+            + "29 of 50 states have artifact-backed data: 9 statewide, "
+            + "16 partial, 4 bounded proof. 18 states have no installable artifact.\n"
+        )
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            readme, changelog = self.write_public_count_docs(
+                temp_dir,
+                self.count_claim_text(counts),
+                changelog_text,
+            )
+            with patch.object(coverage_pipeline, "README", readme):
+                with patch.object(coverage_pipeline, "CHANGELOG", changelog):
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        result = coverage_pipeline.check_public_count_claims(payload)
+
+        self.assertTrue(result)
+
     def test_gate_rejects_scope_availability_mismatch(self):
         rows = coverage_pipeline.registry()
         alabama = next(row for row in rows if row["state"] == "AL")

@@ -37,6 +37,7 @@ official-link-only statuses).
 """
 
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -44,6 +45,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 ASSET = REPO / "app" / "src" / "main" / "assets" / "coverage" / "us_national_registry.json"
 MATRIX = REPO / "docs" / "Kyron-National-Coverage-Matrix.md"
+CHANGELOG = REPO / "CHANGELOG.md"
+README = REPO / "README.md"
 
 STATES = [
     ("AL", "Alabama"), ("AK", "Alaska"), ("AZ", "Arizona"), ("AR", "Arkansas"),
@@ -1277,6 +1280,111 @@ def coverage_counts(payload: dict) -> dict:
     }
 
 
+def count_claim_rules() -> tuple:
+    """Numeric public-count claims checked against the canonical registry.
+
+    Each pattern captures every number attached to a coverage-count claim so a
+    stale contradiction fails even when the correct sentence is also present.
+    """
+    return (
+        ("verified downloadable packs", ("downloadable",),
+         r"\b(\d+) states have (?:a verified downloadable pack|"
+         r"verified downloadable packs)\b"),
+        ("artifact-backed installable states", ("installable",),
+         r"\b(\d+) of 50 states have artifact-backed data\b"),
+        ("statewide/partial/proof artifact-backed split",
+         ("statewide", "partial", "proof"),
+         r"\b(\d+) statewide, (\d+) partial(?:-jurisdiction)?, "
+         r"(?:and )?(\d+) bounded proof\b"),
+        ("partial staged-local states", ("staged_partial",),
+         r"\b(\d+) more states have partial staged-local packs\b"),
+        ("states with no integrated or downloadable artifact", ("no_pack",),
+         r"\b(\d+) states have no integrated or downloadable artifact\b"),
+        ("states without installable artifacts", ("without_installable",),
+         r"\b(\d+) states (?:have no installable artifact|"
+         r"currently lack installable artifact-backed data|"
+         r"lack installable artifact-backed data)\b"),
+    )
+
+
+def plain_markdown_text(text: str) -> str:
+    return re.sub(r"\s+", " ", text.replace("**", "")).strip()
+
+
+def unreleased_changelog_section(text: str) -> str:
+    match = re.search(
+        r"(?ms)^## \[Unreleased\]\s*\n(.*?)(?=^## \[|\Z)",
+        text,
+    )
+    return match.group(1) if match else ""
+
+
+def validate_count_claims_text(text: str, label: str, counts: dict) -> list:
+    errors = []
+    plain = plain_markdown_text(text)
+    for description, keys, pattern in count_claim_rules():
+        raw_matches = re.findall(pattern, plain)
+        matches = [
+            match if isinstance(match, tuple) else (match,)
+            for match in raw_matches
+        ]
+        expected = tuple(str(counts[key]) for key in keys)
+        if not matches:
+            errors.append(
+                f"{label}: missing public count claim for {description} "
+                f"(expected {', '.join(expected)})"
+            )
+        elif any(match != expected for match in matches):
+            if all(len(match) == 1 for match in matches):
+                found = ", ".join(match[0] for match in matches)
+            else:
+                found = "; ".join(", ".join(match) for match in matches)
+            errors.append(
+                f"{label}: {description} count drifted "
+                f"(expected {', '.join(expected)}, found {found})"
+            )
+    return errors
+
+
+def check_public_count_claims(payload: dict) -> bool:
+    """Check current public count prose in the README and Unreleased changelog.
+
+    The changelog check is scoped to Unreleased because released sections are
+    historical. If Unreleased makes no current-count claim there is nothing to
+    reconcile there; the README's current claim is always required.
+    """
+    counts = coverage_counts(payload)
+    errors = []
+
+    try:
+        readme_text = README.read_text(encoding="utf-8")
+    except OSError as exc:
+        errors.append(f"README.md: unable to read public count claims ({exc})")
+    else:
+        errors.extend(validate_count_claims_text(readme_text, "README.md", counts))
+
+    try:
+        changelog_text = CHANGELOG.read_text(encoding="utf-8")
+    except OSError as exc:
+        errors.append(f"CHANGELOG.md: unable to read public count claims ({exc})")
+    else:
+        unreleased = unreleased_changelog_section(changelog_text)
+        if "Current coverage count:" in plain_markdown_text(unreleased):
+            errors.extend(validate_count_claims_text(
+                unreleased,
+                "CHANGELOG.md [Unreleased]",
+                counts,
+            ))
+
+    for error in errors:
+        print("FAIL:", error)
+    if errors:
+        print("PUBLIC COUNT CLAIMS STALE: update README.md and CHANGELOG.md "
+              "from the canonical registry counts")
+        return False
+    return True
+
+
 def pack_scope_label(j: dict) -> str:
     scope = j.get("pack_scope", "none")
     if j.get("pack_availability") == "declared-only":
@@ -1647,11 +1755,16 @@ def main():
     if cmd == "build":
         payload = write_json()
         render_matrix(payload)
-        sys.exit(gate(payload))
+        result = gate(payload)
+        if not check_public_count_claims(payload):
+            result = 1
+        sys.exit(result)
     elif cmd == "gate":
         payload = json.loads(ASSET.read_text(encoding="utf-8"))
         result = gate(payload)
         if not check_matrix(payload):
+            result = 1
+        if not check_public_count_claims(payload):
             result = 1
         sys.exit(result)
     elif cmd == "matrix":

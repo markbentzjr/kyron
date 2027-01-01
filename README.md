@@ -22,9 +22,10 @@ Bundled and live-sync data:
 As of 2027-01-01, **29 states have verified downloadable packs**. With bundled
 Alabama, **30 of 50 states** have artifact-backed data: 9 statewide, 17 partial,
 and 4 bounded proof packs. Partial and proof packs cover only their named
-jurisdictions or samples. Two additional states have local packs staged but
-not downloadable; 18 states have no installable data pack. D.C. is tracked
-separately. The [coverage matrix](docs/Kyron-National-Coverage-Matrix.md)
+jurisdictions or samples. Additionally, 2 more states have partial staged-local
+packs (built but not published or downloadable); 18 states have no integrated
+or downloadable artifact, so 20 states have no installable artifact. D.C. is
+tracked separately. The [coverage matrix](docs/Kyron-National-Coverage-Matrix.md)
 lists the source, exact scope, native result model, verification date, and
 next step for each record. The
 [latest artifact check](.artifacts/coverage-pack-verification-2027-01-01.md)
