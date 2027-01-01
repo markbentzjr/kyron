@@ -1,4 +1,6 @@
+import contextlib
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
@@ -84,6 +86,48 @@ class CoveragePipelineTest(unittest.TestCase):
         self.assertIn("City of Laramie", wy_source["coverage"])
         self.assertIn("Routine inspections only", wy_source["restrictions"])
 
+    def test_wyoming_scope_restrictions_and_staged_pack_are_exact(self):
+        expected_coverage = (
+            "WDA-administered areas; excludes local health departments in "
+            "Laramie, Natrona, Sublette, Sweetwater and Teton Counties, and "
+            "the City of Laramie"
+        )
+        expected_restrictions = (
+            "Routine inspections only; follow-up and other inspection types "
+            "are not included. No redistribution terms verified; "
+            "address-level geocodes are unresolved."
+        )
+        asset = json.loads(coverage_pipeline.ASSET.read_text(encoding="utf-8"))
+        registries = {
+            "generated": coverage_pipeline.registry(),
+            "checked-in asset": asset["jurisdictions"],
+        }
+
+        for label, rows in registries.items():
+            with self.subTest(registry=label):
+                row = next(row for row in rows if row["state"] == "WY")
+                source = next(
+                    s for s in row["sources"] if s["id"] == "wy-wda"
+                )
+                self.assertEqual(expected_coverage, source["coverage"])
+                self.assertEqual(expected_restrictions, source["restrictions"])
+                self.assertIn(
+                    "follow-up and other inspection types are not included",
+                    source["restrictions"],
+                )
+                self.assertEqual("built", row["pack_status"])
+                self.assertEqual("staged-local", row["pack_availability"])
+                self.assertIsNone(row["pack_manifest_url"])
+                self.assertEqual("", row["artifact_verified"])
+                self.assertEqual("not-published", row["pack_host_status"])
+                self.assertIn("not downloadable", row["summary"])
+                self.assertIn("not downloadable", source["notes"])
+
+        matrix = coverage_pipeline.render_matrix_text(asset)
+        wyoming_section = matrix.split("## Wyoming (WY)", 1)[1].split("\n## ", 1)[0]
+        self.assertIn(expected_coverage, wyoming_section)
+        self.assertIn(expected_restrictions, wyoming_section)
+
     def test_registry_generation_keeps_city_pack_sources(self):
         generated = {
             source["id"]: source
@@ -115,6 +159,50 @@ class CoveragePipelineTest(unittest.TestCase):
             for source in row["sources"]
         }
         self.assertEqual(checked_in, generated)
+
+    def test_artifact_scope_counts_are_derived_from_canonical_registry(self):
+        payload = {"jurisdictions": coverage_pipeline.registry()}
+
+        counts = coverage_pipeline.coverage_counts(payload)
+
+        self.assertEqual(29, counts["downloadable"])
+        self.assertEqual(30, counts["installable"])
+        self.assertEqual(9, counts["statewide"])
+        self.assertEqual(8, counts["statewide_downloadable"])
+        self.assertEqual(1, counts["statewide_bundled"])
+        self.assertEqual(17, counts["partial"])
+        self.assertEqual(4, counts["proof"])
+        self.assertEqual(2, counts["staged_partial"])
+        self.assertEqual(18, counts["no_pack"])
+        self.assertEqual(20, counts["without_installable"])
+
+    def test_matrix_renders_derived_scope_counts_and_warnings(self):
+        matrix = coverage_pipeline.render_matrix_text(
+            {
+                "generated": "2026-12-16",
+                "jurisdictions": coverage_pipeline.registry(),
+            }
+        )
+
+        self.assertIn("**29** states have a verified downloadable pack.", matrix)
+        self.assertIn("**30 of 50** states have artifact-backed data", matrix)
+        self.assertIn("**9 statewide**", matrix)
+        self.assertIn("**1** integrated/bundled state plus **8** verified downloadable statewide packs", matrix)
+        self.assertIn("**17 partial-jurisdiction**", matrix)
+        self.assertIn("**4 bounded proof**", matrix)
+        self.assertIn("**18** states have no integrated or downloadable artifact", matrix)
+        self.assertIn("partial — NOT statewide coverage", matrix)
+        self.assertIn("bounded proof/sample — NOT statewide or full-source coverage", matrix)
+
+    def test_gate_rejects_scope_availability_mismatch(self):
+        rows = coverage_pipeline.registry()
+        alabama = next(row for row in rows if row["state"] == "AL")
+        alabama["pack_scope"] = "none"
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = coverage_pipeline.gate({"jurisdictions": rows})
+
+        self.assertEqual(1, result)
 
     def test_matrix_omits_blank_host_check_date(self):
         matrix = coverage_pipeline.render_matrix_text(
@@ -171,6 +259,34 @@ class CoveragePipelineTest(unittest.TestCase):
 
         self.assertEqual("VIOLATIONS_ONLY", michigan["result_model"])
         self.assertEqual("SCORE_100_HIGH", detroit["result_model"])
+
+    def test_matrix_records_source_audit_provenance_model_url_and_next_step(self):
+        matrix = coverage_pipeline.render_matrix_text(
+            {
+                "generated": "2026-12-31",
+                "jurisdictions": coverage_pipeline.registry(),
+            }
+        )
+
+        self.assertIn("Official jurisdiction / URL", matrix)
+        self.assertIn("Access / provenance", matrix)
+        self.assertIn("Native model", matrix)
+        self.assertIn("official source → harvest pipeline → verified pack artifact", matrix)
+        self.assertIn("([official link](https://services.arcgis.com/afSMGVsC7QlRK1kZ/", matrix)
+        self.assertIn("Next step:", matrix)
+
+    def test_minneapolis_pack_is_partial_cc0_native_score_coverage(self):
+        row = next(row for row in coverage_pipeline.registry() if row["state"] == "MN")
+        source = next(s for s in row["sources"] if s["id"] == "mn-minneapolis")
+
+        self.assertEqual("partial", row["pack_scope"])
+        self.assertEqual("downloadable-verified", row["pack_availability"])
+        self.assertEqual("SCORE_100_HIGH", source["result_model"])
+        self.assertEqual("pack-built", source["status"])
+        self.assertIn("CC0", source["notes"])
+        self.assertIn("Minneapolis only", source["restrictions"])
+        self.assertIn("markbentzjr/kyron", row["pack_manifest_url"])
+
 
 
 if __name__ == "__main__":

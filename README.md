@@ -53,7 +53,7 @@ Kyron is distributed as an APK file that you can download and install directly f
 
 **Quick install:**
 1. Go to the [Releases page](https://github.com/markbentzjr/kyron/releases)
-2. Download the latest `Kyron-2.0.apk`
+2. Download the latest APK asset named `Kyron-<version>-release.apk` (older releases may use `app-release.apk`)
 3. Install the APK on your Android device
 4. Open Kyron and start browsing
 
@@ -131,10 +131,11 @@ Packs are published by CI, never by hand-editing the registry:
    `US_STATES`/`STATE_BOUNDS` lists against the canonical state list, so
    the Kotlin registry cannot silently drift.
 5. **Verify in-app** — `.github/workflows/emulator-smoke.yml` boots an
-   Android SDK emulator, installs the app, opens the Coverage screen and
-   filters by **every one of the 50 state codes plus D.C.**, requiring each
-   state card to render from the bundled registry. It is the automated
-   check that a state is select-able — not merely listed.
+   Android API 36 emulator, installs a fresh debug build, exercises runtime
+   permissions, background sync, Browse/Detail navigation, map rendering,
+   Alerts, and opens the Coverage screen through in-app navigation. Registry
+   completeness for all 50 states plus D.C. remains a separate data-gate
+   concern; the emulator smoke does not claim to filter every state card.
 
 ## Repository layout
 

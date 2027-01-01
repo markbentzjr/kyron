@@ -4,7 +4,7 @@ Thank you for your interest in contributing to Kyron! This document provides gui
 
 ## Build Overview
 
-Kyron uses a **manual build pipeline** (`app/build_manual.sh`) rather than Gradle. This design choice exists because the development sandbox blocks the inter-process TCP that the Gradle daemon requires. The source layout under `app/src/main` is a standard Android project layout, and porting back to a Gradle build is straightforward if needed.
+Kyron's supported application build is the **Gradle build** (`./gradlew`), including CI and the signed release workflow. `app/build_manual.sh` and its helper scripts are retained as legacy local-development tooling for constrained environments; they are **not a supported release path** and their hard-coded `Kyron-2.0.apk` output name is historical. Do not distribute manual-pipeline output as a release artifact.
 
 ### Prerequisites
 
@@ -49,14 +49,24 @@ Kyron uses a **manual build pipeline** (`app/build_manual.sh`) rather than Gradl
    ./fetch_robolectric.py
    ```
 
-### Building the APK
+### Building the app
 
-Run the manual build pipeline:
+Run the supported Gradle build:
+
+```bash
+./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease
+```
+
+Release outputs are unsigned locally unless the `KYRON_KEYSTORE*` environment variables are set; CI supplies them only from repository secrets. The tag release workflow copies them to versioned names such as `Kyron-2.5.2-release.apk` and `Kyron-2.5.2-release.aab`.
+
+The legacy manual pipeline can still be useful in constrained local environments:
 
 ```bash
 cd $KYRON_REPO/app
 ./build_manual.sh
 ```
+
+Treat that output as a development artifact only.
 
 The build process includes several automated gates:
 
@@ -69,7 +79,7 @@ The build process includes several automated gates:
 7. **Dex conversion** - d8/R8
 8. **APK assembly and signing** - zipalign and apksigner
 
-The output APK will be at `app/Kyron-2.0.apk`.
+The legacy manual pipeline writes its historical output to `app/Kyron-2.0.apk`; do not interpret that name as the current application version.
 
 ### Running Tests
 
@@ -93,13 +103,14 @@ hand:
   cross-check that `Regions.kt`'s hand-maintained `US_STATES` /
   `STATE_BOUNDS` lists stay in lockstep), seed gates when a seed exists,
   license check and a security scan.
-- **`emulator-smoke.yml`** — boots an Android SDK emulator (API 34,
-  x86_64), installs the debug APK, opens the Coverage screen and filters
-  by every one of the 50 state codes **plus D.C.**, requiring each state's
-  card to render from the bundled national registry (screenshots + a
-  per-state report are uploaded as artifacts). This is how "a state can be
-  selected in the app" is verified across all 50 states, since the
-  registry is data-driven and the Coverage screen renders it.
+- **`emulator-smoke.yml`** — boots an Android API 36 x86_64 emulator,
+  installs a fresh debug APK, exercises runtime notification/location
+  permission flows, background sync, Browse/Detail and system-back
+  navigation, map rendering, Alerts, and Coverage navigation, then uploads
+  screenshots, UI XML, logcat, jobscheduler/notification dumps, and a
+  machine-readable summary as artifacts. Registry completeness for all 50
+  states plus D.C. remains the separate `ci.yml` data gate; the emulator
+  smoke does not claim to filter every state card.
 - **`publish-state-packs.yml`** — weekly / on-dispatch harvest + build +
   publish of region packs for FL, GA, TN, SC, NC, DE and the Socrata
   city/county packs NY (NYC), IL (Chicago), WA (King County) to the
@@ -192,7 +203,7 @@ Kyron is designed as a federation of per-jurisdiction adapters. To add a new sta
 
 ## Testing Before Submitting
 
-1. **Run the full build:** `./app/build_manual.sh`
+1. **Run the supported build and unit tests:** `./gradlew testDebugUnitTest :app:assembleRelease :app:bundleRelease`
 2. **Verify all gates pass:** pathData, seed validation, canary gate
 3. **Run Robolectric tests:** `./tools/robolectric-test/run_host_test.sh`
 4. **Check for regressions:** Verify the APK size and dex count are reasonable

@@ -1,11 +1,12 @@
-import json, os
+import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CANARIES_PATH = os.path.join(HERE, 'canaries.json')
 SEED_PATH = os.path.join(HERE, '..', 'app', 'src', 'main', 'assets', 'places_seed_geocoded.json')
 
-def main():
-    os.makedirs(os.path.dirname(SEED_PATH), exist_ok=True)
+def main(argv):
+    seed_path = argv[1] if len(argv) > 1 else SEED_PATH
+    os.makedirs(os.path.dirname(seed_path), exist_ok=True)
     canaries_doc = json.load(open(CANARIES_PATH, encoding='utf-8'))
     places = []
 
@@ -30,8 +31,8 @@ def main():
         }
         places.append(p)
 
-    json.dump(places, open(SEED_PATH, 'w', encoding='utf-8'), separators=(',', ':'))
-    print(f"Generated test seed with {len(places)} places at {SEED_PATH}")
+    json.dump(places, open(seed_path, 'w', encoding='utf-8'), separators=(',', ':'))
+    print(f"Generated test seed with {len(places)} places at {seed_path}")
 
 if __name__ == '__main__':
-    main()
+    main(sys.argv)

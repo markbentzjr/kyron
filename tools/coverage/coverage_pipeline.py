@@ -72,6 +72,69 @@ VALID_PACK_STATUS = {"bundled", "published", "built", "none"}
 VALID_PACK_AVAILABILITY = {"bundled", "downloadable-verified", "declared-only",
                            "staged-local", "none"}
 VALID_HOST_STATUS = {"reachable", "unreachable-404", "unreachable", "not-published", ""}
+VALID_PACK_SCOPE = {"statewide", "partial", "proof", "none"}
+INSTALLABLE_PACK_AVAILABILITY = {"bundled", "downloadable-verified"}
+ARTIFACT_PACK_AVAILABILITY = INSTALLABLE_PACK_AVAILABILITY | {"staged-local"}
+
+# Editorial scope of the ACTUAL integrated/downloadable artifact, not the
+# theoretical reach of an official source. This table is deliberately
+# conservative: a city/county pack, a state program with geographic
+# exclusions, and a bounded proof artifact are never counted as statewide
+# coverage. Updating a proof pack to a full statewide artifact requires an
+# explicit change here, which keeps public counts honest and reviewable.
+PACK_SCOPES = {
+    "AL": "statewide",
+    "AK": "partial",   # state portal excludes Anchorage
+    "AZ": "none",
+    "AR": "none",
+    "CA": "partial",   # San Francisco only
+    "CO": "proof",     # bounded MHD proof artifact
+    "CT": "none",
+    "DE": "statewide",
+    "DC": "none",
+    "FL": "statewide",
+    "GA": "partial",   # excludes Gwinnett/Newton/Rockdale
+    "HI": "none",
+    "ID": "none",
+    "IL": "partial",   # Chicago only
+    "IN": "none",
+    "IA": "statewide",
+    "KS": "none",
+    "KY": "partial",   # Louisville Metro only
+    "LA": "statewide",
+    "ME": "none",
+    "MD": "partial",   # Montgomery County only
+    "MA": "partial",   # Boston only
+    "MI": "partial",   # Detroit only
+    "MN": "partial",  # Minneapolis only
+    "MS": "statewide",
+    "MO": "none",
+    "MT": "partial",   # roughly 30 participating counties
+    "NE": "none",
+    "NV": "partial",   # Southern Nevada / Clark County only
+    "NH": "none",
+    "NJ": "none",
+    "NM": "none",
+    "NY": "partial",   # New York City only
+    "NC": "none",
+    "ND": "partial",   # staged state program + five local units
+    "OH": "partial",   # Cincinnati only
+    "OK": "none",
+    "OR": "none",
+    "PA": "partial",   # excludes Philadelphia/Allegheny programs
+    "RI": "proof",     # bounded DHD proof artifact
+    "SC": "statewide",
+    "SD": "partial",   # excludes Sioux Falls
+    "TN": "statewide",
+    "TX": "partial",   # Austin only
+    "UT": "none",
+    "VT": "proof",     # bounded SFI proof artifact
+    "VA": "statewide",
+    "WA": "partial",   # King County only
+    "WV": "none",
+    "WI": "proof",     # bounded MHD proof artifact
+    "WY": "partial",   # staged WDA-administered areas only
+}
 
 
 def region_id(code):
@@ -93,7 +156,7 @@ _CENTERS = {
     "IL": (41.88, -87.63), "IN": (39.77, -86.46), "IA": (41.94, -93.83),
     "KS": (38.50, -98.32), "KY": (37.90, -85.77), "LA": (30.98, -91.43),
     "ME": (45.26, -69.02), "MD": (39.08, -77.15), "MA": (41.99, -71.43),
-    "MI": (45.00, -86.27), "MN": (46.44, -93.41), "MS": (32.38, -89.88),
+    "MI": (45.00, -86.27), "MN": (44.98, -93.27), "MS": (32.38, -89.88),
     "MO": (38.31, -92.70), "MT": (46.68, -110.05), "NE": (41.50, -98.68),
     "NV": (36.17, -115.14), "NH": (44.01, -71.64), "NJ": (40.15, -74.73),
     "NM": (34.17, -106.03), "NY": (40.71, -74.01), "NC": (35.22, -79.19),
@@ -220,6 +283,7 @@ def registry():
             "pack_status": pack,
             "pack_manifest_url": manifest,
             "pack_availability": availability,
+            "pack_scope": PACK_SCOPES[code],
             "artifact_verified": artifact_verified,
             "pack_host_status": host,
             "pack_host_checked": host_checked,
@@ -264,7 +328,7 @@ def registry():
                   "closure…). District CSV extracts + inspection detail pages. Pack built "
                   "and app-verified (70,051 places)."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-fl.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-fl.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="Pack published to the data-packs release; artifact downloaded "
@@ -281,12 +345,12 @@ def registry():
             notes="100-point scale with A/B/C/U grades; full inspector notes.",
             restrictions="Gwinnett, Newton and Rockdale counties are NOT in the statewide search."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-ga.manifest.json",
-        host="unreachable-404", host_checked="2026-10-22",
-        availability="declared-only",
-        summary="Pack verified end-to-end in the rig and registered in-app; the "
-                "publication is declared but the host returned HTTP 404 on "
-                "2026-10-22 (declared-only, not verified downloadable).")
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ga.manifest.json",
+        host="reachable", host_checked="2026-11-17",
+        availability="downloadable-verified", artifact_verified="2026-11-17",
+        summary="Pack published to the canonical data-packs release; artifact "
+                "sha256- and signed-index-verified. Gwinnett, Newton and Rockdale "
+                "remain documented exclusions, so this is partial coverage.")
 
     # ---------------------------------------------------------- TENNESSEE
     add("TN", "Tennessee", "SCORE_100_HIGH", [
@@ -297,10 +361,10 @@ def registry():
             verified="2026-10-13",
             refresh="Harvest pipeline harvest/tn",
             notes="Statewide scores with per-violation observation text (HealthSpace "
-                  "platform). Place dataset built (122,091 detail pages); pack staged, "
-                  "not yet published."),
+                  "platform). Place dataset built (122,091 detail pages); the validated pack was "
+                  "subsequently published and byte-verified."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-tn.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-tn.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="Ingestion verified (138 MB place dataset, QA crosscheck pass); "
@@ -316,9 +380,9 @@ def registry():
             verified="2026-10-13",
             refresh="Harvest pipeline harvest/sc",
             notes="Points-based (A >87); full inspection report as PDF. 35,862 places "
-                  "harvested; pack staged, not yet published."),
+                  "harvested; the validated pack was subsequently published and byte-verified."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-sc.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-sc.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="Ingestion verified (35,862 places, QA all-pass); pack published "
@@ -446,7 +510,7 @@ def registry():
                   "bulk download, or API (AFDO index lists counties only; CDPH page "
                   "fetch-blocked on 2026-10-22)."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-ca.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ca.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="San Francisco pack published to the data-packs release, artifact "
@@ -616,7 +680,7 @@ def registry():
             restrictions="Southern Nevada only; Washoe County (Reno) and rural DPBH "
                          "counties are separate."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-nv.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-nv.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="SNHD's nightly CSV is best-in-class bulk data; pack published to "
@@ -640,7 +704,7 @@ def registry():
             restrictions="DSHS inspects only where no local program exists; Houston/Dallas/"
                          "San Antonio/El Paso publish their own (Dallas/SOCRATA unverified-cited)."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-tx.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-tx.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="Austin pack published to the data-packs release, artifact "
@@ -698,7 +762,7 @@ def registry():
                   "Statewide search vsi.maryland.gov was unreachable on 2026-10-22 "
                   "(3 attempts); many counties publish by records request."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-md.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-md.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="Montgomery County pack published to the data-packs release, "
@@ -717,7 +781,21 @@ def registry():
     ], summary="City-level sources (St. Louis verified); state publishes nothing "
                "centrally.")
 
-    add("MN", "Minnesota", "VIOLATIONS_ONLY", [
+    add("MN", "Minnesota", "SCORE_100_HIGH", [
+        src("mn-minneapolis", "City of Minneapolis Health Department — Environmental Health",
+            "Minneapolis", "api",
+            "https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Food_Inspections/FeatureServer",
+            "full", "some-history", "pack-built", "SCORE_100_HIGH",
+            verified="2026-12-31", refresh="Harvest pipeline harvest/opendata (minneapolis)",
+            last_refresh="2027-01-01",
+            restrictions="Minneapolis only; the Minnesota Department of Health does not "
+                         "publish a statewide online inspection portal.",
+            notes="City-owned ArcGIS Food_Inspections service (item owner "
+                  "City_of_Minneapolis, weekly official refresh, CC0 1.0 public-domain "
+                  "dedication). Native inspection score/result text, violation priority "
+                  "and inspector comments are preserved; coordinates come only from the "
+                  "source latitude/longitude fields. Pack built with 2,955 places and "
+                  "10,650 inspections."),
         src("mn-mdh", "Minnesota Department of Health (FPLS)", "Statewide-program page only", "official-link-only",
             "https://www.health.state.mn.us/communities/environment/food/index.html",
             "none", "unverified", "official-link-only", "VIOLATIONS_ONLY",
@@ -725,10 +803,15 @@ def registry():
             restrictions="No reproducible automated access verified; official link "
                          "only — NOT integrated restaurant data.",
             notes="Page fetched 200 but confirms: no online inspection portal; reports "
-                  "by request. Minneapolis open-data lookup is the big-population "
-                  "coverage (dashboard fetch failed 2026-10-22)."),
-    ], summary="State page verified absent of portal; Minneapolis open data recommended "
-               "next.")
+                  "by request. Next step outside Minneapolis: identify delegated local "
+                  "health agencies that publish machine-readable inspection records."),
+    ], pack="published",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-mn.manifest.json",
+        host="reachable", host_checked="2026-12-31",
+        availability="downloadable-verified", artifact_verified="2026-12-31",
+        summary="Minneapolis pack published to the canonical data-packs release; artifact "
+                "sha256- and signed-index-verified 2026-12-31 (2,955 places, CC0 source). "
+                "This is partial city coverage, not statewide Minnesota coverage.")
 
     add("MT", "Montana", "VIOLATIONS_ONLY", [
         src("mt-dphhs", "Montana DPHHS Environmental Health & Food Safety",
@@ -880,10 +963,10 @@ def registry():
             notes="Socrata open-data API (resource 384s-wygj): one row per violation, "
                   "geocoded, ~2-year rolling window. Pack BUILT and validated locally "
                   "(3,731 places / 9,202 inspections / 32,570 violations; sha256 "
-                  "536e54a6…92835); staged, NOT published. Violations-ONLY extract: "
+                  "536e54a6…92835); subsequently published and byte-verified. Violations-ONLY extract: "
                   "zero-violation establishments are absent from the source dataset."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-de.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-de.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="Pack published to the data-packs release, artifact sha256-verified "
@@ -1011,6 +1094,16 @@ def write_json() -> dict:
             "staged-local": "pack built and validated locally; not published",
             "none": "no pack exists",
         },
+        "pack_scope_vocabulary": {
+            "statewide": "the integrated/downloadable artifact is intended to cover the "
+                         "statewide restaurant-inspection scope; source-specific model "
+                         "and history limits remain documented per source",
+            "partial": "covers only a named city/county/region or a geographically "
+                       "excluded state program; NEVER count as statewide coverage",
+            "proof": "bounded proof/sample artifact; NEVER count as statewide or full "
+                     "source coverage",
+            "none": "no integrated or downloadable restaurant-inspection data",
+        },
         "jurisdictions": registry(),
     }
     ASSET.parent.mkdir(parents=True, exist_ok=True)
@@ -1036,6 +1129,50 @@ def primary_tier(j: dict) -> str:
     if "source-verified" in statuses:
         return "Source verified (no ingestion yet)"
     return "Official-link-only / blocked"
+
+
+def coverage_counts(payload: dict) -> dict:
+    """Machine-derived 50-state coverage counts used by the matrix.
+
+    "Installable" means bundled in the app or downloadable-verified. Staged
+    local packs are real artifacts but are deliberately excluded because a
+    user cannot install them. Partial and proof scopes are NEVER folded into
+    the statewide count.
+    """
+    states = [j for j in payload.get("jurisdictions", []) if j.get("type") == "state"]
+    downloadable = [j for j in states if j.get("pack_availability") == "downloadable-verified"]
+    installable = [j for j in states if j.get("pack_availability") in INSTALLABLE_PACK_AVAILABILITY]
+    staged = [j for j in states if j.get("pack_availability") == "staged-local"]
+    no_pack = [j for j in states if j.get("pack_availability") == "none"]
+
+    def scoped(rows, scope):
+        return len([j for j in rows if j.get("pack_scope") == scope])
+
+    return {
+        "downloadable": len(downloadable),
+        "installable": len(installable),
+        "statewide": scoped(installable, "statewide"),
+        "statewide_downloadable": scoped(downloadable, "statewide"),
+        "statewide_bundled": len([j for j in states if j.get("pack_availability") == "bundled"
+                                  and j.get("pack_scope") == "statewide"]),
+        "partial": scoped(installable, "partial"),
+        "proof": scoped(installable, "proof"),
+        "staged": len(staged),
+        "staged_partial": scoped(staged, "partial"),
+        "no_pack": len(no_pack),
+        "without_installable": len(states) - len(installable),
+    }
+
+
+def pack_scope_label(j: dict) -> str:
+    scope = j.get("pack_scope", "none")
+    if scope == "statewide":
+        return "statewide — counts as statewide coverage; source-specific model/history limits remain documented below"
+    if scope == "partial":
+        return "partial — NOT statewide coverage"
+    if scope == "proof":
+        return "bounded proof/sample — NOT statewide or full-source coverage"
+    return "none — no integrated or downloadable restaurant-inspection data"
 
 
 # Kotlin canonical lists (Regions.kt) are hand-maintained and must stay in
@@ -1093,6 +1230,12 @@ def gate(payload: dict) -> int:
     if len(dcs) != 1 or dcs[0].get("state") != "DC":
         errors.append("Washington D.C. must be present as a separate federal-district jurisdiction")
 
+    expected_scope_codes = {code for code, _name in STATES}
+    if set(PACK_SCOPES) != expected_scope_codes:
+        errors.append("PACK_SCOPES keys do not match the canonical jurisdiction list "
+                      f"(missing={sorted(expected_scope_codes - set(PACK_SCOPES))}, "
+                      f"extra={sorted(set(PACK_SCOPES) - expected_scope_codes)})")
+
     state_codes = [j.get("state") for j in states]
     for code, name in STATES:
         if code == "DC":
@@ -1117,6 +1260,18 @@ def gate(payload: dict) -> int:
             errors.append(f"{rid}: invalid pack_availability {j.get('pack_availability')}")
         if j.get("pack_host_status") not in VALID_HOST_STATUS:
             errors.append(f"{rid}: invalid pack_host_status {j.get('pack_host_status')}")
+        scope = j.get("pack_scope")
+        if scope not in VALID_PACK_SCOPE:
+            errors.append(f"{rid}: invalid pack_scope {scope}")
+        else:
+            expected_scope = PACK_SCOPES.get(j.get("state"))
+            if expected_scope is not None and scope != expected_scope:
+                errors.append(f"{rid}: pack_scope {scope} != curated canonical scope {expected_scope}")
+            artifact_backed = j.get("pack_availability") in ARTIFACT_PACK_AVAILABILITY
+            if artifact_backed and scope == "none":
+                errors.append(f"{rid}: artifact-backed pack cannot have pack_scope=none")
+            if not artifact_backed and scope != "none":
+                errors.append(f"{rid}: pack_scope={scope} requires a bundled, verified, or staged artifact")
         # Consistency laws between publication, availability, and host:
         if j.get("pack_manifest_url") and not j["pack_manifest_url"].startswith("https://"):
             errors.append(f"{rid}: manifest URL must be https")
@@ -1174,6 +1329,49 @@ def gate(payload: dict) -> int:
     return 1
 
 
+def md_cell(text) -> str:
+    return str(text or "—").replace("|", "\\|").replace("\n", " ")
+
+
+def source_provenance(source: dict) -> str:
+    """Concise chain-of-custody for one registry source.
+
+    The registry does not treat a portal link as data. This label states how
+    far bytes actually travelled: link-only research, direct endpoint
+    verification, live sync, or a harvested pack artifact. Source-specific
+    licenses/attribution stay in the notes column when the agency publishes
+    them (for example Minneapolis's CC0 dedication).
+    """
+    status = source.get("status")
+    if status == "integrated":
+        chain = "official source → live-sync/bundled app data"
+    elif status == "pack-built":
+        chain = "official source → harvest pipeline → verified pack artifact"
+    elif status == "source-verified":
+        chain = "official endpoint fetch-verified; no ingestion pipeline"
+    elif status == "blocked":
+        chain = "no data imported; integration blocked"
+    else:
+        chain = "official link recorded; no data imported"
+    refresh = source.get("refresh") or ""
+    if refresh and refresh not in chain:
+        chain += "; " + refresh
+    return chain
+
+
+def source_next_step(source: dict) -> str:
+    status = source.get("status")
+    if status == "pack-built":
+        return "Keep the published artifact byte- and signed-index-verified before downloads remain offered."
+    if status == "integrated":
+        return "Keep live source verification and native-result regression coverage current."
+    if status == "source-verified":
+        return "Build and validate an ingestion adapter, then publish and verify a pack before offering it."
+    if status == "blocked":
+        return "Resolve the named blocker or identify an official machine-readable local feed."
+    return "Verify a reproducible official feed or document the records-request path; do not offer data before that."
+
+
 def render_matrix_text(payload: dict) -> str:
     lines = [
         "# Kyron National Coverage Matrix",
@@ -1195,12 +1393,43 @@ def render_matrix_text(payload: dict) -> str:
         "download. `declared-only` = publication claimed but the artifact could not",
         "be verified (e.g. host 404). `staged-local` = built locally, not published.",
         "",
+        "**Pack scope vocabulary:** `statewide` is the ONLY scope counted as",
+        "statewide coverage. `partial` means a named city/county/region or a",
+        "geographically excluded state program. `proof` means a bounded proof or",
+        "sample artifact. Partial and proof artifacts are never statewide coverage.",
+        "",
+        "**Source audit fields:** every source row records its jurisdiction,",
+        "official URL, coverage scope, chain-of-custody provenance, native result",
+        "model, verification date, limitations, and next step. A link or verified",
+        "endpoint is never presented as downloadable restaurant data unless the",
+        "pack availability and artifact verification fields independently agree.",
+        "",
+    ]
+    counts = coverage_counts(payload)
+    lines.extend([
+        "**Current 50-state artifact count (derived from the registry):**",
+        f"- **{counts['downloadable']}** states have a verified downloadable pack.",
+        f"- Including bundled Alabama, **{counts['installable']} of 50** states have "
+        "artifact-backed data either integrated in the app or available as a verified "
+        f"download: **{counts['statewide']} statewide**, **{counts['partial']} "
+        f"partial-jurisdiction**, and **{counts['proof']} bounded proof** datasets.",
+        f"- Only the **{counts['statewide']} statewide** rows count as statewide "
+        f"coverage: **{counts['statewide_bundled']}** integrated/bundled state plus "
+        f"**{counts['statewide_downloadable']}** verified downloadable statewide packs. "
+        "Partial and proof artifacts are real data for their named or "
+        "bounded scope, but they are never statewide coverage.",
+        f"- **{counts['staged_partial']}** more states have partial staged-local packs "
+        "(built but not published or downloadable); "
+        f"**{counts['no_pack']}** states have no integrated or downloadable artifact. "
+        f"Therefore **{counts['without_installable']}** states currently lack "
+        "installable artifact-backed data.",
+        "",
         "Each of the 50 states is assigned to EXACTLY ONE primary tier below",
         "(first matching rule: integrated → pack downloadable → pack built/declared",
         "→ source verified → link-only/blocked); D.C. is reported as its own",
         "federal-district row and is not folded into the 50-state tallies.",
         "",
-    ]
+    ])
     for j in payload["jurisdictions"]:
         flag = "" if j["type"] == "state" else "  (*federal district, not a state*)"
         lines.append(f"## {j['name']} ({j['state']}) — `{j['regionId']}`{flag}")
@@ -1215,6 +1444,7 @@ def render_matrix_text(payload: dict) -> str:
             host_label = f" · **Pack host:** {j['pack_host_status']}{host_checked}"
         lines.append(f"**Primary tier:** {primary_tier(j)} · **Result model:** {j['result_model']}"
                      f" · **Pack:** {j['pack_status']} ({j.get('pack_availability', 'none')})"
+                     f" · **Pack scope:** {pack_scope_label(j)}"
                      + host_label
                      + (f" · **Artifact verified:** {j['artifact_verified']}"
                         if j.get("artifact_verified") else ""))
@@ -1223,17 +1453,25 @@ def render_matrix_text(payload: dict) -> str:
             lines.append(j["summary"])
         if j.get("sources"):
             lines.append("")
-            lines.append("| Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |")
+            lines.append("| Source | Official jurisdiction / URL | Scope | Access / provenance | Native model | Violations / history | Status | Verified | Limits, evidence, and next steps |")
             lines.append("|---|---|---|---|---|---|---|---|---|")
             for s in j["sources"]:
                 notes = s.get("notes", "")
+                if s.get("restrictions"):
+                    notes = (notes + " Restriction: " + s["restrictions"]).strip()
                 if s.get("blocker"):
                     notes = (notes + " — BLOCKER: " + s["blocker"]).strip(" —")
+                if "next step" not in notes.lower():
+                    notes = (notes + " Next step: " + source_next_step(s)).strip()
+                agency_link = f"{s['agency']} ([official link]({s['website']}))"
                 lines.append(
-                    "| {id} | {agency} | {cov} | {acc} | {vio} | {hist} | {st} | {ver} | {notes} |".format(
-                        id=s["id"], agency=s["agency"], cov=s["coverage"], acc=s["access"],
-                        vio=s["violations"], hist=s["history"], st=s["status"],
-                        ver=s.get("verified") or "—", notes=notes.replace("|", "\\|")))
+                    "| {id} | {agency} | {cov} | {accprov} | {model} | {shape} | {st} | {ver} | {notes} |".format(
+                        id=md_cell(s["id"]), agency=md_cell(agency_link), cov=md_cell(s["coverage"]),
+                        accprov=md_cell(s["access"] + "; " + source_provenance(s)),
+                        model=md_cell(s["result_model"]),
+                        shape=md_cell(s["violations"] + " / " + s["history"]),
+                        st=md_cell(s["status"]), ver=md_cell(s.get("verified") or "—"),
+                        notes=md_cell(notes)))
         lines.append("")
     # Tier tally: states only, each exactly once.
     tally = {}

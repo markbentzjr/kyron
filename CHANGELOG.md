@@ -7,6 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Minneapolis restaurant inspections integrate the City of Minneapolis's
+  official CC0 ArcGIS `Food_Inspections` service as a partial Minnesota pack,
+  preserving native scores, result text, violation details, inspector comments,
+  and source-provided coordinates.
+- Release-hosted packs now have an end-to-end verification tool covering the
+  manifest, artifact bytes and sha256, SQLite catalog metadata/counts, delta
+  checksums, and the ECDSA-signed pack index.
+
+### Changed
+- The generated national coverage matrix now audits every source with its
+  jurisdiction, official URL, scope, native result model, chain-of-custody
+  provenance, verification date, limitations, and next step.
+- Downloadable pack registry URLs point at the canonical `markbentzjr/kyron`
+  `data-packs` release; mirrored artifacts remain byte-identical to their
+  verified source builds.
+
+### Fixed
+- Coverage counting now uses the canonical registry's explicit pack scope:
+  the generated matrix distinguishes verified downloads, statewide coverage,
+  partial-jurisdiction packs, bounded proof artifacts, staged-local packs,
+  and states with no integrated or downloadable data.
+- Pack publishing downloads delta sidecar artifacts before rebuilding the
+  signed index, builds Delaware in the directory its validator audits, and
+  refuses to publish zero-place packs over a last-known-good artifact.
+- Rotated the bundled pack-index public key and re-signed the canonical
+  release index after end-to-end verification proved the previously published
+  signature did not match the app key.
+
+## [2.5.2] - 2027-01-01
+
+`v2.5.0` and `v2.5.1` exist only as failed pre-release verification tags and were never published as GitHub or Play releases. This 2.5.2 candidate supersedes them because public release tags are treated as immutable.
+
+### Added
+- Nearby score insights summarize geocoded places inside the selected area without mixing incompatible score models.
+- The map locate action can use foreground precise or approximate location and distinguishes the device marker from the saved-area marker.
+- Release packaging now uses versioned APK/AAB artifact names, extracted changelog notes, a machine-readable verification report, signer evidence independent of apksigner output spelling, an AAB payload reproducibility check, and an install/upgrade smoke gate.
+
+### Changed
+- Empty map viewports report the count and region without implying that unmapped places can be shown.
+- Release tags must exactly match `versionName`; the tag workflow is the only supported GitHub release path.
+
+### Fixed
+- Coarse-only location grants use the network provider instead of failing as if location were unavailable.
+
 ## [2.4.2] - 2026-12-16
 
 ### Added
@@ -33,12 +78,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one score-tone palette shared by Home, Browse, Map and Detail, a floating
   tab dock with a sliding indicator, and coordinated entrance, press, list
   and detail animations (reduced-motion aware).
-- Region coverage: 29 of 50 states now have a verified, downloadable region
-  pack (including bundled Alabama). Newly integrated: Alaska, Colorado,
-  Delaware, Georgia, Illinois, Iowa, Maryland, Massachusetts, Michigan,
-  Montana, New York, Ohio, Pennsylvania, Rhode Island, South Dakota,
-  Tennessee, Vermont, Virginia, Washington, Wisconsin, Kentucky (Louisville)
-  and others, each byte-verified against the signed index.
+- Region coverage: 28 states have a verified downloadable region pack;
+  including bundled Alabama, 29 of 50 states have artifact-backed data.
+  Those 29 divide into 9 states with statewide coverage (bundled Alabama
+  plus 8 verified downloadable statewide packs), 16 partial
+  city/county/region packs, and 4 bounded proof artifacts. Partial and proof
+  packs are real data for their named scope but are NOT statewide coverage.
+  Newly integrated: Alaska, Colorado, Delaware, Georgia, Illinois, Iowa,
+  Maryland, Massachusetts, Michigan, Montana, New York, Ohio, Pennsylvania, Rhode
+  Island, South Dakota, Tennessee, Vermont, Virginia, Washington, Wisconsin,
+  Kentucky (Louisville) and others, each byte-verified against the signed
+  index.
 
 ### Fixed
 - Search: prefix matching works ("Zaxby" finds "Zaxbys"), and a LIKE fallback

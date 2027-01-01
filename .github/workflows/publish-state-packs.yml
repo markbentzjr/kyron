@@ -1,6 +1,6 @@
 # Publish region packs for every jurisdiction with a tracked harvest
-# pipeline: 50-state registry regions FL, GA, TN, SC, NC, DE plus the
-# Socrata city/county packs NY (NYC), IL (Chicago) and WA (King County).
+# pipeline: statewide/state-program regions plus the verified city/county
+# open-data packs listed in the matrix below.
 #
 # Weekly (each state its own job — portal harvests can run for hours; a
 # GitHub job is capped at 6 h). Each job uploads its pack + manifest to
@@ -25,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       states:
-        description: "comma list (fl,ga,tn,sc,nc,de,nyc,chicago,kingco,sf,austin,montgomery,wi,co,vt,ri) or all"
+        description: "comma list (fl,ga,tn,sc,nc,de,nyc,chicago,kingco,sf,austin,montgomery,minneapolis,wi,co,vt,ri) or all"
         default: "all"
 
 permissions:
@@ -80,8 +80,10 @@ jobs:
             name: Delaware
             packs: "out/us-de-*.db.gz out/us-de.manifest.json"
             run: |
-              cd harvest/de_socrata && python3 fetch_de.py && python3 normalize_de.py && python3 validate_de.py && cd ../..
-              python3 tools/packs/build_pack_de.py --source harvest/de_socrata/out/places.json --region us-de --state DE --name Delaware --out out
+              (cd harvest/de_socrata && python3 fetch_de.py && python3 normalize_de.py)
+              python3 tools/packs/build_pack_de.py --source harvest/de_socrata/out/places.json --region us-de --state DE --name Delaware --out harvest/de_socrata/out
+              python3 harvest/de_socrata/validate_de.py
+              cp harvest/de_socrata/out/us-de-*.db.gz harvest/de_socrata/out/us-de.manifest.json out/
           - st: nyc
             region: us-ny
             name: New York City
@@ -124,6 +126,13 @@ jobs:
             run: |
               python3 harvest/socrata_cities/harvest.py montgomery
               python3 tools/packs/build_pack_socrata.py montgomery
+          - st: minneapolis
+            region: us-mn
+            name: Minneapolis (MN)
+            packs: "harvest/opendata/out/minneapolis/us-mn-*.db.gz harvest/opendata/out/minneapolis/us-mn.manifest.json"
+            run: |
+              python3 harvest/opendata/harvest.py minneapolis
+              python3 tools/packs/build_pack_opendata.py minneapolis
           - st: wi
             region: us-wi
             name: Wisconsin (DATCP/MHD)
@@ -205,7 +214,7 @@ jobs:
           PACK_SIGNING_KEY: ${{ secrets.PACK_SIGNING_KEY }}
         run: |
           mkdir -p harvest/_release && cd harvest/_release
-          gh release download data-packs --pattern '*.manifest.json' --pattern '*.db.gz' --clobber
+          gh release download data-packs --pattern '*.manifest.json' --pattern '*.db.gz' --pattern '*.json.gz' --clobber
           cd ../.. && python3 tools/packs/publish_index.py
           if [ ! -f dist/index.json.sig ]; then
             echo "::warning::PACK_SIGNING_KEY not set — index.json is UNSIGNED; the app will refuse release-hosted pack installs until the secret is configured."

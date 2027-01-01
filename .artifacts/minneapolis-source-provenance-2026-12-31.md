@@ -1,0 +1,13 @@
+# Minneapolis source provenance — 2026-12-31 (verified through 2027-01-01 UTC)
+
+This artifact records the acceptance-critical provenance for the new `us-mn`
+(Minneapolis) coverage row. Dates are local audit dates; the pack builder's
+`generatedAt` and dataset version use UTC and therefore read `2027-01-01`.
+
+| Claim | Authoritative URL / durable object | Scoped object | What the source establishes |
+|---|---|---|---|
+| The inspection feed is the City of Minneapolis's official bulk-data path. | <https://www.minneapolismn.gov/business-services/business-assistance/run/food-safety/health-inspection-reports/bulk/> — HTTP 200 HTML page titled “Bulk Health Inspection Data - City of Minneapolis”, fetched 2026-12-31 local / 2027-01-01 UTC | Agency operations/public portal | The city directs users to bulk health-inspection data. |
+| The machine-readable layer is `Food_Inspections` on the City-owned ArcGIS organization. | <https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Food_Inspections/FeatureServer/0?f=json> — HTTP 200 JSON, fetched 2026-12-31 local / 2027-01-01 UTC | Public portal/database | Layer name `Food_Inspections`, geometry points, native fields including `BusinessName`, `FullAddress`, `InspectionType`, `InspectionResult`, `DateOfInspection`, `InspectionScore`, violation fields, `Latitude`, and `Longitude`; `serviceItemId` `4eea8bf452e34f8c9d9ac07c54c0b4ab`. |
+| Redistribution is explicitly permitted and refresh cadence is official. | <https://www.arcgis.com/sharing/rest/content/items/4eea8bf452e34f8c9d9ac07c54c0b4ab?f=json> — HTTP 200 JSON, fetched 2026-12-31 local / 2027-01-01 UTC | Public portal/database metadata | Item owner `City_of_Minneapolis`; description says the dataset refreshes weekly on Fridays at 2:45 AM; `licenseInfo` links the Creative Commons CC0 1.0 public-domain dedication. |
+| The integrated artifact preserves source-native data rather than synthesizing it. | `harvest/opendata/test_minneapolis.py` and release artifact `us-mn-2027-01-01.1.db.gz` sha256 `98645eed4561a689773d459c1af984583a51a09d38eb52c0a69506f54689f581` | Pack artifact and committed regression test | The normalizer groups violation rows under their source inspection id, keeps the published inspection score/result text, violation priority/points/status/food-code text/inspector comments, and uses only source latitude/longitude fields. Rows without coordinates remain without coordinates. |
+| The pack is partial Minnesota coverage only. | `tools/coverage/coverage_pipeline.py` `PACK_SCOPES["MN"] = "partial"` and the generated registry/matrix | Canonical registry | Minneapolis is real downloadable coverage, but it is not statewide Minnesota coverage; MDH remains link-only because it publishes no statewide online portal. |

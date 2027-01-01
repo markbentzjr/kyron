@@ -1,0 +1,20 @@
+<!-- Trimmed regression fixture from the live Food Safety 5.x response.
+     Source: https://wda.safefoodinspection.com/Inspection/PublicInspectionSearch.aspx
+     Query: inspection begin/end date 01/01/2015; probed 2026-12-31 UTC.
+     The portal returned this gvInspections grid with its explicit empty row
+     and no numeric result-count summary. Markup outside the grid was removed
+     because the parser contract under test is the result-grid shape.
+-->
+<table id="MainContent_gvInspections_gvInspections" class="Grid" cellspacing="0" rules="all" UseBlockingOnPaging="True" UseBlockingOnSorting="True" border="1" style="border-collapse:collapse;">
+
+						<tr class="GridHeader">
+
+							<th valign="middle" scope="col" abbr="BusinessNameAndAddress"><a href="javascript:__doPostBack(&#39;ctl00$MainContent$gvInspections&#39;,&#39;Sort$BusinessNameAndAddress&#39;)">Name / Address</a></th><th valign="middle" scope="col" abbr="MostRecentInspectionDate"><a href="javascript:__doPostBack(&#39;ctl00$MainContent$gvInspections&#39;,&#39;Sort$MostRecentInspectionDate&#39;)">Most Recent Inspection</a></th><th valign="middle" scope="col"><a href="javascript:__doPostBack(&#39;ctl00$MainContent$gvInspections&#39;,&#39;Sort$MostRecentInspectionReasonType&#39;)">Inspection Type</a></th><th valign="middle" scope="col" abbr="IsOverallComplianceInStatus"><a href="javascript:__doPostBack(&#39;ctl00$MainContent$gvInspections&#39;,&#39;Sort$IsOverallComplianceInStatus&#39;)">Compliance</a></th><th valign="middle" scope="col" abbr="Jurisdiction"><a href="javascript:__doPostBack(&#39;ctl00$MainContent$gvInspections&#39;,&#39;Sort$OrganizationName&#39;)">Jurisdiction</a></th><th scope="col" abbr="Violations">&nbsp;</th><th scope="col" abbr="CurrentInspectionReport">&nbsp;</th><th scope="col" abbr="InspectionHistory">&nbsp;</th>
+
+						</tr><tr>
+
+							<td colspan="10" style="width:100%;">There are no records to display</td>
+
+						</tr>
+
+					</table>

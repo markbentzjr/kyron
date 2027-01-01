@@ -1,5 +1,8 @@
 package com.kyronapp.kyron.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -7,7 +10,9 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import android.widget.ToggleButton
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.kyronapp.kyron.KyronApplication
@@ -67,6 +72,7 @@ class DetailActivity : AppCompatActivity() {
             findViewById<View>(R.id.d_fav).visibility = View.GONE
             findViewById<View>(R.id.d_directions).visibility = View.GONE
             findViewById<View>(R.id.d_share).visibility = View.GONE
+            findViewById<View>(R.id.d_report_card).visibility = View.GONE
             return
         }
         // The place's own region model — a saved favorite can outlive a
@@ -119,6 +125,15 @@ class DetailActivity : AppCompatActivity() {
         }
         findViewById<TextView>(R.id.d_source).text =
             "Source: ${SourceRegistry.byId(place.source)?.displayName ?: com.kyronapp.kyron.data.Regions.sourceDisplayName(place.source)}"
+
+        val reportSource = PlaceReportComposer.attributionFor(place, states)
+        findViewById<View>(R.id.d_report_card).visibility = View.VISIBLE
+        findViewById<TextView>(R.id.d_report_explainer).text =
+            getString(R.string.detail_report_explainer, reportSource.agencyName)
+        findViewById<Button>(R.id.d_report).setOnClickListener {
+            Ui.haptic(it)
+            launchPlaceReport(place, reportSource)
+        }
 
         val isFav = app.prefs.favorites.contains(place.id)
         val favBtn = findViewById<android.widget.ImageButton>(R.id.d_fav)
@@ -352,6 +367,50 @@ class DetailActivity : AppCompatActivity() {
             } else {
                 loadBtn.visibility = View.GONE
             }
+        }
+    }
+
+    private fun launchPlaceReport(place: Place, source: PlaceReportSource) {
+        val selectedInspection = if (place.inspections.isEmpty()) null else {
+            place.inspections.getOrNull(minOf(inspIdx, place.inspections.size - 1))
+        }
+        val report = PlaceReportComposer.compose(place, selectedInspection, source)
+        val sendIntent = PlaceReportSharer.sendIntent(report)
+        if (!PlaceReportSharer.hasHandler(packageManager, sendIntent)) {
+            showPlaceReportFallback(report)
+            return
+        }
+        runCatching {
+            startActivity(Intent.createChooser(sendIntent, getString(R.string.report_chooser_title)))
+        }.onFailure {
+            showPlaceReportFallback(report)
+        }
+    }
+
+    private fun showPlaceReportFallback(report: PlaceReport) {
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.report_fallback_title)
+            .setMessage(
+                getString(R.string.report_fallback_message, report.agencyName) +
+                    "\n\n" + report.fullText
+            )
+            .setPositiveButton(R.string.action_copy_report) { _, _ ->
+                copyPlaceReport(report)
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .create()
+        dialog.show()
+        dialog.findViewById<TextView>(android.R.id.message)?.setTextIsSelectable(true)
+    }
+
+    private fun copyPlaceReport(report: PlaceReport) {
+        runCatching {
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText(report.subject, report.fullText))
+        }.onSuccess {
+            Toast.makeText(this, R.string.report_copied, Toast.LENGTH_LONG).show()
+        }.onFailure {
+            Toast.makeText(this, R.string.report_copy_failed, Toast.LENGTH_LONG).show()
         }
     }
 

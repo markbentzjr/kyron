@@ -1,11 +1,11 @@
 # Wyoming (WY) — harvest folder
 
-_Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
+_Generated 2026-12-16 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
 
-- **Pack status:** no pack
-- **Availability:** none
+- **Pack status:** built locally, not published
+- **Availability:** STAGED-LOCAL (pack exists on disk, not published)
 - **Pipeline:** harvest/sfi/ — SafeFoodInspection adapter
-- **Summary:** Statewide compliance platform minus a handful of local jurisdictions.
+- **Summary:** Partial local routine-inspection pack; geocodes unresolved and not downloadable.
 
 ## Official sources
 
@@ -13,7 +13,7 @@ _Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage
 
 | field | value |
 |---|---|
-| coverage | Statewide (excl. 5 local jurisdictions) |
+| coverage | WDA-administered areas; excludes local health departments in Laramie, Natrona, Sublette, Sweetwater and Teton Counties, and the City of Laramie |
 | access | html |
 | website | https://wda.safefoodinspection.com/Inspection/PublicInspectionSearch.aspx |
 | violations | full |
@@ -21,6 +21,8 @@ _Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage
 | result model | PASS_FAIL |
 | status | source-verified |
 | verified | 2026-10-22 |
-| notes | 'Food Safety 5.5' platform (fetched 200 OK); in/out-of-compliance with violation explanation; excludes Laramie, Natrona, Sublette, Sweetwater, Teton + City of Laramie. |
+| blocker | Automated search returned no parseable results on 2026-12-16; refresh remains paused. |
+| restrictions | Routine inspections only; follow-up and other inspection types are not included. No redistribution terms verified; address-level geocodes are unresolved. |
+| notes | 'Food Safety 5.5' public portal; source-native In/Out values and violation explanations are preserved. Local data pack is staged only and is not downloadable. |
 
 <!-- KEEP: freeform notes below this line are preserved across regens -->
