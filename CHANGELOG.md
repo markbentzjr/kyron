@@ -32,6 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pack publishing downloads delta sidecar artifacts before rebuilding the
   signed index, builds Delaware in the directory its validator audits, and
   refuses to publish zero-place packs over a last-known-good artifact.
+- Rotated the bundled pack-index public key and re-signed the canonical
+  release index after end-to-end verification proved the previously published
+  signature did not match the app key.
 
 ## [2.5.2] - 2027-01-01
 
