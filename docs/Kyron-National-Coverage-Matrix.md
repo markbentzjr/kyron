@@ -1,6 +1,6 @@
 # Kyron National Coverage Matrix
 
-Generated from `tools/coverage/coverage_pipeline.py` on 2026-12-31.
+Generated from `tools/coverage/coverage_pipeline.py` on 2026-12-16.
 
 **Status vocabulary (distinct, do not conflate):**
 - **integrated** — data ships in the app (bundled seed and/or live sync).
@@ -72,7 +72,7 @@ Ingestion verified (35,862 places, QA all-pass); pack published to the data-pack
 
 | Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |
 |---|---|---|---|---|---|---|---|---|
-| sc-scda | South Carolina Department of Agriculture — Retail Food Safety | Statewide | html | full | some-history | pack-built | 2026-12-31 | SCDA owns retail food safety inspections as of 2024-07-01 after the DHEC restructuring; its Retail Food Safety page links this legacy dhec.sc.gov SC Food Grades portal. Points-based (A >87); full inspection report as PDF. 35,862 places harvested; pack staged, not yet published. |
+| sc-dhec | South Carolina DHEC — Food Grades | Statewide | html | full | some-history | pack-built | 2026-10-13 | Points-based (A >87); full inspection report as PDF. 35,862 places harvested; pack staged, not yet published. |
 
 ## North Carolina (NC) — `us-nc`
 

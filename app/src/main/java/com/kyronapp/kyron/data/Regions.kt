@@ -134,7 +134,6 @@ object Regions {
     fun sourceDisplayName(source: String): String = when (source) {
         "FL-DBPR" -> "Florida DBPR (Dept. of Business & Professional Regulation)"
         "GA-DPH" -> "Georgia Dept. of Public Health"
-        "SCDA" -> "South Carolina Dept. of Agriculture"
         else -> source
     }
 
