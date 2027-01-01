@@ -59,6 +59,19 @@ def _extract_table(html_text, id_pattern):
     return html_text[m.end():]
 
 
+EMPTY_RESULTS_ROW = re.compile(
+    r"There\s+are\s+no\s+records\s+to\s+display", re.I)
+
+
+def has_explicit_zero_results(html_text):
+    """True when gvInspections renders its explicit no-records row."""
+    inner = _extract_table(html_text, r'[^"]*gvInspections')
+    return (
+        inner is not None
+        and EMPTY_RESULTS_ROW.search(inner) is not None
+    )
+
+
 def _iter_top_rows(table_inner):
     """Yield (row_html, row_attrs) for <tr>s at depth 1 — nested
     tables' rows are part of their parent's cell content, never
