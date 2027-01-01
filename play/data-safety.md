@@ -1,7 +1,7 @@
 # Kyron Data Safety Worksheet
 
 **Audit date:** 2027-01-01
-**Candidate:** Kyron 2.5.1 / version code 17 / `com.kyronapp.kyron`
+**Candidate:** Kyron 2.5.2 / version code 18 / `com.kyronapp.kyron`
 **Status:** prepared for owner review; nothing has been entered in Play Console.
 
 This worksheet maps the app's observed behavior to Google Play's Data safety form. The owner remains responsible for the final legal/policy answers in Play Console.

@@ -15,13 +15,13 @@ from tools.verify_release_artifacts import (
 )
 
 
-BADGING = """package: name='com.kyronapp.kyron' versionCode='17' versionName='2.5.1' compileSdkVersion='36' compileSdkVersionCodename='16'
+BADGING = """package: name='com.kyronapp.kyron' versionCode='18' versionName='2.5.2' compileSdkVersion='36' compileSdkVersionCodename='16'
 sdkVersion:'29'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.INTERNET'
 """
 
-AAB_MANIFEST = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionCode="17" android:versionName="2.5.1" package="com.kyronapp.kyron">
+AAB_MANIFEST = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionCode="18" android:versionName="2.5.2" package="com.kyronapp.kyron">
   <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <application>
@@ -35,8 +35,8 @@ class VerifyReleaseArtifactParsingTests(unittest.TestCase):
     def test_parse_aapt_badging(self):
         parsed = parse_aapt_badging(BADGING)
         self.assertEqual("com.kyronapp.kyron", parsed["package"])
-        self.assertEqual(17, parsed["versionCode"])
-        self.assertEqual("2.5.1", parsed["versionName"])
+        self.assertEqual(18, parsed["versionCode"])
+        self.assertEqual("2.5.2", parsed["versionName"])
         self.assertEqual(29, parsed["minSdk"])
         self.assertEqual(36, parsed["targetSdk"])
 
@@ -47,8 +47,8 @@ class VerifyReleaseArtifactParsingTests(unittest.TestCase):
     def test_parse_aab_manifest(self):
         parsed = parse_aab_manifest(AAB_MANIFEST)
         self.assertEqual("com.kyronapp.kyron", parsed["package"])
-        self.assertEqual(17, parsed["versionCode"])
-        self.assertEqual("2.5.1", parsed["versionName"])
+        self.assertEqual(18, parsed["versionCode"])
+        self.assertEqual("2.5.2", parsed["versionName"])
         self.assertEqual(29, parsed["minSdk"])
         self.assertEqual(36, parsed["targetSdk"])
         self.assertIn("android.permission.INTERNET", parsed["permissions"])

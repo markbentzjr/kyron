@@ -7,9 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.5.1] - 2027-01-01
+## [2.5.2] - 2027-01-01
 
-`v2.5.0` exists only as a failed pre-release verification tag and was never published as a GitHub or Play release. This 2.5.1 candidate supersedes it because public release tags are treated as immutable.
+`v2.5.0` and `v2.5.1` exist only as failed pre-release verification tags and were never published as GitHub or Play releases. This 2.5.2 candidate supersedes them because public release tags are treated as immutable.
 
 ### Added
 - Nearby score insights summarize geocoded places inside the selected area without mixing incompatible score models.

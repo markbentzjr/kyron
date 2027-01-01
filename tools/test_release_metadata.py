@@ -13,8 +13,8 @@ from tools.release_metadata import (
 GRADLE = '''
 android {
     defaultConfig {
-        versionCode = 17
-        versionName = "2.5.1"
+        versionCode = 18
+        versionName = "2.5.2"
     }
 }
 '''
@@ -23,7 +23,7 @@ CHANGELOG = '''# Changelog
 
 ## [Unreleased]
 
-## [2.5.1] - 2027-01-01
+## [2.5.2] - 2027-01-01
 
 ### Added
 - Release packaging evidence.
@@ -43,15 +43,15 @@ class ReleaseMetadataTests(unittest.TestCase):
 
             meta = load_metadata(gradle)
 
-        self.assertEqual("2.5.1", meta.version_name)
-        self.assertEqual(17, meta.version_code)
+        self.assertEqual("2.5.2", meta.version_name)
+        self.assertEqual(18, meta.version_code)
         self.assertEqual(
             {
-                "apk": "Kyron-2.5.1-release.apk",
-                "aab": "Kyron-2.5.1-release.aab",
-                "checksums": "Kyron-2.5.1-SHA256SUMS",
-                "notes": "Kyron-2.5.1-release-notes.md",
-                "verification": "Kyron-2.5.1-verification.json",
+                "apk": "Kyron-2.5.2-release.apk",
+                "aab": "Kyron-2.5.2-release.aab",
+                "checksums": "Kyron-2.5.2-SHA256SUMS",
+                "notes": "Kyron-2.5.2-release-notes.md",
+                "verification": "Kyron-2.5.2-verification.json",
             },
             artifact_names(meta),
         )
@@ -62,18 +62,18 @@ class ReleaseMetadataTests(unittest.TestCase):
             gradle.write_text(GRADLE, encoding="utf-8")
             meta = load_metadata(gradle)
 
-        validate_tag("v2.5.1", meta)
+        validate_tag("v2.5.2", meta)
         with self.assertRaisesRegex(ValueError, "does not match"):
             validate_tag("v2.4.2", meta)
         with self.assertRaisesRegex(ValueError, "does not match"):
-            validate_tag("2.5.1", meta)
+            validate_tag("2.5.2", meta)
 
     def test_extracts_only_the_requested_changelog_section(self):
         with tempfile.TemporaryDirectory() as td:
             changelog = Path(td) / "CHANGELOG.md"
             changelog.write_text(CHANGELOG, encoding="utf-8")
 
-            notes = extract_release_notes(changelog, "2.5.1")
+            notes = extract_release_notes(changelog, "2.5.2")
 
         self.assertIn("### Added\n- Release packaging evidence.", notes)
         self.assertNotIn("Older entry", notes)

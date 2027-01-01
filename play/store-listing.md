@@ -2,7 +2,7 @@
 
 **Status:** prepared for owner review; not submitted to Play Console.
 **Locale:** en-US
-**Last updated:** 2027-01-01 for Kyron 2.5.1 / version code 17.
+**Last updated:** 2027-01-01 for Kyron 2.5.2 / version code 18.
 
 ## Store presence fields
 

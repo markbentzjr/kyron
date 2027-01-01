@@ -77,6 +77,17 @@ class AndroidReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("versionCode=", script)
         self.assertIn("versionName=", script)
 
+    def test_emulator_script_avoids_line_continuations_split_by_runner(self):
+        step_name = "- name: Verify install and upgrade behavior on Android"
+        step_start = self.content.index(step_name)
+        next_step = self.content.index("- name: Generate release notes", step_start)
+        step = self.content[step_start:next_step]
+        script = step.split("script: |", 1)[1]
+        continued = [line for line in script.splitlines() if line.rstrip().endswith("\\")]
+
+        self.assertEqual([], continued)
+        self.assertIn('bash tools/verify_release_install_upgrade.sh "$RUNNER_TEMP/previous-release.apk"', script)
+
     def test_draft_release_attaches_versioned_artifacts_checksums_notes_and_verification(self):
         checksum_name = "- name: Generate release notes and SHA-256 checksums"
         release_name = "- name: Draft GitHub release"

@@ -14,8 +14,8 @@ android {
         applicationId = "com.kyronapp.kyron"
         minSdk = 29
         targetSdk = 36
-        versionCode = 17
-        versionName = "2.5.1"
+        versionCode = 18
+        versionName = "2.5.2"
     }
     signingConfigs {
         if (ks != null) create("release") {

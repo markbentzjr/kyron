@@ -180,13 +180,7 @@ jobs:
           script: |
             set -e
             mkdir -p release-dist
-            bash tools/verify_release_install_upgrade.sh \
-              "$RUNNER_TEMP/previous-release.apk" \
-              "$RUNNER_TEMP/candidate-universal.apk" \
-              com.kyronapp.kyron \
-              "$VERSION_NAME" \
-              "$VERSION_CODE" \
-              release-dist/install-upgrade-verification.txt
+            bash tools/verify_release_install_upgrade.sh "$RUNNER_TEMP/previous-release.apk" "$RUNNER_TEMP/candidate-universal.apk" com.kyronapp.kyron "$VERSION_NAME" "$VERSION_CODE" release-dist/install-upgrade-verification.txt
             cat release-dist/install-upgrade-verification.txt
 
       - name: Generate release notes and SHA-256 checksums
