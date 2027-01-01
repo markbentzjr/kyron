@@ -1,17 +1,17 @@
 # Kyron Android and Google Play Release Readiness
 
-**Audit date:** 2026-12-31
-**Candidate:** Kyron 2.5.0 / version code 16 / `com.kyronapp.kyron`
+**Audit date:** 2027-01-01
+**Candidate:** Kyron 2.5.1 / version code 17 / `com.kyronapp.kyron`
 **Status:** release package prepared for owner review. No Play Console upload, submission, publication, or rollout has been performed.
 
-This report supersedes the v2.4.2 readiness report for the 2.5.0 release candidate. The v2.4.2 GitHub testing prerelease remains the upgrade baseline. The release workflow is designed to produce the configured-upload-key signed artifacts only when the owner-approved `v2.5.0` tag is pushed; local builds cannot access repository secrets.
+This report supersedes the v2.4.2 readiness report for the 2.5.1 release candidate. The v2.4.2 GitHub testing prerelease remains the upgrade baseline. The release workflow produces the configured-upload-key signed artifacts when the exact `v2.5.1` tag is pushed; local builds cannot access repository secrets. `v2.5.0` exists only as a failed verification-only tag with no GitHub release or Play artifact and is treated as burned because public release tags are immutable.
 
 ## Verified build configuration
 
 | Item | Verified value |
 | :--- | :--- |
 | Application ID | `com.kyronapp.kyron` |
-| Version name / code | `2.5.0` / `16` |
+| Version name / code | `2.5.1` / `17` |
 | Minimum / compile / target SDK | `29` / `36` / `36` |
 | Release build | Gradle; manual pipeline retired as a release path |
 | Signing configuration | Environment/secret-driven; no keystore or password committed |
@@ -27,15 +27,16 @@ The merged manifest and permission audit is maintained at `play/manifest-permiss
 | Check | Result | Evidence |
 | :--- | :--- | :--- |
 | Gradle unit tests and release builds | PASS | `./gradlew --no-daemon testDebugUnitTest assembleRelease bundleRelease`; `BUILD SUCCESSFUL`, 79 actionable tasks, 0 failures |
-| Release tooling tests | PASS | `python -m unittest` over workflow, metadata, reproducibility, artifact-verification, keystore-decode, and Play-listing tests; 23 tests, 0 failures |
+| Release tooling tests | PASS | `python -m unittest` over workflow, metadata, reproducibility, artifact-verification, keystore-decode, and Play-listing tests; 29 tests, 0 failures |
 | Play listing package validation | PASS | `python tools/validate_play_listing.py`; required copy/files present, text limits satisfied, PNG dimensions exact |
-| Release notes/tag metadata | PASS | `tools/release_metadata.py check-tag v2.5.0`; notes extract only the 2.5.0 changelog section |
-| Local unsigned candidate metadata | PASS except expected signatures | package `com.kyronapp.kyron`, version `2.5.0` / `16`, min SDK `29`, target SDK `36`, exact expected permission set in both APK and AAB |
+| Release notes/tag metadata | PASS | `tools/release_metadata.py check-tag v2.5.1`; notes extract only the 2.5.1 changelog section |
+| Build-tools signer-output rehearsal | PASS | build-tools 37 prints scheme-prefixed lines such as `V2 Signer: certificate SHA-256 digest`; the verifier now parses those lines, rejects contradictory signer digests, and can independently recover the signer certificate digest from the APK Signature Scheme block while still requiring `apksigner verify` to pass |
+| Local unsigned candidate metadata | PASS except expected signatures | package `com.kyronapp.kyron`, version `2.5.1` / `17`, min SDK `29`, target SDK `36`, exact expected permission set in both APK and AAB |
 | Signed artifact verifier against published v2.4.2 | PASS | downloaded published v2.4.2 APK/AAB; ZIP integrity, metadata, permissions, APK/AAB signer equality passed; signer SHA-256 `ed12bdebd34472bd4417e595e369df9bd0839b63d063a3c618f673d38bb851db` |
-| Local signed-build rehearsal | PASS | temporary throwaway upload key only: clean signed APK/AAB build, artifact verifier pass, matching APK/AAB signer SHA-256 `ecc211a564cf02629c420efc88320a9164effb91c659a2659254ab5150b9eabd`; key and password are local test material and are not release secrets |
-| AAB reproducibility rehearsal | PASS | two clean signed local AAB builds had canonical payload SHA-256 `ae1b42487ab86b5c5a50e9045d384ca2fe74c0eaeb574f0b5ddd3d02ed8eefb6`; only the time-varying JAR signature block is excluded |
-| Exact-AAB universal APK generation rehearsal | PASS | pinned bundletool 1.18.3 produced a universal APK from the local signed candidate AAB; resulting APK verified with the same throwaway signer and correct package/version/SDK metadata |
-| Emulator install/upgrade gate | Workflowed, not locally conclusive | `tools/verify_release_install_upgrade.sh` syntax-checked and wired into the release workflow. It installs the previous released APK, upgrades with a universal APK generated from the exact candidate AAB, launches the app, and verifies installed version name/code plus a live process. A local rehearsal cannot prove upgrade continuity because the real upload key exists only in repository secrets. |
+| Local signed-build rehearsal | PASS | temporary throwaway upload key only: clean signed 2.5.1 APK/AAB build, build-tools 37 artifact verifier pass, matching APK/AAB signer SHA-256 `f2396b8ee3e16db5950bb96c31e9d6c5ce87b1ce2de4a8ca8efe271d3c41f21a`; key and password are local test material and are not release secrets |
+| AAB reproducibility rehearsal | PASS | two clean signed local 2.5.1 AAB builds had canonical payload SHA-256 `23272002401152145482b9ef98b035e6397cc95cc372d30f546f2aefd63d5cc7`; only the time-varying JAR signature block is excluded |
+| Exact-AAB universal APK generation rehearsal | PASS | pinned bundletool 1.18.3 produced a universal APK from the local signed 2.5.1 candidate AAB; resulting APK verified with the same throwaway signer and correct package/version/SDK metadata |
+| Emulator install mechanics rehearsal | PASS with key-boundary note | the exact-AAB universal APK installed and launched on an Android 36 emulator, and the workflowed script passed a same-signer reinstall rehearsal with version `2.5.1` / code `17` and a live post-upgrade process. A true v2.4.2-to-2.5.1 local upgrade correctly refused to install because the throwaway local key differs from the release upload key; continuity must be proven by the CI workflow using the configured release key. |
 
 The temporary local key used for rehearsal is not the release upload key and must never be treated as one. It exists only to prove the build, signing, reproducibility, verification, and bundletool mechanics without exposing repository secrets.
 
@@ -50,7 +51,7 @@ The temporary local key used for rehearsal is not the release upload key and mus
 5. builds signed release APK/AAB artifacts and copies them to versioned filenames;
 6. rebuilds the AAB from clean and compares canonical payloads, excluding only the time-varying JAR signature block;
 7. verifies exact ZIP integrity, signer equality/fingerprint, package ID, version code/name, min SDK, target SDK, and exact permission sets for the versioned APK/AAB;
-8. builds a universal APK from the exact release AAB, downloads the highest prior semver release APK as the upgrade baseline, and runs the emulator install/upgrade smoke gate;
+8. builds a universal APK from the exact release AAB, selects the highest prior semantic-version tag that actually has a non-draft GitHub release (so a burned bare tag cannot become the baseline), downloads that release APK, and runs the emulator install/upgrade smoke gate;
 9. writes versioned release notes from `CHANGELOG.md`, a machine-readable verification JSON report, checksums, and an install/upgrade log;
 10. attaches those files to a draft GitHub release only. It refuses to modify a published release and does not clobber existing assets.
 
@@ -61,7 +62,7 @@ The legacy `.github/workflows/release.yml` path is removed. Manual build scripts
 The owner-facing package is under `play/`:
 
 - `play/store-listing.md` — honest en-US listing copy, privacy URL, asset inventory, and owner-fill fields;
-- `play/release-notes.txt` — Play-length release notes for 2.5.0;
+- `play/release-notes.txt` — Play-length release notes for 2.5.1;
 - `play/privacy-policy.md` — proposed public privacy policy;
 - `play/data-safety.md` — conservative evidence-backed Data safety worksheet and explicit owner judgment points;
 - `play/manifest-permissions-audit.md` — merged manifest, permission, component, backup, and network audit;
@@ -82,7 +83,7 @@ The proposed privacy/Data safety position is intentionally narrower and more evi
 
 ## Remaining owner-only actions and risks
 
-1. Review and merge the release PR, then create or confirm the exact `v2.5.0` tag on the commit the owner intends to release.
+1. Review the release PR and the exact `v2.5.1` candidate tag/workflow evidence. Treat public tags as immutable: if the owner chooses a different release commit, bump the patch version and tag that new candidate rather than rewriting `v2.5.1`.
 2. Inspect the resulting GitHub workflow run and draft release. Confirm the configured upload-key certificate fingerprint before relying on upgrade continuity.
 3. Create/confirm the Google Play developer account and app, choose the final developer display name and public support email, and enroll in Play App Signing.
 4. Publish/verify the privacy policy URL after merge, complete all Play declarations, and resolve any Console warnings.

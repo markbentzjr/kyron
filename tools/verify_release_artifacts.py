@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import subprocess
+import struct
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
@@ -94,13 +95,84 @@ def parse_aab_manifest(output: str) -> dict:
 
 
 def parse_apksigner_sha256(output: str) -> str | None:
-    match = re.search(r"Signer #1 certificate SHA-256 (?:fingerprint|digest):\s*([0-9a-fA-F]+)", output)
-    return match.group(1).lower() if match else None
+    # build-tools releases have used both "Signer #1 certificate ..." and
+    # scheme-prefixed forms such as "V2 Signer: certificate ...". Collapse
+    # duplicate scheme lines, but refuse contradictory signer certificates.
+    matches = re.findall(
+        r"(?im)^(?:Signer #\d+|V\d+(?:\.\d+)? Signer):? certificate SHA-256 (?:fingerprint|digest):\s*([0-9a-fA-F]+)\s*$",
+        output,
+    )
+    unique = list(dict.fromkeys(match.lower() for match in matches))
+    return unique[0] if len(unique) == 1 else None
 
 
 def parse_keytool_sha256(output: str) -> str | None:
     match = re.search(r"SHA256:\s*([0-9A-Fa-f:]+)", output)
     return match.group(1).replace(":", "").lower() if match else None
+
+
+def _length_prefixed(data: bytes, offset: int) -> tuple[bytes, int]:
+    if offset + 4 > len(data):
+        raise ValueError("truncated length-prefixed value")
+    length = struct.unpack_from("<I", data, offset)[0]
+    start = offset + 4
+    end = start + length
+    if end > len(data):
+        raise ValueError("truncated length-prefixed payload")
+    return data[start:end], end
+
+
+def _apk_signature_block_certificate_sha256(value: bytes) -> str:
+    """Extract the first signer certificate digest from a v2/v3 signature block.
+
+    The APK Signature Scheme block is nested length-prefixed data. Keeping this
+    small parser here makes signer evidence independent of apksigner's
+    human-readable output spelling, which has changed across build-tools
+    releases. apksigner remains the validity gate; this parser only recovers
+    the certificate fingerprint for comparison/reporting.
+    """
+    signers, _ = _length_prefixed(value, 0)
+    signer, _ = _length_prefixed(signers, 0)
+    signed_data, _ = _length_prefixed(signer, 0)
+    _digests, offset = _length_prefixed(signed_data, 0)
+    certificates, _offset = _length_prefixed(signed_data, offset)
+    certificate, _ = _length_prefixed(certificates, 0)
+    return hashlib.sha256(certificate).hexdigest()
+
+
+def extract_apk_signer_sha256(path: Path) -> str | None:
+    """Read the first v2/v3 signer certificate SHA-256 from an APK."""
+    data = path.read_bytes()
+    eocd = data.rfind(bytes.fromhex("504b0506"), max(0, len(data) - 65557))
+    if eocd < 0 or eocd + 22 > len(data):
+        return None
+    central_directory = struct.unpack_from("<I", data, eocd + 16)[0]
+    if central_directory < 24 or central_directory > len(data):
+        return None
+    footer_size = struct.unpack_from("<Q", data, central_directory - 24)[0]
+    if data[central_directory - 16:central_directory] != b"APK Sig Block 42":
+        return None
+    start = central_directory - (footer_size + 8)
+    if start < 0 or struct.unpack_from("<Q", data, start)[0] != footer_size:
+        return None
+
+    offset = start + 8
+    end = central_directory - 24
+    signature_ids = {0x7109871A, 0xF05368C0, 0x1B93AD61}  # v2, v3, v3.1
+    while offset + 12 <= end:
+        pair_length = struct.unpack_from("<Q", data, offset)[0]
+        pair_end = offset + 8 + pair_length
+        if pair_length < 4 or pair_end > end:
+            return None
+        block_id = struct.unpack_from("<I", data, offset + 8)[0]
+        value = data[offset + 12:pair_end]
+        if block_id in signature_ids:
+            try:
+                return _apk_signature_block_certificate_sha256(value)
+            except (IndexError, ValueError, struct.error):
+                return None
+        offset = pair_end
+    return None
 
 
 def equal_or_error(errors: list[str], label: str, actual, expected) -> bool:
@@ -138,7 +210,12 @@ def verify(args: argparse.Namespace) -> tuple[dict, list[str]]:
 
     sign_result = run([args.apksigner, "verify", "--print-certs", str(apk)])
     sign_output = require_ok(sign_result, "apksigner verify", errors)
+    report["apk"]["apksignerOutput"] = sign_output.strip()[:4000]
     apk_cert = parse_apksigner_sha256(sign_output)
+    report["apk"]["signerSource"] = "apksigner" if apk_cert else None
+    if not apk_cert:
+        apk_cert = extract_apk_signer_sha256(apk)
+        report["apk"]["signerSource"] = "apk-signature-block" if apk_cert else None
     report["apk"]["signerSha256"] = apk_cert
     if not apk_cert:
         errors.append("APK signer certificate fingerprint was not found")

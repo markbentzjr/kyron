@@ -57,7 +57,7 @@ Run the supported Gradle build:
 ./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease
 ```
 
-Release outputs are unsigned locally unless the `KYRON_KEYSTORE*` environment variables are set; CI supplies them only from repository secrets. The tag release workflow copies them to versioned names such as `Kyron-2.5.0-release.apk` and `Kyron-2.5.0-release.aab`.
+Release outputs are unsigned locally unless the `KYRON_KEYSTORE*` environment variables are set; CI supplies them only from repository secrets. The tag release workflow copies them to versioned names such as `Kyron-2.5.1-release.apk` and `Kyron-2.5.1-release.aab`.
 
 The legacy manual pipeline can still be useful in constrained local environments:
 

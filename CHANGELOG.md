@@ -7,12 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.5.0] - 2026-12-31
+## [2.5.1] - 2027-01-01
+
+`v2.5.0` exists only as a failed pre-release verification tag and was never published as a GitHub or Play release. This 2.5.1 candidate supersedes it because public release tags are treated as immutable.
 
 ### Added
 - Nearby score insights summarize geocoded places inside the selected area without mixing incompatible score models.
 - The map locate action can use foreground precise or approximate location and distinguishes the device marker from the saved-area marker.
-- Release packaging now uses versioned APK/AAB artifact names, extracted changelog notes, a machine-readable verification report, an AAB payload reproducibility check, and an install/upgrade smoke gate.
+- Release packaging now uses versioned APK/AAB artifact names, extracted changelog notes, a machine-readable verification report, signer evidence independent of apksigner output spelling, an AAB payload reproducibility check, and an install/upgrade smoke gate.
 
 ### Changed
 - Empty map viewports report the count and region without implying that unmapped places can be shown.

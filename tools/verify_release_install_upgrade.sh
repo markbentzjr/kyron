@@ -35,7 +35,8 @@ printf '%s\n' "$previous_install" | grep -q 'Success' || {
 
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
 sleep 5
-previous_dump=$(adb shell dumpsys package "$package" | sed -n '1,35p')
+previous_dump=$(adb shell dumpsys package "$package")
+previous_package_excerpt=$(printf '%s\n' "$previous_dump" | sed -n '/Package \[/,/versionName=/p' | head -30)
 
 upgrade_install=$(adb install -r "$candidate_apk" 2>&1) || {
   printf 'PREVIOUS INSTALL\n%s\n\nUPGRADE INSTALL COMMAND FAILED\n%s\n' "$previous_install" "$upgrade_install" >"$report"
@@ -50,18 +51,21 @@ printf '%s\n' "$upgrade_install" | grep -q 'Success' || {
 
 adb shell am start -n "$package/.MainActivity" >/dev/null 2>&1 || true
 sleep 8
-current_dump=$(adb shell dumpsys package "$package" | sed -n '1,35p')
+current_dump=$(adb shell dumpsys package "$package")
+current_package_excerpt=$(printf '%s\n' "$current_dump" | sed -n '/Package \[/,/versionName=/p' | head -30)
 actual_code=$(printf '%s\n' "$current_dump" | sed -n 's/.*versionCode=\([0-9][0-9]*\).*/\1/p' | head -1)
 actual_name=$(printf '%s\n' "$current_dump" | sed -n 's/.*versionName=\([^ ]*\).*/\1/p' | head -1)
 pid=$(adb shell pidof "$package" 2>/dev/null | tr -d '\r' || true)
 
 {
   echo "previous_install=$(printf '%s' "$previous_install" | tr '\n' ' ')"
-  echo "previous_package_dump_first_lines:"
-  printf '%s\n' "$previous_dump"
+  echo "previous_package_excerpt:"
+  printf '%s\n' "$previous_package_excerpt"
   echo "upgrade_install=$(printf '%s' "$upgrade_install" | tr '\n' ' ')"
   echo "installed_version_code=$actual_code"
   echo "installed_version_name=$actual_name"
+  echo "post_upgrade_package_excerpt:"
+  printf '%s\n' "$current_package_excerpt"
   echo "post_upgrade_pid=${pid:-none}"
 } >"$report"
 

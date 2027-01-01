@@ -143,13 +143,16 @@ jobs:
       - name: Download the previous released APK upgrade baseline
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          previous_tag=$(git ls-remote --tags origin 'refs/tags/v*' \
-            | awk '{ ref=$2; sub("refs/tags/", "", ref); if (ref !~ /\^\{\}$/) print ref }' \
+          # Select a tag that actually has a non-draft GitHub release. Bare git
+          # tags are not sufficient: a failed candidate tag must not become the
+          # next release's upgrade baseline merely because it exists in refs.
+          previous_tag=$(gh release list --limit 100 --json tagName,isDraft \
+            --jq '.[] | select(.isDraft == false) | .tagName' \
             | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
             | grep -vx "$GITHUB_REF_NAME" \
             | sort -V \
             | tail -1)
-          test -n "$previous_tag" || { echo "::error::No previous version tag found for upgrade testing."; exit 1; }
+          test -n "$previous_tag" || { echo "::error::No previous non-draft GitHub release tag found for upgrade testing."; exit 1; }
           echo "previous_tag=$previous_tag" | tee -a release-metadata.env
           mkdir -p "$RUNNER_TEMP/previous-release"
           gh release download "$previous_tag" --pattern '*.apk' --dir "$RUNNER_TEMP/previous-release" --clobber

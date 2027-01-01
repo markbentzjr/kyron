@@ -50,13 +50,32 @@ class AndroidReleaseWorkflowTests(unittest.TestCase):
         for needle in (
             "java -jar \"$RUNNER_TEMP/bundletool.jar\" build-apks",
             "--mode=universal",
-            "git ls-remote --tags origin 'refs/tags/v*'",
+            "--jq '.[] | select(.isDraft == false) | .tagName'",
+            "gh release list --limit 100 --json tagName,isDraft",
             "gh release download \"$previous_tag\" --pattern '*.apk'",
             "bash tools/verify_release_install_upgrade.sh",
             "release-dist/install-upgrade-verification.txt",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, self.content)
+
+    def test_upgrade_baseline_requires_a_release_not_a_bare_git_tag(self):
+        baseline_name = "- name: Download the previous released APK upgrade baseline"
+        baseline_start = self.content.index(baseline_name)
+        next_step = self.content.index("- name: Enable KVM", baseline_start)
+        baseline = self.content[baseline_start:next_step]
+
+        self.assertIn("gh release list --limit 100 --json tagName,isDraft", baseline)
+        self.assertIn("select(.isDraft == false)", baseline)
+        self.assertNotIn("git ls-remote --tags", baseline)
+
+    def test_install_upgrade_script_reads_version_beyond_dumpsys_header_noise(self):
+        script = (WORKFLOW.parents[2] / "tools" / "verify_release_install_upgrade.sh").read_text(encoding="utf-8")
+
+        self.assertNotIn("dumpsys package \"$package\" | sed -n '1,35p'", script)
+        self.assertIn('current_dump=$(adb shell dumpsys package "$package")', script)
+        self.assertIn("versionCode=", script)
+        self.assertIn("versionName=", script)
 
     def test_draft_release_attaches_versioned_artifacts_checksums_notes_and_verification(self):
         checksum_name = "- name: Generate release notes and SHA-256 checksums"

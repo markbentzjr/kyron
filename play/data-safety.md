@@ -1,14 +1,14 @@
 # Kyron Data Safety Worksheet
 
-**Audit date:** 2026-12-31
-**Candidate:** Kyron 2.5.0 / version code 16 / `com.kyronapp.kyron`
+**Audit date:** 2027-01-01
+**Candidate:** Kyron 2.5.1 / version code 17 / `com.kyronapp.kyron`
 **Status:** prepared for owner review; nothing has been entered in Play Console.
 
 This worksheet maps the app's observed behavior to Google Play's Data safety form. The owner remains responsible for the final legal/policy answers in Play Console.
 
 ## Authoritative policy references
 
-Accessed 2026-12-31:
+Accessed 2027-01-01:
 
 - [Provide information for Google Play's Data safety section](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en) — defines collection as transmitting user data off the device, includes SDK/library traffic, excludes purely on-device processing, and defines sharing, service-provider and user-initiated exceptions.
 - [Google Play User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) — requires a complete, accurate Data safety section consistent with the privacy policy, including SDK behavior.

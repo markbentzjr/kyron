@@ -1,1 +1,1 @@
-Kyron 2.5.0 adds nearby score insights, approximate-location support, clearer empty-map counts, and upgrade-safe release verification. Favorites, alerts, and local settings are preserved when upgrading.
+Kyron 2.5.1 adds nearby score insights, approximate-location support, clearer empty-map counts, and upgrade-safe release verification. Favorites, alerts, and local settings are preserved when upgrading.

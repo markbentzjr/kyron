@@ -3,7 +3,7 @@
 ## Supported Versions
 
 Kyron does not publish a formal security-support window. The current source
-configuration is version `2.5.0`; verify the latest published release before
+configuration is version `2.5.1`; verify the latest published release before
 installing and keep the app updated. Older versions have no support guarantee.
 
 ## Reporting a Vulnerability

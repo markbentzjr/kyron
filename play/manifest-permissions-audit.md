@@ -1,7 +1,7 @@
 # Kyron Merged Manifest and Permissions Audit
 
-**Audit date:** 2026-12-31
-**Candidate:** Kyron 2.5.0 / version code 16 / `com.kyronapp.kyron`
+**Audit date:** 2027-01-01
+**Candidate:** Kyron 2.5.1 / version code 17 / `com.kyronapp.kyron`
 **Inputs:** `app/src/main/AndroidManifest.xml`, Gradle merged release manifest, release dependency inventory, and Kotlin source references.
 
 This is a release-readiness audit, not a claim that every future dependency update will behave identically. The release workflow regenerates the merged manifest and machine-readable artifact report for the exact AAB it produces.
@@ -11,7 +11,7 @@ This is a release-readiness audit, not a claim that every future dependency upda
 | Item | Audited value |
 | --- | --- |
 | Package ID | `com.kyronapp.kyron` |
-| Version | 2.5.0 / version code 16 |
+| Version | 2.5.1 / version code 17 |
 | Minimum SDK | 29 |
 | Target SDK | 36 |
 | Compile SDK | 36 |
