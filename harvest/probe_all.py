@@ -114,7 +114,7 @@ BESPOKE = [
         marker="geosearch_options", label="ratings page + nonce OK")),
     ("ga-dph", lambda: probe_dhd("ga", {
         "host": "https://ga.healthinspections.us", "path": "stateofgeorgia"})),
-    ("sc-dhec", lambda: probe_get(
+    ("sc-scda", lambda: probe_get(
         "https://services5.arcgis.com/G4BLIH7rTQoIjCFv/arcgis/rest/"
         "services/Restaurants/FeatureServer/0/query"
         "?where=1%3D1&returnCountOnly=true&f=json",

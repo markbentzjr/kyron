@@ -309,14 +309,17 @@ def registry():
 
     # ------------------------------------------------------- SOUTH CAROLINA
     add("SC", "South Carolina", "SCORE_100_HIGH", [
-        src("sc-dhec", "South Carolina DHEC — Food Grades",
+        src("sc-scda", "South Carolina Department of Agriculture — Retail Food Safety",
             "Statewide", "html",
             "https://apps.dhec.sc.gov/Environment/FoodGrades/",
             "full", "some-history", "pack-built", "SCORE_100_HIGH",
-            verified="2026-10-13",
+            verified="2026-12-31",
             refresh="Harvest pipeline harvest/sc",
-            notes="Points-based (A >87); full inspection report as PDF. 35,862 places "
-                  "harvested; pack staged, not yet published."),
+            notes="SCDA owns retail food safety inspections as of 2024-07-01 after "
+                  "the DHEC restructuring; its Retail Food Safety page links this "
+                  "legacy dhec.sc.gov SC Food Grades portal. Points-based (A >87); "
+                  "full inspection report as PDF. 35,862 places harvested; pack staged, "
+                  "not yet published."),
     ], pack="published",
         manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-sc.manifest.json",
         host="reachable", host_checked="2026-11-16",

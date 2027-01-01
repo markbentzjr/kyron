@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated": "2026-12-16",
+ "generated": "2026-12-31",
  "license_note": "Registry data describes OFFICIAL public sources; it carries no restaurant records, scores, or violations.",
  "jurisdiction_types": {
   "state": "one of the 50 states",
@@ -215,8 +215,8 @@
    },
    "sources": [
     {
-     "id": "sc-dhec",
-     "agency": "South Carolina DHEC — Food Grades",
+     "id": "sc-scda",
+     "agency": "South Carolina Department of Agriculture — Retail Food Safety",
      "coverage": "Statewide",
      "access": "html",
      "website": "https://apps.dhec.sc.gov/Environment/FoodGrades/",
@@ -224,12 +224,12 @@
      "history": "some-history",
      "result_model": "SCORE_100_HIGH",
      "status": "pack-built",
-     "verified": "2026-10-13",
+     "verified": "2026-12-31",
      "blocker": "",
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/sc",
      "last_refresh": "",
-     "notes": "Points-based (A >87); full inspection report as PDF. 35,862 places harvested; pack staged, not yet published."
+     "notes": "SCDA owns retail food safety inspections as of 2024-07-01 after the DHEC restructuring; its Retail Food Safety page links this legacy dhec.sc.gov SC Food Grades portal. Points-based (A >87); full inspection report as PDF. 35,862 places harvested; pack staged, not yet published."
     }
    ]
   },

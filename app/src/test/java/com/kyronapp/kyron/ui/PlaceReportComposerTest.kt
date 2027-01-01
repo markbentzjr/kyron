@@ -3,11 +3,18 @@ package com.kyronapp.kyron.ui
 import com.kyronapp.kyron.data.Inspection
 import com.kyronapp.kyron.data.NationalCoverage
 import com.kyronapp.kyron.data.Place
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class PlaceReportComposerTest {
 
     @Test
@@ -85,6 +92,72 @@ class PlaceReportComposerTest {
     }
 
     @Test
+    fun attributionMatchesScPackSourceIdWithoutSingleSourceFallback() {
+        val registry = listOf(
+            jurisdiction(
+                regionId = "us-sc",
+                state = "SC",
+                sources = listOf(
+                    source(
+                        id = "sc-scda",
+                        agency = "South Carolina Department of Agriculture — Retail Food Safety",
+                        website = "https://apps.dhec.sc.gov/Environment/FoodGrades/"
+                    ),
+                    source(
+                        id = "sc-unrelated",
+                        agency = "Unrelated second source",
+                        website = "https://example.test/"
+                    )
+                )
+            )
+        )
+
+        val attribution = PlaceReportComposer.attributionFor(
+            place(id = "scda_123", source = "SCDA", state = "SC"),
+            registry
+        )
+
+        assertEquals(
+            "South Carolina Department of Agriculture — Retail Food Safety",
+            attribution.agencyName
+        )
+        assertFalse(attribution.agencyName.contains("DHEC"))
+    }
+
+    @Test
+    fun bundledRegistryAttributesScPackRowsToTheCurrentOwningAgency() {
+        val registry = bundledRegistry()
+        val southCarolina = registry.single { it.state == "SC" }
+        val scda = southCarolina.sources.single { it.id == "sc-scda" }
+
+        assertEquals(
+            "South Carolina Department of Agriculture — Retail Food Safety",
+            scda.agency
+        )
+        assertFalse(scda.agency.contains("DHEC"))
+
+        val place = place(id = "scda_123", source = "SCDA", state = "SC")
+        val attribution = PlaceReportComposer.attributionFor(place, registry)
+        val report = PlaceReportComposer.compose(place, null, attribution)
+
+        assertEquals(scda.agency, attribution.agencyName)
+        assertEquals(scda.website, attribution.agencyWebsite)
+        assertTrue(report.body.contains("Source agency: ${scda.agency}"))
+        assertTrue(report.body.contains("Source ID: SCDA"))
+        assertFalse(report.body.contains("South Carolina DHEC"))
+    }
+
+    @Test
+    fun attributionFallsBackToCurrentScdaAgencyNameWhenRegistryIsUnavailable() {
+        val reportSource = PlaceReportComposer.attributionFor(
+            place(source = "SCDA", state = "SC"),
+            emptyList()
+        )
+
+        assertEquals("South Carolina Dept. of Agriculture", reportSource.agencyName)
+    }
+
+    @Test
     fun attributionFallsBackToKnownPackAgencyNamesWhenRegistryIsUnavailable() {
         val reportSource = PlaceReportComposer.attributionFor(
             place(source = "GA-DPH", state = "GA"),
@@ -117,10 +190,12 @@ class PlaceReportComposerTest {
     )
 
     private fun jurisdiction(
-        sources: List<NationalCoverage.Source>
+        sources: List<NationalCoverage.Source>,
+        regionId: String = "us-al",
+        state: String = "AL"
     ) = NationalCoverage.Jurisdiction(
-        regionId = "us-al",
-        state = "AL",
+        regionId = regionId,
+        state = state,
         name = "Alabama",
         type = "state",
         resultModel = NationalCoverage.MODEL_SCORE_100_HIGH,
@@ -134,6 +209,16 @@ class PlaceReportComposerTest {
         centerLat = null,
         centerLng = null
     )
+
+
+    private fun bundledRegistry(): List<NationalCoverage.Jurisdiction> {
+        val file = listOf(
+            File("src/main/assets/coverage/us_national_registry.json"),
+            File("app/src/main/assets/coverage/us_national_registry.json")
+        ).firstOrNull { it.isFile }
+            ?: error("bundled coverage registry fixture not found")
+        return NationalCoverage.parse(JSONObject(file.readText()))
+    }
 
     private fun source(
         id: String,
