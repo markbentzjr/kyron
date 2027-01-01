@@ -94,6 +94,13 @@ jobs:
           fi
         continue-on-error: false
 
+      - name: Verify release pack trust chain
+        run: |
+          # Vermont is the smallest verified downloadable pack, but this also
+          # verifies the release-wide signed index against the app public key.
+          python3 tools/coverage/verify_pack_artifacts.py us-vt || exit 1
+        continue-on-error: false
+
   # Syntax check for Kotlin files
   kotlin-syntax:
     name: Kotlin Syntax Check
