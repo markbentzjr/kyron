@@ -1,6 +1,6 @@
 # Wyoming (WY) — harvest folder
 
-_Generated 2026-12-16 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
+_Generated 2027-01-01 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
 
 - **Pack status:** built locally, not published
 - **Availability:** STAGED-LOCAL (pack exists on disk, not published)
@@ -24,5 +24,6 @@ _Generated 2026-12-16 from `us_national_registry.json` — rerun `tools/coverage
 | blocker | Automated search returned no parseable results on 2026-12-16; refresh remains paused. |
 | restrictions | Routine inspections only; follow-up and other inspection types are not included. No redistribution terms verified; address-level geocodes are unresolved. |
 | notes | 'Food Safety 5.5' public portal; source-native In/Out values and violation explanations are preserved. Local data pack is staged only and is not downloadable. |
+| next_step | Confirm reuse rights and accurate address-level locations for WDA routine inspections, then resume harvesting only after parser and location checks pass. |
 
 <!-- KEEP: freeform notes below this line are preserved across regens -->

@@ -1,12 +1,12 @@
 # Nevada (NV) — harvest folder
 
-_Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
+_Generated 2027-01-01 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
 
 - **Pack status:** published to the data-packs release
 - **Availability:** DOWNLOADABLE-VERIFIED (bytes sha256-checked against the signed index)
-- **Manifest:** https://github.com/EMC-MB/kyron/releases/download/data-packs/us-nv.manifest.json
+- **Manifest:** https://github.com/markbentzjr/kyron/releases/download/data-packs/us-nv.manifest.json
 - **Pipeline:** harvest/snhd/ — published pack (Clark County only)
-- **Summary:** SNHD's nightly CSV is best-in-class bulk data; pack published to the data-packs release, artifact sha256-verified 2026-11-16 (19,755 places, Clark County ~73% of NV population).
+- **Summary:** Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (19,755 places, 234,181 inspections; datasetVersion 2026-11-16.3).
 
 ## Official sources
 

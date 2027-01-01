@@ -8,12 +8,10 @@ national coverage registry (`app/src/main/assets/coverage/us_national_registry.j
 generated from `tools/coverage/coverage_pipeline.py`; see
 `docs/Kyron-National-Coverage-Matrix.md`).
 
-"Covers every state" means the nationwide FRAMEWORK is in place: each state
-lists its official source(s), status, access method, verification date and
-result model — honestly distinguishing integrated data, built-but-
-unpublished packs, verified-but-not-ingested sources, and official-link-only
-fallbacks. It does NOT mean every jurisdiction's data is integrated yet.
-Today's integrated data:
+"Covers every state" means the nationwide framework lists each state's
+official sources, status, scope, native result model, verification date, and
+next step. It does not mean every jurisdiction's data is integrated.
+Bundled and live-sync data:
 
 | Source | Coverage | What it publishes |
 |---|---|---|
@@ -21,12 +19,16 @@ Today's integrated data:
 | **ADPH** — Alabama Dept. of Public Health | 65 AL counties | Latest score + inspection date |
 | **MCHD** — Mobile County Health Dept. | Mobile County, AL | Scores + up to 4 dated inspections per place |
 
-Plus region packs (built, app-registered): **Florida DBPR** (dispositions,
-70,051 places) and **Georgia DPH** (100-pt A/B/C/U). Packs for **Tennessee**
-and **South Carolina** are built and staged — blocked only on publishing
-infrastructure. 28 further states have official sources directly
-fetch-verified (HTTP 200 with real content) as of 2026-10-22; the matrix
-documents every state's concrete next step.
+As of 2027-01-01, **29 states have verified downloadable packs**. With bundled
+Alabama, **30 of 50 states** have artifact-backed data: 9 statewide, 17 partial,
+and 4 bounded proof packs. Partial and proof packs cover only their named
+jurisdictions or samples. Two additional states have local packs staged but
+not downloadable; 18 states have no installable data pack. D.C. is tracked
+separately. The [coverage matrix](docs/Kyron-National-Coverage-Matrix.md)
+lists the source, exact scope, native result model, verification date, and
+next step for each record. The
+[latest artifact check](.artifacts/coverage-pack-verification-2027-01-01.md)
+records the manifest, pack bytes, SQLite catalog, and signed-index results.
 
 ## Features
 
@@ -107,10 +109,11 @@ Packs are published by CI, never by hand-editing the registry:
    APIs) produces `<regionId>-<version>.db.gz` + `<regionId>.manifest.json`
    (checksummed, schema-validated).
 2. **Publish** — `.github/workflows/publish-state-packs.yml` (weekly, or
-   `workflow_dispatch`) runs each harvestable state as its own CI job —
-   FL, GA, TN, SC, NC, DE plus the open-data city/county packs NY (NYC),
-   IL (Chicago), WA (King County) — and uploads pack + manifest to the
-   rolling `data-packs` GitHub Release.
+   `workflow_dispatch`) runs its configured jobs for FL, GA, TN, SC, NC,
+   DE and the open-data packs NY (NYC), IL (Chicago), and WA (King County).
+   That workflow matrix is not the full inventory of published packs; the
+   national coverage matrix is canonical. Each configured job uploads its
+   pack + manifest to the rolling `data-packs` GitHub Release.
 3. **Index + sign** — the workflow rebuilds `index.json` from every
    manifest on the release and signs it (ECDSA P-256) with the
    `PACK_SIGNING_KEY` secret. The app verifies that signature against the
@@ -118,15 +121,28 @@ Packs are published by CI, never by hand-editing the registry:
    **before** installing any release-hosted pack; an unsigned or
    checksum-mismatched index is refused with an error, never installed.
 4. **Register honestly** — a state's registry row says
-   `downloadable-verified` (and only then the app shows a Download
-   button) **only after** someone has fetched the published artifact and
-   matched its sha256. Editing `tools/coverage/coverage_pipeline.py`,
-   then run:
-   ```bash
-   python tools/coverage/coverage_pipeline.py build   # regenerate JSON asset
-   python tools/coverage/coverage_pipeline.py gate    # 50 states + D.C. gate
-   python tools/coverage/coverage_pipeline.py matrix  # regenerate docs matrix
-   ```
+  `downloadable-verified` (and only then the app shows a Download
+  button) only after its published bytes, manifest, SQLite catalog, and
+  signed-index entry pass the verifier. Add candidate metadata to
+  `tools/coverage/coverage_pipeline.py`, then generate the registry so the
+  verifier can find published candidates:
+  ```bash
+  python tools/coverage/coverage_pipeline.py build
+  ```
+  Verify the published rows:
+  ```bash
+  python tools/coverage/verify_pack_artifacts.py \
+    --update-registry \
+    --report .artifacts/coverage-pack-verification-YYYY-MM-DD.md
+  ```
+  Passing rows receive a current verification date; failures become
+  `declared-only` and the Coverage screen blocks downloads until a later
+  verification succeeds. Then regenerate and gate the app registry:
+  ```bash
+  python tools/coverage/coverage_pipeline.py build
+  python tools/coverage/coverage_pipeline.py gate
+  python tools/coverage/coverage_pipeline.py matrix
+  ```
    The gate also cross-checks the hand-maintained `Regions.kt`
    `US_STATES`/`STATE_BOUNDS` lists against the canonical state list, so
    the Kotlin registry cannot silently drift.

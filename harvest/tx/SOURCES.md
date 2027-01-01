@@ -1,12 +1,12 @@
 # Texas (TX) — harvest folder
 
-_Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
+_Generated 2027-01-01 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
 
 - **Pack status:** published to the data-packs release
 - **Availability:** DOWNLOADABLE-VERIFIED (bytes sha256-checked against the signed index)
-- **Manifest:** https://github.com/EMC-MB/kyron/releases/download/data-packs/us-tx.manifest.json
+- **Manifest:** https://github.com/markbentzjr/kyron/releases/download/data-packs/us-tx.manifest.json
 - **Pipeline:** harvest/socrata_cities/ — austin source (Austin only)
-- **Summary:** Austin pack published to the data-packs release, artifact sha256-verified 2026-11-16 (6,448 places, 0-100 scores); no statewide results search.
+- **Summary:** Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (6,432 places, 19,991 inspections; datasetVersion 2026-12-27.1).
 
 ## Official sources
 
@@ -35,10 +35,11 @@ _Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage
 | website | https://www.dshs.texas.gov/retail-food-establishments |
 | violations | unverified |
 | history | unverified |
-| result model | VIOLATIONS_ONLY |
+| result model | UNKNOWN |
 | status | official-link-only |
 | verified | 2026-10-22 |
 | restrictions | DSHS inspects only where no local program exists; Houston/Dallas/San Antonio/El Paso publish their own (Dallas/SOCRATA unverified-cited). |
 | notes | DSHS (fetched 200) publishes no public results search — only an ArcGIS jurisdiction map and open-records requests. |
+| next_step | Request the DSHS public-records contact for state-inspected food results and reuse terms; keep coverage limited to verified local sources meanwhile. |
 
 <!-- KEEP: freeform notes below this line are preserved across regens -->

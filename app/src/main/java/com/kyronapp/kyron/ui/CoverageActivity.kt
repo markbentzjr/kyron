@@ -65,8 +65,7 @@ class CoverageActivity : AppCompatActivity() {
     // LF-N: per-region LIVE pack-host probe results (key = regionId, value =
     // the manifest fetch returned HTTP 200). Absent = not probed yet in this
     // session. Filled by probePackHosts() / probeOne(); consulted by
-    // render() — a "declared-only" publication only becomes a real
-    // Download button after its host answered a live probe.
+    // render() for host-health text; a probe never enables an unverified pack.
     private val liveProbe = HashMap<String, Boolean>()
 
     private val locationPermission = registerForActivityResult(
@@ -188,8 +187,7 @@ class CoverageActivity : AppCompatActivity() {
             // (on-device / downloadable / pending / not integrated).
             val statusColor = when {
                 isActive || installed -> 0xFF2E9E4F.toInt()
-                (jur.packAvailability == "downloadable-verified") ||
-                    (jur.packAvailability == "declared-only" && liveProbe[regionId] == true) ->
+                jur.packAvailability == "downloadable-verified" ->
                     0xFF1E6B38.toInt()
                 jur.packAvailability == "declared-only" || jur.packStatus == "built" ->
                     0xFFE8A13A.toInt()
@@ -214,18 +212,18 @@ class CoverageActivity : AppCompatActivity() {
                     " — pack host unreachable (HTTP 404, checked ${jur.packHostChecked})"
                 "unreachable" ->
                     " — pack host unreachable (checked ${jur.packHostChecked})"
+                "verification-failed" ->
+                    " — pack artifact verification failed (${jur.packHostChecked})"
                 "reachable" -> ""
                 else -> ""
             }
             // LF-N hardening: an explicit THREE-WAY download state. A
             // publication declared in the registry alone ("published") is
             // NEVER sufficient to show a usable download button — the pack
-            // must be verified downloadable (registry field, or probed
-            // reachable live in this session, since a fresh 200 + hash
-            // check at install time is a verification).
+            // must be registry-verified downloadable. Host reachability does
+            // not verify artifact bytes or the signed index.
             val probed = liveProbe[regionId]
-            val downloadable = jur.packAvailability == "downloadable-verified" ||
-                (jur.packAvailability == "declared-only" && probed == true)
+            val downloadable = com.kyronapp.kyron.data.NationalCoverage.canDownload(jur)
             val statusText = when {
                 isActive && installed -> "Active now · ${"%,d".format(installedCount)} places"
                 info?.bundled == true -> "Included with the app · ${"%,d".format(installedCount)} places"
@@ -233,6 +231,8 @@ class CoverageActivity : AppCompatActivity() {
                     val v = app.repository.installedRegionVersion(regionId) ?: "?"
                     "Downloaded · data v$v · ${"%,d".format(installedCount)} places"
                 }
+                jur.packHostStatus == "verification-failed" ->
+                    "Pack verification failed — not downloadable${hostNote}."
                 downloadable ->
                     "Available — free region-pack download${hostNote}" +
                         (if (jur.artifactVerified.isNotBlank())
@@ -240,8 +240,10 @@ class CoverageActivity : AppCompatActivity() {
                 jur.packAvailability == "declared-only" && probed == false ->
                     "Publication declared — but the pack host returned an error" +
                         "$hostNote. NOT downloadable right now."
+                jur.packAvailability == "declared-only" && probed == true ->
+                    "Publication declared — host reachable, but artifact not verified. NOT downloadable."
                 jur.packAvailability == "declared-only" ->
-                    "Publication declared — download availability not yet verified."
+                    "Publication declared — artifact verification pending. NOT downloadable."
                 jur.packStatus == "built" ->
                     "Data harvested & pack built — publication pending (no download yet)"
                 else -> "Not integrated yet — registered official source(s) listed below"
@@ -282,11 +284,16 @@ class CoverageActivity : AppCompatActivity() {
                 })
             }
             // LF-N hardening: publication declared ("published") in the
-            // registry is NOT the same as verified downloadable — only
-            // "downloadable-verified" rows, or "declared-only" rows whose
-            // host answered a LIVE probe in this session, get a real
-            // Download button.
+            // registry is NOT the same as verified downloadable. Only
+            // "downloadable-verified" rows get a real Download button.
+            // A live host probe cannot vouch for artifact bytes or signature.
             if (info != null && !info.bundled && !installed && info.manifestUrl != null &&
+                jur.packHostStatus == "verification-failed"
+            ) {
+                val btn = actionButton("Unavailable\n(verification failed)") { }
+                btn.isEnabled = false
+                actions.addView(btn)
+            } else if (info != null && !info.bundled && !installed && info.manifestUrl != null &&
                 downloadable
             ) {
                 // Pack host unreachable note ONLY when the latest live probe
@@ -299,7 +306,11 @@ class CoverageActivity : AppCompatActivity() {
             } else if (info != null && !info.bundled && !installed &&
                 info.manifestUrl != null && jur.packAvailability == "declared-only"
             ) {
-                if (probed == false) {
+                if (probed == true) {
+                    val btn = actionButton("Unavailable\n(artifact unverified)") { }
+                    btn.isEnabled = false
+                    actions.addView(btn)
+                } else if (probed == false) {
                     // Probed and failed this session: this state can't be
                     // downloaded right now, and the button says so instead
                     // of pretending otherwise.
@@ -307,16 +318,15 @@ class CoverageActivity : AppCompatActivity() {
                     btn.isEnabled = false
                     actions.addView(btn)
                 } else {
-                    // Declared but not yet probed: offer a one-shot live
-                    // check; a success flips this card to a Download button
-                    // on the immediate re-render.
+                    // A host probe is informational only; it cannot make an
+                    // unverified artifact downloadable.
                     actions.addView(actionButton("Check availability") {
                         scope.launch {
                             status("Probing ${name}'s pack host…")
                             val ok = probeOne(jur)
                             liveProbe[regionId] = ok
                             if (ok) {
-                                status("${name}'s pack host responded OK — download enabled.")
+                                status("${name}'s pack host responded OK; artifact verification is still required before download.")
                             } else {
                                 status("${name}'s region-pack host responded with an error — " +
                                     "its download cannot complete right now. Data on this device is unaffected.")
@@ -418,12 +428,8 @@ class CoverageActivity : AppCompatActivity() {
             .show()
     }
 
-    /** LF-N pack-host health probe: EVERY jurisdiction with a published
-     *  manifest gets a live reachability check (cached per process), and
-     *  the result is recorded for BOTH outcomes — a success unlocks the
-     *  Download button on "declared-only" rows, a failure is REPORTED so
-     *  a broken host is never silently masked. "available" must never
-     *  silently fail on tap. */
+    /** Probe published pack manifests for host health; this never changes
+     *  artifact verification state or enables a download by itself. */
     private fun probePackHosts() {
         scope.launch {
             var dirty = false
@@ -432,14 +438,14 @@ class CoverageActivity : AppCompatActivity() {
                 if (jur.packStatus != "published") continue
                 if (jur.packManifestUrl == null) continue
                 val reachable = probeOne(jur)
-                // Publication declared != verified downloadable: store the
-                // live verdict either way. Re-render only when it changes
+                // Publication declared != verified downloadable: store
+                // reachability only. Re-render only when it changes
                 // (and throttled) — rebuilding the whole list per probe
                 // eats taps mid-rebuild.
                 val changed = liveProbe[jur.regionId] != reachable
                 liveProbe[jur.regionId] = reachable
                 if (reachable) {
-                    status("${jur.name}'s pack host responded OK — download enabled.")
+                    status("${jur.name}'s pack host responded OK; artifact verification is still required before download.")
                 } else {
                     status("${jur.name}'s region-pack host responded with an error — " +
                         "its download cannot complete right now. Data on this device is unaffected.")
@@ -706,6 +712,7 @@ internal fun formatOfficialSources(
         if (s.restrictions.isNotBlank()) lines.append("   Restrictions: ${s.restrictions}\n")
         if (s.blocker.isNotBlank()) lines.append("   Blocker: ${s.blocker}\n")
         if (s.notes.isNotBlank()) lines.append("   ${s.notes}\n")
+        if (s.nextStep.isNotBlank()) lines.append("   Next step: ${s.nextStep}\n")
     }
     return lines.toString()
 }

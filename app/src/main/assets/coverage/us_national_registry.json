@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated": "2026-12-31",
+ "generated": "2027-01-01",
  "license_note": "Registry data describes OFFICIAL public sources; it carries no restaurant records, scores, or violations.",
  "jurisdiction_types": {
   "state": "one of the 50 states",
@@ -54,7 +54,8 @@
      "restrictions": "",
      "refresh": "In-app live adapter (every ~12 h) + bundled seed",
      "last_refresh": "",
-     "notes": "Scores plus full violation detail and per-place inspection history."
+     "notes": "Scores plus full violation detail and per-place inspection history.",
+     "next_step": ""
     },
     {
      "id": "al-adph",
@@ -71,7 +72,8 @@
      "restrictions": "Jefferson and Mobile are NOT served by ADPH — separate agencies.",
      "refresh": "In-app live adapter (county re-checks ~20 h) + bundled seed",
      "last_refresh": "",
-     "notes": "ASP.NET statewide search; latest score + inspection date only. Tallapoosa County upstream HTTP 500 (README caveat)."
+     "notes": "ASP.NET statewide search; latest score + inspection date only. Tallapoosa County upstream HTTP 500 (README caveat).",
+     "next_step": ""
     },
     {
      "id": "al-mchd",
@@ -88,7 +90,8 @@
      "restrictions": "",
      "refresh": "In-app live adapter (admin-ajax table)",
      "last_refresh": "",
-     "notes": "Up to 4 dated inspections per establishment; no violation detail."
+     "notes": "Up to 4 dated inspections per establishment; no violation detail.",
+     "next_step": ""
     }
    ]
   },
@@ -98,14 +101,14 @@
    "name": "Florida",
    "type": "state",
    "result_model": "DISPOSITION",
-   "summary": "Pack published to the data-packs release; artifact downloaded and sha256-verified 2026-11-16 (70,033 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (70,033 places, 44,660 inspections; datasetVersion 2026-10-15.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-fl.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "statewide",
-   "artifact_verified": "2026-11-16",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-16",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 27.7,
     "lng": -83.72
@@ -126,7 +129,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/fl_dbpr -> tools/packs/build_pack.py",
      "last_refresh": "",
-     "notes": "No numeric score: outcomes are dispositions (met standards, warning, closure…). District CSV extracts + inspection detail pages. Pack built and app-verified (70,051 places)."
+     "notes": "No numeric score: outcomes are dispositions (met standards, warning, closure…). District CSV extracts + inspection detail pages. Pack built and app-verified (70,051 places).",
+     "next_step": ""
     }
    ]
   },
@@ -136,14 +140,14 @@
    "name": "Georgia",
    "type": "state",
    "result_model": "SCORE_100_HIGH",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (36,175 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (35,937 places, 148,203 inspections; datasetVersion 2026-12-20.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ga.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 32.68,
     "lng": -83.23
@@ -164,7 +168,8 @@
      "restrictions": "Gwinnett, Newton and Rockdale counties are NOT in the statewide search.",
      "refresh": "Harvest pipeline None",
      "last_refresh": "2026-11-17",
-     "notes": "100-point scale with A/B/C/U grades; full inspector notes."
+     "notes": "100-point scale with A/B/C/U grades; full inspector notes.",
+     "next_step": ""
     }
    ]
   },
@@ -174,14 +179,14 @@
    "name": "Tennessee",
    "type": "state",
    "result_model": "SCORE_100_HIGH",
-   "summary": "Ingestion verified (138 MB place dataset, QA crosscheck pass); pack published to the data-packs release, artifact sha256-verified 2026-11-16 (33,262 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (33,262 places, 122,079 inspections; datasetVersion 2026-10-16.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-tn.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "statewide",
-   "artifact_verified": "2026-11-16",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-16",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 35.83,
     "lng": -85.98
@@ -202,7 +207,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/tn",
      "last_refresh": "",
-     "notes": "Statewide scores with per-violation observation text (HealthSpace platform). Place dataset built (122,091 detail pages); the validated pack was subsequently published and byte-verified."
+     "notes": "Statewide scores with per-violation observation text (HealthSpace platform). Place dataset built (122,091 detail pages); the validated pack was subsequently published and byte-verified.",
+     "next_step": ""
     }
    ]
   },
@@ -212,14 +218,14 @@
    "name": "South Carolina",
    "type": "state",
    "result_model": "SCORE_100_HIGH",
-   "summary": "Ingestion verified (35,862 places, QA all-pass); pack published to the data-packs release, artifact sha256-verified 2026-11-16.",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (36,493 places, 222,410 inspections; datasetVersion 2026-12-27.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-sc.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "statewide",
-   "artifact_verified": "2026-11-16",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-16",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 33.63,
     "lng": -80.96
@@ -240,7 +246,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/sc",
      "last_refresh": "",
-     "notes": "Points-based (A >87); full inspection report as PDF. 35,862 places harvested; the validated pack was subsequently published and byte-verified."
+     "notes": "Points-based (A >87); full inspection report as PDF. 35,862 places harvested; the validated pack was subsequently published and byte-verified.",
+     "next_step": ""
     }
    ]
   },
@@ -278,7 +285,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "100-pt scores with A/B/C grade cards; violations as written by the inspector. Harvest adapters exist (harvest/nc) but no pack yet."
+     "notes": "100-pt scores with A/B/C grade cards; violations as written by the inspector. Harvest adapters exist (harvest/nc) but no pack yet.",
+     "next_step": ""
     }
    ]
   },
@@ -288,14 +296,14 @@
    "name": "Mississippi",
    "type": "state",
    "result_model": "LETTER_GRADE",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (16,444 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (16,444 places, 162,317 inspections; datasetVersion 2026-11-17.2).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ms.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "statewide",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 32.38,
     "lng": -89.88
@@ -316,7 +324,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/ms",
      "last_refresh": "2026-11-17",
-     "notes": "Letter grades A/B/C only (no numeric score); full inspection history per facility (apps.msdh.ms.gov/food/FacilityRecord.aspx)."
+     "notes": "Letter grades A/B/C only (no numeric score); full inspection history per facility (apps.msdh.ms.gov/food/FacilityRecord.aspx).",
+     "next_step": ""
     }
    ]
   },
@@ -326,14 +335,14 @@
    "name": "Virginia",
    "type": "state",
    "result_model": "VIOLATIONS_ONLY",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (20,976 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (20,976 places, 35,192 inspections; datasetVersion 2026-11-17.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-va.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "statewide",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 38.01,
     "lng": -79.48
@@ -354,7 +363,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/mhd",
      "last_refresh": "2026-11-17",
-     "notes": "Violations with critical/non-critical flags and corrective actions; no score or grade of any kind."
+     "notes": "Violations with critical/non-critical flags and corrective actions; no score or grade of any kind.",
+     "next_step": ""
     }
    ]
   },
@@ -392,7 +402,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "In/out-of-compliance model with per-report observation detail."
+     "notes": "In/out-of-compliance model with per-report observation detail.",
+     "next_step": ""
     }
    ]
   },
@@ -402,14 +413,14 @@
    "name": "Louisiana",
    "type": "state",
    "result_model": "VIOLATIONS_ONLY",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (28,337 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (28,337 places, 224,682 inspections; datasetVersion 2026-11-17.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-la.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "statewide",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 30.98,
     "lng": -91.43
@@ -430,7 +441,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/dhd",
      "last_refresh": "2026-11-17",
-     "notes": "Updated daily; violations (critical vs non-critical) + corrective actions; historically pelican-icon ratings rather than numbers."
+     "notes": "Updated daily; violations (critical vs non-critical) + corrective actions; historically pelican-icon ratings rather than numbers.",
+     "next_step": ""
     }
    ]
   },
@@ -440,14 +452,14 @@
    "name": "Pennsylvania",
    "type": "state",
    "result_model": "PASS_FAIL",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (985 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (985 places, 3,000 inspections; datasetVersion 2026-11-17.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-pa.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 41.0,
     "lng": -77.61
@@ -468,7 +480,8 @@
      "restrictions": "Covers state-inspected facilities; Philadelphia and Allegheny County run their own programs.",
      "refresh": "Harvest pipeline harvest/sfi",
      "last_refresh": "2026-11-17",
-     "notes": "Violations + inspector comments in full report view."
+     "notes": "Violations + inspector comments in full report view.",
+     "next_step": ""
     }
    ]
   },
@@ -478,14 +491,14 @@
    "name": "New York",
    "type": "state",
    "result_model": "PENALTY_LOW",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (31,512 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (31,512 places, 92,807 inspections; datasetVersion 2026-11-17.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ny.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 40.71,
     "lng": -74.01
@@ -506,7 +519,8 @@
      "restrictions": "NYC only — the rest of New York State is fragmented by county.",
      "refresh": "Harvest pipeline None",
      "last_refresh": "2026-11-17",
-     "notes": "Socrata API (resource/43nn-pn8j.json): one row per violation citation; score = violation points (LOWER is better; A=0-13, B=14-27, C=28+), letter grade carried as result text. Pack BUILT locally 2026-10-25 (31,368 places / 92,713 inspections / 287,206 violations). Attribution: NYC DOHMH via NYC Open Data."
+     "notes": "Socrata API (resource/43nn-pn8j.json): one row per violation citation; score = violation points (LOWER is better; A=0-13, B=14-27, C=28+), letter grade carried as result text. Pack BUILT locally 2026-10-25 (31,368 places / 92,713 inspections / 287,206 violations). Attribution: NYC DOHMH via NYC Open Data.",
+     "next_step": ""
     },
     {
      "id": "ny-statewide",
@@ -516,14 +530,15 @@
      "website": "https://www.health.ny.gov/food_safety/",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "No statewide public portal verified; county-level publication."
+     "notes": "No statewide public portal verified; county-level publication.",
+     "next_step": "Use the New York State health department's county directory to identify official inspection portals outside NYC; verify each portal's scope and reuse terms."
     }
    ]
   },
@@ -533,14 +548,14 @@
    "name": "Illinois",
    "type": "state",
    "result_model": "PASS_FAIL",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (14,704 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (14,704 places, 35,664 inspections; datasetVersion 2026-11-17.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-il.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 41.88,
     "lng": -87.63
@@ -561,7 +576,8 @@
      "restrictions": "Chicago only; the rest of Illinois is fragmented.",
      "refresh": "Harvest pipeline None",
      "last_refresh": "2026-11-17",
-     "notes": "Socrata (SODA) API; pass / pass-with-conditions / fail; violations field with codes and inspector comments. Pack BUILT locally 2026-10-25 over a 2-year window (14,823 places / 36,070 inspections). Attribution: City of Chicago Data Portal."
+     "notes": "Socrata (SODA) API; pass / pass-with-conditions / fail; violations field with codes and inspector comments. Pack BUILT locally 2026-10-25 over a 2-year window (14,823 places / 36,070 inspections). Attribution: City of Chicago Data Portal.",
+     "next_step": ""
     },
     {
      "id": "il-statewide",
@@ -571,14 +587,15 @@
      "website": "https://dph.illinois.gov/topics-services/food-safety.html",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "No statewide results portal verified."
+     "notes": "No statewide results portal verified.",
+     "next_step": "Inventory local health departments outside Chicago, then verify each agency's inspection access, geographic scope, and reuse terms."
     }
    ]
   },
@@ -588,14 +605,14 @@
    "name": "California",
    "type": "state",
    "result_model": "SCORE_100_HIGH",
-   "summary": "San Francisco pack published to the data-packs release, artifact sha256-verified 2026-11-16 (6,253 places, 0-100 scores); county-fragmented otherwise (CalCode).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (6,253 places, 26,663 inspections; datasetVersion 2026-12-27.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ca.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-16",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-16",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 37.77,
     "lng": -122.42
@@ -616,7 +633,8 @@
      "restrictions": "Excludes Pasadena, Long Beach and Vernon (own health departments).",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Inspections + separate violations dataset (8jyd-4pv9); numeric score + letter grade."
+     "notes": "Inspections + separate violations dataset (8jyd-4pv9); numeric score + letter grade.",
+     "next_step": ""
     },
     {
      "id": "ca-sf",
@@ -633,7 +651,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/socrata_cities (sf)",
      "last_refresh": "2026-11-16",
-     "notes": "Numeric 0-100 score plus dedicated violations dataset (f29f-c3np). Pack BUILT locally 2026-11-16 (6,253 places / 890 inspections — full dataset, one inspection row per violation-bearing inspection)."
+     "notes": "Numeric 0-100 score plus dedicated violations dataset (f29f-c3np). Pack BUILT locally 2026-11-16 (6,253 places / 890 inspections — full dataset, one inspection row per violation-bearing inspection).",
+     "next_step": ""
     },
     {
      "id": "ca-statewide",
@@ -643,14 +662,15 @@
      "website": "https://www.cdph.ca.gov/Programs/CEH/DFDCS/Pages/RetailFoodProgram.aspx",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "CalCode makes 60+ county EHDs the publishers; no statewide portal, bulk download, or API (AFDO index lists counties only; CDPH page fetch-blocked on 2026-10-22)."
+     "notes": "CalCode makes 60+ county EHDs the publishers; no statewide portal, bulk download, or API (AFDO index lists counties only; CDPH page fetch-blocked on 2026-10-22).",
+     "next_step": "Use CDPH's county environmental-health contacts to locate county food inspection portals; verify results fields and reuse terms county by county."
     }
    ]
   },
@@ -660,14 +680,14 @@
    "name": "Massachusetts",
    "type": "state",
    "result_model": "PASS_FAIL",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (11,409 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (11,409 places, 219,919 inspections; datasetVersion 2026-11-18.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ma.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-18",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-18",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 41.99,
     "lng": -71.43
@@ -688,7 +708,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/opendata",
      "last_refresh": "2026-11-18",
-     "notes": "Analyze Boston CKAN, daily refresh, per-violation rows with inspector comments (fetched 200 with data 2026-10-22)."
+     "notes": "Analyze Boston CKAN, daily refresh, per-violation rows with inspector comments (fetched 200 with data 2026-10-22).",
+     "next_step": ""
     },
     {
      "id": "ma-dph",
@@ -698,14 +719,15 @@
      "website": "https://dphanalytics.hhs.mass.gov/ibmcognos/bi/?pathRef=MEPHTN/inspections/food-protection/food-protection-list",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "blocked",
      "verified": "2026-10-22",
      "blocker": "Cognos JS report serves an empty body to non-browser fetches; municipal boards inpublish independently.",
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "~350 municipal health boards are the real publishers."
+     "notes": "~350 municipal health boards are the real publishers.",
+     "next_step": "Ask Massachusetts DPH for a statewide inspection export and reuse terms; otherwise verify municipal board feeds outside Boston one at a time."
     }
    ]
   },
@@ -715,14 +737,14 @@
    "name": "Washington",
    "type": "state",
    "result_model": "PENALTY_LOW",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (12,250 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (12,250 places, 33,454 inspections; datasetVersion 2026-11-17.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-wa.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 47.55,
     "lng": -122.3
@@ -743,7 +765,8 @@
      "restrictions": "King County only; other counties publish separately.",
      "refresh": "Harvest pipeline None",
      "last_refresh": "2026-11-17",
-     "notes": "Socrata r878-4sxa (old gkhn-e8mn now requires login): one row per violation, red (critical)/blue points; score = inspection points (LOWER is better); result + Excellent/Good/Okay/Needs to Improve rating as result text. No coordinates published. Pack BUILT locally 2026-10-25 (12,167 places / 32,971 inspections, 2-year window)."
+     "notes": "Socrata r878-4sxa (old gkhn-e8mn now requires login): one row per violation, red (critical)/blue points; score = inspection points (LOWER is better); result + Excellent/Good/Okay/Needs to Improve rating as result text. No coordinates published. Pack BUILT locally 2026-10-25 (12,167 places / 32,971 inspections, 2-year window).",
+     "next_step": ""
     },
     {
      "id": "wa-statewide",
@@ -753,14 +776,15 @@
      "website": "https://doh.wa.gov/you-and-your-family/food-safety",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "No statewide results portal verified."
+     "notes": "No statewide results portal verified.",
+     "next_step": "Use Washington DOH's county program contacts to locate portals outside King County, then verify each portal's data fields and reuse terms."
     }
    ]
   },
@@ -798,7 +822,8 @@
      "restrictions": "",
      "refresh": "HealthSpace/MyHealthDepartment statewide search (fetched 200 OK)",
      "last_refresh": "",
-     "notes": "Restaurant 100-pt scale: priority items deduct 5, priority-foundation 3; < 70 fails. One of the cleanest candidate integrations in the country. Generic MHD adapter (harvest/mhd) configured but DISABLED — the statewide path answers [] so a county/district GUID map must be discovered before ingestion (states.py enabled=False)."
+     "notes": "Restaurant 100-pt scale: priority items deduct 5, priority-foundation 3; < 70 fails. One of the cleanest candidate integrations in the country. Generic MHD adapter (harvest/mhd) configured but DISABLED — the statewide path answers [] so a county/district GUID map must be discovered before ingestion (states.py enabled=False).",
+     "next_step": ""
     }
    ]
   },
@@ -808,14 +833,14 @@
    "name": "Wisconsin",
    "type": "state",
    "result_model": "PASS_FAIL",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (196 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (196 places, 202 inspections; datasetVersion 2026-11-16.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-wi.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "proof",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 44.79,
     "lng": -89.85
@@ -836,7 +861,8 @@
      "restrictions": "State-inspected jurisdictions only; agency-delegated ones are a second source.",
      "refresh": "Harvest pipeline harvest/mhd",
      "last_refresh": "2026-11-17",
-     "notes": "DATCP publishes directly (fetched 200 OK); ~130 agency-managed local health departments publish separately in HealthSpace. Generic MHD adapter (harvest/mhd) validated end-to-end 2026-11-16 — bounded proof pack: 196 places / 202 inspections / 495 violations, 0 unverified; full-history harvest pending."
+     "notes": "DATCP publishes directly (fetched 200 OK); ~130 agency-managed local health departments publish separately in HealthSpace. Generic MHD adapter (harvest/mhd) validated end-to-end 2026-11-16 — bounded proof pack: 196 places / 202 inspections / 495 violations, 0 unverified; full-history harvest pending.",
+     "next_step": ""
     }
    ]
   },
@@ -874,7 +900,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Legacy ASP.NET form (fetched 200 OK), county+name search; report records are form-post downloads. Tulsa and OKC-County also publish their own."
+     "notes": "Legacy ASP.NET form (fetched 200 OK), county+name search; report records are form-post downloads. Tulsa and OKC-County also publish their own.",
+     "next_step": ""
     }
    ]
   },
@@ -884,14 +911,14 @@
    "name": "Vermont",
    "type": "state",
    "result_model": "SCORE_100_HIGH",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (20 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (20 places, 112 inspections; datasetVersion 2026-11-16.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-vt.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "proof",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 43.87,
     "lng": -72.45
@@ -912,7 +939,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "'Food Safety 5.5' platform; numeric inspection score (44-item checklist) + critical flags since May 2016. ASP.NET POST needed. SFI adapter (harvest/sfi) validated end-to-end 2026-11-16 — bounded proof pack: 20 places / 112 inspections / 231 violations incl. report-PDF extraction; full-history harvest pending."
+     "notes": "'Food Safety 5.5' platform; numeric inspection score (44-item checklist) + critical flags since May 2016. ASP.NET POST needed. SFI adapter (harvest/sfi) validated end-to-end 2026-11-16 — bounded proof pack: 20 places / 112 inspections / 231 violations incl. report-PDF extraction; full-history harvest pending.",
+     "next_step": ""
     }
    ]
   },
@@ -922,14 +950,14 @@
    "name": "South Dakota",
    "type": "state",
    "result_model": "PASS_FAIL",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (985 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (985 places, 3,028 inspections; datasetVersion 2026-11-17.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-sd.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 44.22,
     "lng": -100.26
@@ -950,7 +978,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/sfi",
      "last_refresh": "2026-11-17",
-     "notes": "'Food Safety 5.5' platform (fetched 200 OK); each inspection is a report/PDF; Sioux Falls inspects separately."
+     "notes": "'Food Safety 5.5' platform (fetched 200 OK); each inspection is a report/PDF; Sioux Falls inspects separately.",
+     "next_step": ""
     }
    ]
   },
@@ -988,7 +1017,8 @@
      "restrictions": "Routine inspections only; follow-up and other inspection types are not included. No redistribution terms verified; address-level geocodes are unresolved.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "'Food Safety 5.5' public portal; source-native In/Out values and violation explanations are preserved. Local data pack is staged only and is not downloadable."
+     "notes": "'Food Safety 5.5' public portal; source-native In/Out values and violation explanations are preserved. Local data pack is staged only and is not downloadable.",
+     "next_step": "Confirm reuse rights and accurate address-level locations for WDA routine inspections, then resume harvesting only after parser and location checks pass."
     }
    ]
   },
@@ -998,14 +1028,14 @@
    "name": "Rhode Island",
    "type": "state",
    "result_model": "VIOLATIONS_ONLY",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (20 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (6,922 places, 18,698 inspections; datasetVersion 2026-12-27.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ri.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "proof",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 41.67,
     "lng": -71.49
@@ -1026,7 +1056,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Official portal (linked from health.ri.gov/food-safety, fetched 200); Tyler-hosted JS/postback app — parsing needs the postback, not plain links. DHD adapter (harvest/dhd) validated end-to-end 2026-11-16 — bounded proof: 20 facilities / 51 inspections / 188 violations via paged search + inspectionsData API; full statewide fetch pending (~2k pages)."
+     "notes": "Official portal (linked from health.ri.gov/food-safety, fetched 200); Tyler-hosted JS/postback app — parsing needs the postback, not plain links. DHD adapter (harvest/dhd) validated end-to-end 2026-11-16 — bounded proof: 20 facilities / 51 inspections / 188 violations via paged search + inspectionsData API; full statewide fetch pending (~2k pages).",
+     "next_step": ""
     }
    ]
   },
@@ -1064,7 +1095,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Satisfactory / Conditionally Satisfactory / Unsatisfactory dispositions; XLSX export; the HDGov 'Views/HealthInspections' app recurs across NJ counties (Camden, Cape May, Gloucester, Ocean)."
+     "notes": "Satisfactory / Conditionally Satisfactory / Unsatisfactory dispositions; XLSX export; the HDGov 'Views/HealthInspections' app recurs across NJ counties (Camden, Cape May, Gloucester, Ocean).",
+     "next_step": ""
     },
     {
      "id": "nj-statewide",
@@ -1074,14 +1106,15 @@
      "website": "https://www.nj.gov/health/ceohs/food-safety-defense/",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "~110 delegated local agencies publish in their own formats; no statewide public database."
+     "notes": "~110 delegated local agencies publish in their own formats; no statewide public database.",
+     "next_step": "Use New Jersey DOH's local-agency directory to identify public inspection searches, then confirm each agency's scope and reuse terms."
     }
    ]
   },
@@ -1091,14 +1124,14 @@
    "name": "Nevada",
    "type": "state",
    "result_model": "PENALTY_LOW",
-   "summary": "SNHD's nightly CSV is best-in-class bulk data; pack published to the data-packs release, artifact sha256-verified 2026-11-16 (19,755 places, Clark County ~73% of NV population).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (19,755 places, 234,181 inspections; datasetVersion 2026-11-16.3).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-nv.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-16",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-16",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 36.17,
     "lng": -115.14
@@ -1119,7 +1152,8 @@
      "restrictions": "Southern Nevada only; Washoe County (Reno) and rural DPBH counties are separate.",
      "refresh": "Harvest pipeline harvest/snhd (snhd_harvest)",
      "last_refresh": "2026-11-16",
-     "notes": "Nightly developer CSV download (restaurants.zip + SQL schema; both pages fetched 200) — ~5-day posting lag. Pack BUILT locally 2026-11-16 (19,755 active-permit places / 238,876 inspections / 425,909 violations, 96.8% geocoded): A/B/C-grade text carried natively with demerit points as the score (lower is better; closures land ~44+). Lat/lng columns are swapped at source — adapter un-swaps; legacy stanford-file violations resolve via query_insp_violations codebook; closed (record_status 02/04/05) permits and their ~95k inspections excluded by convention."
+     "notes": "Nightly developer CSV download (restaurants.zip + SQL schema; both pages fetched 200) — ~5-day posting lag. Pack BUILT locally 2026-11-16 (19,755 active-permit places / 238,876 inspections / 425,909 violations, 96.8% geocoded): A/B/C-grade text carried natively with demerit points as the score (lower is better; closures land ~44+). Lat/lng columns are swapped at source — adapter un-swaps; legacy stanford-file violations resolve via query_insp_violations codebook; closed (record_status 02/04/05) permits and their ~95k inspections excluded by convention.",
+     "next_step": ""
     }
    ]
   },
@@ -1129,14 +1163,14 @@
    "name": "Texas",
    "type": "state",
    "result_model": "SCORE_100_HIGH",
-   "summary": "Austin pack published to the data-packs release, artifact sha256-verified 2026-11-16 (6,448 places, 0-100 scores); no statewide results search.",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (6,432 places, 19,991 inspections; datasetVersion 2026-12-27.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-tx.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-16",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-16",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 30.27,
     "lng": -97.74
@@ -1157,7 +1191,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/socrata_cities (austin)",
      "last_refresh": "2026-11-16",
-     "notes": "Socrata API (fetched 200 JSON): numeric 0-100 with color bands. Pack BUILT locally 2026-11-16 (6,448 places — full dataset)."
+     "notes": "Socrata API (fetched 200 JSON): numeric 0-100 with color bands. Pack BUILT locally 2026-11-16 (6,448 places — full dataset).",
+     "next_step": ""
     },
     {
      "id": "tx-dshs",
@@ -1167,14 +1202,15 @@
      "website": "https://www.dshs.texas.gov/retail-food-establishments",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "2026-10-22",
      "blocker": "",
      "restrictions": "DSHS inspects only where no local program exists; Houston/Dallas/San Antonio/El Paso publish their own (Dallas/SOCRATA unverified-cited).",
      "refresh": "",
      "last_refresh": "",
-     "notes": "DSHS (fetched 200) publishes no public results search — only an ArcGIS jurisdiction map and open-records requests."
+     "notes": "DSHS (fetched 200) publishes no public results search — only an ArcGIS jurisdiction map and open-records requests.",
+     "next_step": "Request the DSHS public-records contact for state-inspected food results and reuse terms; keep coverage limited to verified local sources meanwhile."
     }
    ]
   },
@@ -1212,7 +1248,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Live ASP.NET search incl. closures (fetched 200 OK)."
+     "notes": "Live ASP.NET search incl. closures (fetched 200 OK).",
+     "next_step": ""
     },
     {
      "id": "ut-statewide",
@@ -1222,14 +1259,15 @@
      "website": "https://coronavirus-response.health.utah.gov/",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "No statewide public search; Utah, Davis, Weber, Cache counties are separate integrations."
+     "notes": "No statewide public search; Utah, Davis, Weber, Cache counties are separate integrations.",
+     "next_step": "Contact Utah's 13 local health districts for inspection exports, starting with Salt Lake County, and verify scope and reuse terms for each."
     }
    ]
   },
@@ -1239,14 +1277,14 @@
    "name": "Michigan",
    "type": "state",
    "result_model": "VIOLATIONS_ONLY",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (8,017 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (8,017 places, 16,507 inspections; datasetVersion 2026-11-18.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-mi.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-18",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-18",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 45.0,
     "lng": -86.27
@@ -1260,14 +1298,15 @@
      "website": "https://www2.mda.state.mi.us/MiSafe/Default",
      "violations": "full",
      "history": "full-history",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "blocked",
      "verified": "2026-10-22",
      "blocker": "MiSafe (fetched 200 OK) explicitly EXCLUDES restaurants — those are inspected by ~45 local health agencies with their own portals.",
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Do not count MiSafe as restaurant data; Kent County et al. are the real restaurant publishers."
+     "notes": "Do not count MiSafe as restaurant data; Kent County et al. are the real restaurant publishers.",
+     "next_step": "Confirm MiSafe's non-restaurant scope with MDARD, then locate official local health department restaurant portals outside Detroit and verify their reuse terms."
     },
     {
      "id": "mi-detroit",
@@ -1284,7 +1323,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/opendata",
      "last_refresh": "2026-11-18",
-     "notes": "ArcGIS food_service_establishment_inspections (establishments, inspections, violations layers); 8,015 establishments fetched 2026-11-18."
+     "notes": "ArcGIS food_service_establishment_inspections (establishments, inspections, violations layers); 8,015 establishments fetched 2026-11-18.",
+     "next_step": ""
     }
    ]
   },
@@ -1294,14 +1334,14 @@
    "name": "Maryland",
    "type": "state",
    "result_model": "VIOLATIONS_ONLY",
-   "summary": "Montgomery County pack published to the data-packs release, artifact sha256-verified 2026-11-16 (4,160 places, compliance flags); statewide portal at present unreachable.",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (4,160 places, 11,823 inspections; datasetVersion 2026-12-27.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-md.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-16",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-16",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 39.08,
     "lng": -77.15
@@ -1322,7 +1362,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/socrata_cities (montgomery)",
      "last_refresh": "2026-11-16",
-     "notes": "Socrata (fetched 200 with data): per-item In/Out of Compliance rows. Pack BUILT locally 2026-11-16 (4,160 places / 6,708 violations — full dataset). Data caveat: ~32 place names carry a literal U+FFFD where the county's own import mangled 'é' ('CAF�') — source-side corruption in older rows, unrecoverable (the 'organization' field is the legal entity, not the trade name); shipped verbatim."
+     "notes": "Socrata (fetched 200 with data): per-item In/Out of Compliance rows. Pack BUILT locally 2026-11-16 (4,160 places / 6,708 violations — full dataset). Data caveat: ~32 place names carry a literal U+FFFD where the county's own import mangled 'é' ('CAF�') — source-side corruption in older rows, unrecoverable (the 'organization' field is the legal entity, not the trade name); shipped verbatim.",
+     "next_step": ""
     },
     {
      "id": "md-statewide",
@@ -1332,14 +1373,15 @@
      "website": "https://health.maryland.gov/phpa/pages/ofp.aspx",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Statewide search vsi.maryland.gov was unreachable on 2026-10-22 (3 attempts); many counties publish by records request."
+     "notes": "Statewide search vsi.maryland.gov was unreachable on 2026-10-22 (3 attempts); many counties publish by records request.",
+     "next_step": "Ask Maryland's Office of Food Protection for a statewide data export and reuse terms; otherwise verify local feeds outside Montgomery County."
     }
    ]
   },
@@ -1377,7 +1419,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Lookup runs on HealthSpace (fetched 200). Kansas City (Socrata, dataset unconfirmed), Springfield-Greene, Joplin also publish."
+     "notes": "Lookup runs on HealthSpace (fetched 200). Kansas City (Socrata, dataset unconfirmed), Springfield-Greene, Joplin also publish.",
+     "next_step": ""
     },
     {
      "id": "mo-statewide",
@@ -1387,14 +1430,15 @@
      "website": "https://health.mo.gov/",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "No statewide public restaurant-inspection portal."
+     "notes": "No statewide public restaurant-inspection portal.",
+     "next_step": "Ask Missouri DHSS for a public inspection search or export and reuse terms; if none exists, verify city and county portals individually."
     }
    ]
   },
@@ -1404,14 +1448,14 @@
    "name": "Minnesota",
    "type": "state",
    "result_model": "SCORE_100_HIGH",
-   "summary": "Minneapolis pack published to the canonical data-packs release; artifact sha256- and signed-index-verified 2026-12-31 (2,955 places, CC0 source). This is partial city coverage, not statewide Minnesota coverage.",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (2,955 places, 10,650 inspections; datasetVersion 2027-01-01.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-mn.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-12-31",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-12-31",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 44.98,
     "lng": -93.27
@@ -1432,7 +1476,8 @@
      "restrictions": "Minneapolis only; the Minnesota Department of Health does not publish a statewide online inspection portal.",
      "refresh": "Harvest pipeline harvest/opendata (minneapolis)",
      "last_refresh": "2027-01-01",
-     "notes": "City-owned ArcGIS Food_Inspections service (item owner City_of_Minneapolis, weekly official refresh, CC0 1.0 public-domain dedication). Native inspection score/result text, violation priority and inspector comments are preserved; coordinates come only from the source latitude/longitude fields. Pack built with 2,955 places and 10,650 inspections."
+     "notes": "City-owned ArcGIS Food_Inspections service (item owner City_of_Minneapolis, weekly official refresh, CC0 1.0 public-domain dedication). Native inspection score/result text, violation priority and inspector comments are preserved; coordinates come only from the source latitude/longitude fields. Pack built with 2,955 places and 10,650 inspections.",
+     "next_step": ""
     },
     {
      "id": "mn-mdh",
@@ -1442,14 +1487,15 @@
      "website": "https://www.health.state.mn.us/communities/environment/food/index.html",
      "violations": "none",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "2026-10-22",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Page fetched 200 but confirms: no online inspection portal; reports by request. Next step outside Minneapolis: identify delegated local health agencies that publish machine-readable inspection records."
+     "notes": "Page fetched 200 but confirms: no online inspection portal; reports by request. Delegated local agencies outside Minneapolis publish their own portals.",
+     "next_step": "Identify delegated local health agencies outside Minneapolis, then verify their public inspection fields and redistribution terms before adding data."
     }
    ]
   },
@@ -1459,14 +1505,14 @@
    "name": "Montana",
    "type": "state",
    "result_model": "VIOLATIONS_ONLY",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (278 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (278 places, 280 inspections; datasetVersion 2026-11-17.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-mt.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 46.68,
     "lng": -110.05
@@ -1487,7 +1533,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/mhd",
      "last_refresh": "2026-11-17",
-     "notes": "DPHHS page (fetched 200) links the state-endorsed myhealthdepartment.com/montana dashboard; ~26 other counties run their own."
+     "notes": "DPHHS page (fetched 200) links the state-endorsed myhealthdepartment.com/montana dashboard; ~26 other counties run their own.",
+     "next_step": ""
     }
    ]
   },
@@ -1518,14 +1565,15 @@
      "website": "https://ecmp.nebraska.gov/agr-fspav/index.html",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "blocked",
      "verified": "2026-10-22",
      "blocker": "Portal fetched 200 but renders a JS-only search app; result model and history could not be confirmed by plain HTTP GET.",
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Lincoln-Lancaster and Douglas/Omaha (biggest populations) publish separately."
+     "notes": "Lincoln-Lancaster and Douglas/Omaha (biggest populations) publish separately.",
+     "next_step": "Inspect the state portal's JavaScript search to confirm its endpoint, result fields, and geographic scope; ask NDA to confirm reuse terms before harvesting."
     }
    ]
   },
@@ -1556,14 +1604,15 @@
      "website": "https://www.dhhs.nh.gov/programs-services/environmental-health-and-you/food-protection/learn-about-food-inspections-view",
      "violations": "none",
      "history": "latest-only",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "blocked",
      "verified": "2026-10-22",
      "blocker": "DHHS page 403s automated fetches and confirms there is NO online inspection database — records by email request; a few cities (Keene) publish their own lookups.",
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Do not present NH as covered; official email-request path only."
+     "notes": "Do not present NH as covered; official email-request path only.",
+     "next_step": "Ask NH DHHS Food Protection for a public inspection export, its result model, coverage, and reuse terms; do not infer coverage from the program page."
     }
    ]
   },
@@ -1594,14 +1643,15 @@
      "website": "https://env.nm.gov/food-program/",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "NMED states inspection records are public but publishes no searchable portal (AFDO-cited; not fetched this session) — records custodian path; Albuquerque has its own lookup."
+     "notes": "NMED states inspection records are public but publishes no searchable portal (AFDO-cited; not fetched this session) — records custodian path; Albuquerque has its own lookup.",
+     "next_step": "Ask NMED's Food Program records custodian for an inspection export and reuse permission; verify Albuquerque's official lookup separately."
     }
    ]
   },
@@ -1639,7 +1689,8 @@
      "restrictions": "The portal says only the two most recent inspection reports are available online and lists five local units; other jurisdictions are absent. No redistribution terms verified; address-level geocodes are unresolved.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Real inspection pages were fetched and normalized into a local staged pack. No numeric score is published; violation narratives are preserved. The pack is not downloadable."
+     "notes": "Real inspection pages were fetched and normalized into a local staged pack. No numeric score is published; violation narratives are preserved. The pack is not downloadable.",
+     "next_step": "Confirm redistribution permission and address-level locations for the state program and five listed local units before restarting the paused harvest."
     }
    ]
   },
@@ -1670,14 +1721,15 @@
      "website": "https://oehs.wvdhhr.org/phs/food-safety/",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "No consolidated portal; ~50 county/subcounty departments publish in their own formats (AFDO lists no state entry) — highest integration burden in the batch."
+     "notes": "No consolidated portal; ~50 county/subcounty departments publish in their own formats (AFDO lists no state entry) — highest integration burden in the batch.",
+     "next_step": "Use the state environmental-health office to identify county inspection portals, starting with the largest counties, and verify each source's terms."
     }
    ]
   },
@@ -1715,7 +1767,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Fetched 200 OK; letter grade cards ('A' for Food Safety) + full reports — NOT a numeric-score jurisdiction."
+     "notes": "Fetched 200 OK; letter grade cards ('A' for Food Safety) + full reports — NOT a numeric-score jurisdiction.",
+     "next_step": ""
     },
     {
      "id": "az-pima",
@@ -1732,7 +1785,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Fetched 200 OK; JS portal app."
+     "notes": "Fetched 200 OK; JS portal app.",
+     "next_step": ""
     },
     {
      "id": "az-rest",
@@ -1742,14 +1796,15 @@
      "website": "https://www.azdhs.gov/preparedness/epidemiology-disease-control/food-safety-environmental-services/index.php",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "ADHS (fetched 200) has NO statewide results search — records requests only; ~15 county/city departments publish separately (Coconino, Yavapai, …)."
+     "notes": "ADHS (fetched 200) has NO statewide results search — records requests only; ~15 county/city departments publish separately (Coconino, Yavapai, …).",
+     "next_step": "Ask ADHS for public inspection records and reuse terms, then verify county and city portals outside Maricopa and Pima individually."
     }
    ]
   },
@@ -1759,14 +1814,14 @@
    "name": "Colorado",
    "type": "state",
    "result_model": "PASS_FAIL",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (151 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (151 places, 151 inspections; datasetVersion 2026-11-16.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-co.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "proof",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 39.0,
     "lng": -105.55
@@ -1787,7 +1842,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/mhd",
      "last_refresh": "2026-11-17",
-     "notes": "Fetched 200 OK (linked from CDPHE page; CDPHE plain fetch is 403). Results are Pass / Re-Inspection Required / Closed with risk-index points (Pass 0–49; Re-inspect 50–109; Closed 110+) — NOT a 0–100 score or letter grade. Generic MHD adapter (harvest/mhd) validated end-to-end 2026-11-16 — bounded proof pack: 151 places / 518 violations with native result text; full-history harvest pending."
+     "notes": "Fetched 200 OK (linked from CDPHE page; CDPHE plain fetch is 403). Results are Pass / Re-Inspection Required / Closed with risk-index points (Pass 0–49; Re-inspect 50–109; Closed 110+) — NOT a 0–100 score or letter grade. Generic MHD adapter (harvest/mhd) validated end-to-end 2026-11-16 — bounded proof pack: 151 places / 518 violations with native result text; full-history harvest pending.",
+     "next_step": ""
     },
     {
      "id": "co-denver",
@@ -1804,7 +1860,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Fetched 200 OK. Inspections after 9/6/24 moved to Accela (aca-prod.accela.com/DENVER); Denver self-inspects."
+     "notes": "Fetched 200 OK. Inspections after 9/6/24 moved to Accela (aca-prod.accela.com/DENVER); Denver self-inspects.",
+     "next_step": ""
     }
    ]
   },
@@ -1814,14 +1871,14 @@
    "name": "Alaska",
    "type": "state",
    "result_model": "VIOLATIONS_ONLY",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-17 (2,541 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (2,541 places, 13,784 inspections; datasetVersion 2026-11-17.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ak.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-17",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-17",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 61.28,
     "lng": -154.99
@@ -1842,7 +1899,8 @@
      "restrictions": "Municipality of Anchorage runs its own program and is NOT in the state portal.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "DEC-run ASP.NET portal fetched 200 OK; FDA Food Code citations, no score/grade. dec.alaska.gov program page 403s automated fetches."
+     "notes": "DEC-run ASP.NET portal fetched 200 OK; FDA Food Code citations, no score/grade. dec.alaska.gov program page 403s automated fetches.",
+     "next_step": ""
     }
    ]
   },
@@ -1880,7 +1938,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "DOH-branded portal fetched 200 (linked from health.hawaii.gov/san, 200). Results are condition placards: green pass / yellow conditional / red closure, with cited violations in reports — there is NO numeric score; Alabama bands do NOT apply."
+     "notes": "DOH-branded portal fetched 200 (linked from health.hawaii.gov/san, 200). Results are condition placards: green pass / yellow conditional / red closure, with cited violations in reports — there is NO numeric score; Alabama bands do NOT apply.",
+     "next_step": ""
     }
    ]
   },
@@ -1911,14 +1970,15 @@
      "website": "https://portal.ct.gov/dph/food-protection-program/food-service-inspections",
      "violations": "none",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "2026-10-22",
      "blocker": "",
      "restrictions": "Publication left to ~60 local health departments.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Page fetched 200 contains only the blank inspection form — NO statewide results portal; consumers go town-by-town. ~60 local departments; some towns (e.g. Farmington Valley HD) publish 0–100 scores higher-is-better."
+     "notes": "Page fetched 200 contains only the blank inspection form — NO statewide results portal; consumers go town-by-town. ~60 local departments; some towns (e.g. Farmington Valley HD) publish 0–100 scores higher-is-better.",
+     "next_step": "Use Connecticut DPH's local-health directory to identify town inspection portals and verify public result fields and reuse terms for each."
     }
    ]
   },
@@ -1928,14 +1988,14 @@
    "name": "Delaware",
    "type": "state",
    "result_model": "VIOLATIONS_ONLY",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-16 (3,740 places, datasetVersion 2026-11-16.1). Violations-only model — no scores exist in this data.",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (3,753 places, 9,327 inspections; datasetVersion 2026-12-13.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-de.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "statewide",
-   "artifact_verified": "2026-11-16",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-16",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 39.15,
     "lng": -75.42
@@ -1956,7 +2016,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/de_socrata",
      "last_refresh": "2026-10-22",
-     "notes": "Socrata open-data API (resource 384s-wygj): one row per violation, geocoded, ~2-year rolling window. Pack BUILT and validated locally (3,731 places / 9,202 inspections / 32,570 violations; sha256 536e54a6…92835); subsequently published and byte-verified. Violations-ONLY extract: zero-violation establishments are absent from the source dataset."
+     "notes": "Socrata open-data API (resource 384s-wygj): one row per violation, geocoded, ~2-year rolling window. Pack BUILT and validated locally (3,731 places / 9,202 inspections / 32,570 violations; sha256 536e54a6…92835); subsequently published and byte-verified. Violations-ONLY extract: zero-violation establishments are absent from the source dataset.",
+     "next_step": ""
     }
    ]
   },
@@ -1987,14 +2048,15 @@
      "website": "https://healthandwelfare.idaho.gov/health-wellness/community-health/food-safety",
      "violations": "none",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "2026-10-22",
      "blocker": "",
      "restrictions": "Seven independent districts; Central District Health (Boise ~700k) is the biggest.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "State page (fetched 200) has no results tool; the 7 independent district portals are the publishers — pages verified: phd5.idaho.gov/inspections (200), eiph.id.gov program page (200), cdh.idaho.gov program page (fetch 200, portal 403 Cloudflare); the underlying search apps are cited, not fetch-verified. ~7 integrations."
+     "notes": "State page (fetched 200) has no results tool; the 7 independent district portals are the publishers — pages verified: phd5.idaho.gov/inspections (200), eiph.id.gov program page (200), cdh.idaho.gov program page (fetch 200, portal 403 Cloudflare); the underlying search apps are cited, not fetch-verified. ~7 integrations.",
+     "next_step": "Verify public inspection access and reuse terms for each of Idaho's seven health districts, starting with Central District Health."
     }
    ]
   },
@@ -2004,14 +2066,14 @@
    "name": "Iowa",
    "type": "state",
    "result_model": "VIOLATIONS_ONLY",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (8,659 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (8,659 places, 40,501 inspections; datasetVersion 2026-11-18.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ia.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "statewide",
-   "artifact_verified": "2026-11-18",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-18",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 41.94,
     "lng": -93.83
@@ -2032,7 +2094,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "BOTH portals fetched 200: legacy USFS search (reports through Oct 14, 2026) and the going-forward SAFHER SPA (safher-portal.dial.iowa.gov/safher-portal). MID-TRANSITION Oct 2026 — archive coverage must be confirmed before relying on history."
+     "notes": "BOTH portals fetched 200: legacy USFS search (reports through Oct 14, 2026) and the going-forward SAFHER SPA (safher-portal.dial.iowa.gov/safher-portal). MID-TRANSITION Oct 2026 — archive coverage must be confirmed before relying on history.",
+     "next_step": ""
     }
    ]
   },
@@ -2070,7 +2133,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "New portal fetched 200 (launched ~Jul 2026): 'updated nightly, free & no sign-in'; In/Out-of-compliance + cited violations, date-range filters. Old foodsafety.kda.ks.gov retired July 2026 (fetched 500)."
+     "notes": "New portal fetched 200 (launched ~Jul 2026): 'updated nightly, free & no sign-in'; In/Out-of-compliance + cited violations, date-range filters. Old foodsafety.kda.ks.gov retired July 2026 (fetched 500).",
+     "next_step": ""
     }
    ]
   },
@@ -2108,7 +2172,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Search app fetched 200 (linked from maine.gov HIP page, 200): name/city/county/ZIP/type/date-range. Pass/fail via critical (C) and non-critical (NC) counts (failed >3 C or >10 NC); ~3-year history."
+     "notes": "Search app fetched 200 (linked from maine.gov HIP page, 200): name/city/county/ZIP/type/date-range. Pass/fail via critical (C) and non-critical (NC) counts (failed >3 C or >10 NC); ~3-year history.",
+     "next_step": ""
     }
    ]
   },
@@ -2118,14 +2183,14 @@
    "name": "Kentucky",
    "type": "state",
    "result_model": "SCORE_100_HIGH",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (5,118 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (5,118 places, 11,682 inspections; datasetVersion 2026-11-18.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ky.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-18",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-18",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 37.9,
     "lng": -85.77
@@ -2134,36 +2199,38 @@
     {
      "id": "ky-fragmented",
      "agency": "Kentucky local health departments",
-     "coverage": "Statewide (not verified)",
+     "coverage": "Kentucky local health departments; public access varies by county",
      "access": "official-link-only",
-     "website": "https://www.fdacs.gov/",
+     "website": "https://www.chfs.ky.gov/agencies/dph/dphps/fsb/Pages/retailfoodprogram.aspx",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
-     "verified": "",
+     "verified": "2027-01-01",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Fragmented (verified in US registry doc 2026-10-13): Louisville, Lexington, Northern Kentucky, Jessamine and others publish their own scores/violations on different sites."
+     "notes": "Kentucky CHFS retail food program page fetched HTTP 200 on 2027-01-01. CHFS says local health departments issue retail-food permits; this page does not provide a statewide inspection results feed or reuse terms. Local agencies publish different result models and portals.",
+     "next_step": "Ask Kentucky CHFS whether the CDPEHS public search covers local departments statewide and what reuse terms apply; retain Louisville-only pack scope meanwhile."
     },
     {
      "id": "ky-louisville",
      "agency": "Louisville Metro Department of Public Health & Wellness",
      "coverage": "City of Louisville / Jefferson County (Louisville Metro)",
      "access": "api",
-     "website": "https://louvue.com/",
+     "website": "https://louisville-metro-opendata-lojic.hub.arcgis.com/datasets/LOJIC::louisville-metro-ky-restaurant-inspection-scores",
      "violations": "unverified",
      "history": "latest-only",
      "result_model": "SCORE_100_HIGH",
      "status": "pack-built",
-     "verified": "2026-11-18",
+     "verified": "2027-01-01",
      "blocker": "",
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/opendata",
      "last_refresh": "2026-11-18",
-     "notes": "Louisville Metro KY FoodServiceData ArcGIS layer: 0-100 score and A/B/C grade per inspection, one year of inspections (5,118 establishments fetched 2026-11-18). No coordinates in the source."
+     "notes": "Official Louisville Metro / LOJIC dataset and FoodServiceData FeatureServer (HTTP 200 on 2027-01-01): 0-100 score and A/B/C grade per inspection, one year of records. The service table has no coordinate fields. Louisville Metro's open-data policy applies PDDL and permits copying, distribution, and derivative works.",
+     "next_step": ""
     }
    ]
   },
@@ -2194,14 +2261,15 @@
      "website": "https://www.in.gov/health/food-protection/",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Fragmented (registry doc 2026-10-13): counties use varied platforms; Marion County/Indianapolis publishes via hhcwebfood.hhcorp.org."
+     "notes": "Fragmented (registry doc 2026-10-13): counties use varied platforms; Marion County/Indianapolis publishes via hhcwebfood.hhcorp.org.",
+     "next_step": "Use Indiana's food-protection contacts to inventory county portals, starting with Marion County/Indianapolis, and verify scope and reuse terms."
     }
    ]
   },
@@ -2211,14 +2279,14 @@
    "name": "Ohio",
    "type": "state",
    "result_model": "VIOLATIONS_ONLY",
-   "summary": "Pack published to the data-packs release, artifact sha256-verified 2026-11-18 (6,995 places).",
+   "summary": "Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (6,995 places, 60,522 inspections; datasetVersion 2026-11-18.1).",
    "pack_status": "published",
    "pack_manifest_url": "https://github.com/markbentzjr/kyron/releases/download/data-packs/us-oh.manifest.json",
    "pack_availability": "downloadable-verified",
    "pack_scope": "partial",
-   "artifact_verified": "2026-11-18",
+   "artifact_verified": "2027-01-01",
    "pack_host_status": "reachable",
-   "pack_host_checked": "2026-11-18",
+   "pack_host_checked": "2027-01-01",
    "center": {
     "lat": 40.19,
     "lng": -82.67
@@ -2232,14 +2300,15 @@
      "website": "https://odh.ohio.gov/know-our-programs/food-safety/",
      "violations": "unverified",
      "history": "unverified",
-     "result_model": "VIOLATIONS_ONLY",
+     "result_model": "UNKNOWN",
      "status": "official-link-only",
      "verified": "",
      "blocker": "",
      "restrictions": "No reproducible automated access verified; official link only — NOT integrated restaurant data.",
      "refresh": "",
      "last_refresh": "",
-     "notes": "Fragmented (registry doc 2026-10-13): a state database exists but public access is via ~local health districts, many on HealthSpace; many jurisdictions publish violations without an overall score."
+     "notes": "Fragmented (registry doc 2026-10-13): a state database exists but public access is via ~local health districts, many on HealthSpace; many jurisdictions publish violations without an overall score.",
+     "next_step": "Ask Ohio DOH for the current local-district directory and public data route; verify each district's result fields and reuse terms outside Cincinnati."
     },
     {
      "id": "oh-cincinnati",
@@ -2256,7 +2325,8 @@
      "restrictions": "",
      "refresh": "Harvest pipeline harvest/opendata",
      "last_refresh": "2026-11-18",
-     "notes": "Socrata rg6p-b3h3, per-violation rows with inspector comments; 347,668 rows fetched 2026-11-18."
+     "notes": "Socrata rg6p-b3h3, per-violation rows with inspector comments; 347,668 rows fetched 2026-11-18.",
+     "next_step": ""
     }
    ]
   },
@@ -2294,7 +2364,8 @@
      "restrictions": "",
      "refresh": "",
      "last_refresh": "",
-     "notes": "DC-run healthinspections.us instance fetched 200 OK: name/inspection-type search, FDA Food Code citation-level detail, history stated to cover 2007→current. Help page dchealth.dc.gov/service/understanding-food-establishment-inspections confirmed 200. DHD adapter (harvest/dhd) configured but DISABLED — tried /dc, /stateofdc and /districtofcolumbia deployments without finding the API root; the verified entry point is dc.healthinspections.us/?a=Inspections."
+     "notes": "DC-run healthinspections.us instance fetched 200 OK: name/inspection-type search, FDA Food Code citation-level detail, history stated to cover 2007→current. Help page dchealth.dc.gov/service/understanding-food-establishment-inspections confirmed 200. DHD adapter (harvest/dhd) configured but DISABLED — tried /dc, /stateofdc and /districtofcolumbia deployments without finding the API root; the verified entry point is dc.healthinspections.us/?a=Inspections.",
+     "next_step": ""
     }
    ]
   }

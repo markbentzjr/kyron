@@ -1,12 +1,12 @@
 # South Carolina (SC) — harvest folder
 
-_Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
+_Generated 2027-01-01 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
 
 - **Pack status:** published to the data-packs release
 - **Availability:** DOWNLOADABLE-VERIFIED (bytes sha256-checked against the signed index)
-- **Manifest:** https://github.com/EMC-MB/kyron/releases/download/data-packs/us-sc.manifest.json
+- **Manifest:** https://github.com/markbentzjr/kyron/releases/download/data-packs/us-sc.manifest.json
 - **Pipeline:** harvest/sc/ — published pack
-- **Summary:** Ingestion verified (35,862 places, QA all-pass); pack published to the data-packs release, artifact sha256-verified 2026-11-16.
+- **Summary:** Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (36,493 places, 222,410 inspections; datasetVersion 2026-12-27.1).
 
 ## Official sources
 
@@ -23,6 +23,6 @@ _Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage
 | status | pack-built |
 | verified | 2026-10-13 |
 | refresh | Harvest pipeline harvest/sc |
-| notes | Points-based (A >87); full inspection report as PDF. 35,862 places harvested; pack staged, not yet published. |
+| notes | Points-based (A >87); full inspection report as PDF. 35,862 places harvested; the validated pack was subsequently published and byte-verified. |
 
 <!-- KEEP: freeform notes below this line are preserved across regens -->

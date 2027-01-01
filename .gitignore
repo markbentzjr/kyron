@@ -57,3 +57,5 @@ harvest/ms/work/
 .artifacts/*
 !.artifacts/release_readiness_report.artifact.md
 !.artifacts/store_listing.artifact.md
+!.artifacts/coverage-pack-verification-2027-01-01.md
+!.artifacts/louisville-source-provenance-2027-01-01.md

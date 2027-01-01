@@ -19,12 +19,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The generated national coverage matrix now audits every source with its
   jurisdiction, official URL, scope, native result model, chain-of-custody
-  provenance, verification date, limitations, and next step.
+  provenance, verification date, limitations, and source-specific next step.
+- Source rows with no verified native result model now use `UNKNOWN`; the
+  Coverage screen shows their next action instead of implying a violations-only
+  result scale.
 - Downloadable pack registry URLs point at the canonical `markbentzjr/kyron`
   `data-packs` release; mirrored artifacts remain byte-identical to their
   verified source builds.
+- Current coverage count: 29 states have verified downloadable packs; with
+  bundled Alabama, 30 of 50 states have artifact-backed data (9 statewide,
+  17 partial, 4 proof). Two more packs are staged locally and 18 states have
+  no installable artifact; D.C. remains a separate jurisdiction.
 
 ### Fixed
+- Replaced Kentucky's incorrect Florida link with the Kentucky CHFS retail-food
+  program page and the Louisville Metro open-data record. Verified the local
+  source's PDDL reuse terms; statewide Kentucky remains explicitly unavailable.
+- Re-verified all 29 downloadable packs against their manifests, payload
+  metadata, byte counts, SHA-256 hashes, and signed index on 2027-01-01.
+- A failed pack artifact verification now clears its downloadable status; a
+  live host response cannot override a failed signature or payload check.
+- Live host probes no longer promote `declared-only` packs to downloadable;
+  the app offers downloads only for registry-verified artifacts.
 - Coverage counting now uses the canonical registry's explicit pack scope:
   the generated matrix distinguishes verified downloads, statewide coverage,
   partial-jurisdiction packs, bounded proof artifacts, staged-local packs,

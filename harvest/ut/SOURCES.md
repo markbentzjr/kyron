@@ -1,6 +1,6 @@
 # Utah (UT) — harvest folder
 
-_Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
+_Generated 2027-01-01 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
 
 - **Pack status:** no pack
 - **Availability:** none
@@ -31,9 +31,10 @@ _Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage
 | website | https://coronavirus-response.health.utah.gov/ |
 | violations | unverified |
 | history | unverified |
-| result model | VIOLATIONS_ONLY |
+| result model | UNKNOWN |
 | status | official-link-only |
 | restrictions | No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 | notes | No statewide public search; Utah, Davis, Weber, Cache counties are separate integrations. |
+| next_step | Contact Utah's 13 local health districts for inspection exports, starting with Salt Lake County, and verify scope and reuse terms for each. |
 
 <!-- KEEP: freeform notes below this line are preserved across regens -->
