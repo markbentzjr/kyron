@@ -106,7 +106,7 @@ PACK_SCOPES = {
     "MD": "partial",   # Montgomery County only
     "MA": "partial",   # Boston only
     "MI": "partial",   # Detroit only
-    "MN": "none",
+    "MN": "partial",  # Minneapolis only
     "MS": "statewide",
     "MO": "none",
     "MT": "partial",   # roughly 30 participating counties
@@ -156,7 +156,7 @@ _CENTERS = {
     "IL": (41.88, -87.63), "IN": (39.77, -86.46), "IA": (41.94, -93.83),
     "KS": (38.50, -98.32), "KY": (37.90, -85.77), "LA": (30.98, -91.43),
     "ME": (45.26, -69.02), "MD": (39.08, -77.15), "MA": (41.99, -71.43),
-    "MI": (45.00, -86.27), "MN": (46.44, -93.41), "MS": (32.38, -89.88),
+    "MI": (45.00, -86.27), "MN": (44.98, -93.27), "MS": (32.38, -89.88),
     "MO": (38.31, -92.70), "MT": (46.68, -110.05), "NE": (41.50, -98.68),
     "NV": (36.17, -115.14), "NH": (44.01, -71.64), "NJ": (40.15, -74.73),
     "NM": (34.17, -106.03), "NY": (40.71, -74.01), "NC": (35.22, -79.19),
@@ -328,7 +328,7 @@ def registry():
                   "closure…). District CSV extracts + inspection detail pages. Pack built "
                   "and app-verified (70,051 places)."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-fl.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-fl.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="Pack published to the data-packs release; artifact downloaded "
@@ -345,12 +345,12 @@ def registry():
             notes="100-point scale with A/B/C/U grades; full inspector notes.",
             restrictions="Gwinnett, Newton and Rockdale counties are NOT in the statewide search."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-ga.manifest.json",
-        host="unreachable-404", host_checked="2026-10-22",
-        availability="declared-only",
-        summary="Pack verified end-to-end in the rig and registered in-app; the "
-                "publication is declared but the host returned HTTP 404 on "
-                "2026-10-22 (declared-only, not verified downloadable).")
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ga.manifest.json",
+        host="reachable", host_checked="2026-11-17",
+        availability="downloadable-verified", artifact_verified="2026-11-17",
+        summary="Pack published to the canonical data-packs release; artifact "
+                "sha256- and signed-index-verified. Gwinnett, Newton and Rockdale "
+                "remain documented exclusions, so this is partial coverage.")
 
     # ---------------------------------------------------------- TENNESSEE
     add("TN", "Tennessee", "SCORE_100_HIGH", [
@@ -361,10 +361,10 @@ def registry():
             verified="2026-10-13",
             refresh="Harvest pipeline harvest/tn",
             notes="Statewide scores with per-violation observation text (HealthSpace "
-                  "platform). Place dataset built (122,091 detail pages); pack staged, "
-                  "not yet published."),
+                  "platform). Place dataset built (122,091 detail pages); the validated pack was "
+                  "subsequently published and byte-verified."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-tn.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-tn.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="Ingestion verified (138 MB place dataset, QA crosscheck pass); "
@@ -380,9 +380,9 @@ def registry():
             verified="2026-10-13",
             refresh="Harvest pipeline harvest/sc",
             notes="Points-based (A >87); full inspection report as PDF. 35,862 places "
-                  "harvested; pack staged, not yet published."),
+                  "harvested; the validated pack was subsequently published and byte-verified."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-sc.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-sc.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="Ingestion verified (35,862 places, QA all-pass); pack published "
@@ -510,7 +510,7 @@ def registry():
                   "bulk download, or API (AFDO index lists counties only; CDPH page "
                   "fetch-blocked on 2026-10-22)."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-ca.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ca.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="San Francisco pack published to the data-packs release, artifact "
@@ -680,7 +680,7 @@ def registry():
             restrictions="Southern Nevada only; Washoe County (Reno) and rural DPBH "
                          "counties are separate."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-nv.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-nv.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="SNHD's nightly CSV is best-in-class bulk data; pack published to "
@@ -704,7 +704,7 @@ def registry():
             restrictions="DSHS inspects only where no local program exists; Houston/Dallas/"
                          "San Antonio/El Paso publish their own (Dallas/SOCRATA unverified-cited)."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-tx.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-tx.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="Austin pack published to the data-packs release, artifact "
@@ -762,7 +762,7 @@ def registry():
                   "Statewide search vsi.maryland.gov was unreachable on 2026-10-22 "
                   "(3 attempts); many counties publish by records request."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-md.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-md.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="Montgomery County pack published to the data-packs release, "
@@ -781,7 +781,21 @@ def registry():
     ], summary="City-level sources (St. Louis verified); state publishes nothing "
                "centrally.")
 
-    add("MN", "Minnesota", "VIOLATIONS_ONLY", [
+    add("MN", "Minnesota", "SCORE_100_HIGH", [
+        src("mn-minneapolis", "City of Minneapolis Health Department — Environmental Health",
+            "Minneapolis", "api",
+            "https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Food_Inspections/FeatureServer",
+            "full", "some-history", "pack-built", "SCORE_100_HIGH",
+            verified="2026-12-31", refresh="Harvest pipeline harvest/opendata (minneapolis)",
+            last_refresh="2027-01-01",
+            restrictions="Minneapolis only; the Minnesota Department of Health does not "
+                         "publish a statewide online inspection portal.",
+            notes="City-owned ArcGIS Food_Inspections service (item owner "
+                  "City_of_Minneapolis, weekly official refresh, CC0 1.0 public-domain "
+                  "dedication). Native inspection score/result text, violation priority "
+                  "and inspector comments are preserved; coordinates come only from the "
+                  "source latitude/longitude fields. Pack built with 2,955 places and "
+                  "10,650 inspections."),
         src("mn-mdh", "Minnesota Department of Health (FPLS)", "Statewide-program page only", "official-link-only",
             "https://www.health.state.mn.us/communities/environment/food/index.html",
             "none", "unverified", "official-link-only", "VIOLATIONS_ONLY",
@@ -789,10 +803,15 @@ def registry():
             restrictions="No reproducible automated access verified; official link "
                          "only — NOT integrated restaurant data.",
             notes="Page fetched 200 but confirms: no online inspection portal; reports "
-                  "by request. Minneapolis open-data lookup is the big-population "
-                  "coverage (dashboard fetch failed 2026-10-22)."),
-    ], summary="State page verified absent of portal; Minneapolis open data recommended "
-               "next.")
+                  "by request. Next step outside Minneapolis: identify delegated local "
+                  "health agencies that publish machine-readable inspection records."),
+    ], pack="published",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-mn.manifest.json",
+        host="reachable", host_checked="2026-12-31",
+        availability="downloadable-verified", artifact_verified="2026-12-31",
+        summary="Minneapolis pack published to the canonical data-packs release; artifact "
+                "sha256- and signed-index-verified 2026-12-31 (2,955 places, CC0 source). "
+                "This is partial city coverage, not statewide Minnesota coverage.")
 
     add("MT", "Montana", "VIOLATIONS_ONLY", [
         src("mt-dphhs", "Montana DPHHS Environmental Health & Food Safety",
@@ -944,10 +963,10 @@ def registry():
             notes="Socrata open-data API (resource 384s-wygj): one row per violation, "
                   "geocoded, ~2-year rolling window. Pack BUILT and validated locally "
                   "(3,731 places / 9,202 inspections / 32,570 violations; sha256 "
-                  "536e54a6…92835); staged, NOT published. Violations-ONLY extract: "
+                  "536e54a6…92835); subsequently published and byte-verified. Violations-ONLY extract: "
                   "zero-violation establishments are absent from the source dataset."),
     ], pack="published",
-        manifest="https://github.com/EMC-MB/kyron/releases/download/data-packs/us-de.manifest.json",
+        manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-de.manifest.json",
         host="reachable", host_checked="2026-11-16",
         availability="downloadable-verified", artifact_verified="2026-11-16",
         summary="Pack published to the data-packs release, artifact sha256-verified "
@@ -1310,6 +1329,49 @@ def gate(payload: dict) -> int:
     return 1
 
 
+def md_cell(text) -> str:
+    return str(text or "—").replace("|", "\\|").replace("\n", " ")
+
+
+def source_provenance(source: dict) -> str:
+    """Concise chain-of-custody for one registry source.
+
+    The registry does not treat a portal link as data. This label states how
+    far bytes actually travelled: link-only research, direct endpoint
+    verification, live sync, or a harvested pack artifact. Source-specific
+    licenses/attribution stay in the notes column when the agency publishes
+    them (for example Minneapolis's CC0 dedication).
+    """
+    status = source.get("status")
+    if status == "integrated":
+        chain = "official source → live-sync/bundled app data"
+    elif status == "pack-built":
+        chain = "official source → harvest pipeline → verified pack artifact"
+    elif status == "source-verified":
+        chain = "official endpoint fetch-verified; no ingestion pipeline"
+    elif status == "blocked":
+        chain = "no data imported; integration blocked"
+    else:
+        chain = "official link recorded; no data imported"
+    refresh = source.get("refresh") or ""
+    if refresh and refresh not in chain:
+        chain += "; " + refresh
+    return chain
+
+
+def source_next_step(source: dict) -> str:
+    status = source.get("status")
+    if status == "pack-built":
+        return "Keep the published artifact byte- and signed-index-verified before downloads remain offered."
+    if status == "integrated":
+        return "Keep live source verification and native-result regression coverage current."
+    if status == "source-verified":
+        return "Build and validate an ingestion adapter, then publish and verify a pack before offering it."
+    if status == "blocked":
+        return "Resolve the named blocker or identify an official machine-readable local feed."
+    return "Verify a reproducible official feed or document the records-request path; do not offer data before that."
+
+
 def render_matrix_text(payload: dict) -> str:
     lines = [
         "# Kyron National Coverage Matrix",
@@ -1335,6 +1397,12 @@ def render_matrix_text(payload: dict) -> str:
         "statewide coverage. `partial` means a named city/county/region or a",
         "geographically excluded state program. `proof` means a bounded proof or",
         "sample artifact. Partial and proof artifacts are never statewide coverage.",
+        "",
+        "**Source audit fields:** every source row records its jurisdiction,",
+        "official URL, coverage scope, chain-of-custody provenance, native result",
+        "model, verification date, limitations, and next step. A link or verified",
+        "endpoint is never presented as downloadable restaurant data unless the",
+        "pack availability and artifact verification fields independently agree.",
         "",
     ]
     counts = coverage_counts(payload)
@@ -1385,17 +1453,25 @@ def render_matrix_text(payload: dict) -> str:
             lines.append(j["summary"])
         if j.get("sources"):
             lines.append("")
-            lines.append("| Source | Agency | Coverage | Access | Violations | History | Status | Verified | Notes |")
+            lines.append("| Source | Official jurisdiction / URL | Scope | Access / provenance | Native model | Violations / history | Status | Verified | Limits, evidence, and next steps |")
             lines.append("|---|---|---|---|---|---|---|---|---|")
             for s in j["sources"]:
                 notes = s.get("notes", "")
+                if s.get("restrictions"):
+                    notes = (notes + " Restriction: " + s["restrictions"]).strip()
                 if s.get("blocker"):
                     notes = (notes + " — BLOCKER: " + s["blocker"]).strip(" —")
+                if "next step" not in notes.lower():
+                    notes = (notes + " Next step: " + source_next_step(s)).strip()
+                agency_link = f"{s['agency']} ([official link]({s['website']}))"
                 lines.append(
-                    "| {id} | {agency} | {cov} | {acc} | {vio} | {hist} | {st} | {ver} | {notes} |".format(
-                        id=s["id"], agency=s["agency"], cov=s["coverage"], acc=s["access"],
-                        vio=s["violations"], hist=s["history"], st=s["status"],
-                        ver=s.get("verified") or "—", notes=notes.replace("|", "\\|")))
+                    "| {id} | {agency} | {cov} | {accprov} | {model} | {shape} | {st} | {ver} | {notes} |".format(
+                        id=md_cell(s["id"]), agency=md_cell(agency_link), cov=md_cell(s["coverage"]),
+                        accprov=md_cell(s["access"] + "; " + source_provenance(s)),
+                        model=md_cell(s["result_model"]),
+                        shape=md_cell(s["violations"] + " / " + s["history"]),
+                        st=md_cell(s["status"]), ver=md_cell(s.get("verified") or "—"),
+                        notes=md_cell(notes)))
         lines.append("")
     # Tier tally: states only, each exactly once.
     tally = {}

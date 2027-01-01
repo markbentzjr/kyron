@@ -82,22 +82,28 @@ class NationalCoverageTest {
     @Test
     fun statusesStayDistinctForPackRegions() {
         // Data availability vs pack availability vs host health are separate
-        // fields: a built pack with a dead host is NOT "published".
+        // fields: publication, host health, artifact verification, and local
+        // staging stay distinct. Published rows are downloadable only after
+        // the exact artifact is verified.
         val fl = coverage().first { it.state == "FL" }
         assertTrue(fl.sources.all { it.status == "pack-built" || it.status == "integrated" })
         assertEquals("published", fl.packStatus)
-        assertEquals("unreachable-404", fl.packHostStatus)
+        assertEquals("downloadable-verified", fl.packAvailability)
+        assertEquals("reachable", fl.packHostStatus)
         val tn = coverage().first { it.state == "TN" }
-        assertEquals("built", tn.packStatus)
+        assertEquals("published", tn.packStatus)
+        assertEquals("downloadable-verified", tn.packAvailability)
         val de = coverage().first { it.state == "DE" }
-        // DE slice (2026-10-22): pack BUILT and validated locally, NOT
-        // published — so the manifest URL stays null and no download is
-        // ever offered (staged-local), even though the artifact verified.
         assertEquals("pack-built", de.sources.first().status)
-        assertEquals("built", de.packStatus)
-        assertEquals("staged-local", de.packAvailability)
-        assertEquals("2026-10-22", de.artifactVerified)
-        assertNull(de.packManifestUrl)
+        assertEquals("published", de.packStatus)
+        assertEquals("downloadable-verified", de.packAvailability)
+        assertTrue(de.artifactVerified.isNotBlank())
+        assertNotNull(de.packManifestUrl)
+        val mn = coverage().first { it.state == "MN" }
+        assertEquals("partial", mn.packScope)
+        assertEquals("downloadable-verified", mn.packAvailability)
+        assertEquals(NationalCoverage.MODEL_SCORE_100_HIGH,
+            mn.sources.first { it.id == "mn-minneapolis" }.resultModel)
     }
 
     @Test

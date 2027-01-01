@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Open-data city harvests on CKAN (Boston), Socrata (Cincinnati) and
-ArcGIS FeatureServer (Detroit): fetch -> normalize -> validate.
+ArcGIS FeatureServer (Louisville, Detroit, Minneapolis): fetch -> normalize -> validate.
 
-Usage:  python harvest.py boston|cincinnati|detroit [--limit-rows N]
+Usage:  python harvest.py boston|cincinnati|louisville|detroit|minneapolis [--limit-rows N]
 Output: out/<key>/{places.json, fetch_log.json, validate_report.json,
         manifest.json}
 Then:   python ../../tools/packs/build_pack_opendata.py <key>

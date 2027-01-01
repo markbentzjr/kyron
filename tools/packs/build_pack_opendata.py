@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Region-pack builder for harvest/opendata sources (boston, cincinnati,
-detroit). Same convert + invariants as build_pack_socrata; the record
+"""Region-pack builder for harvest/opendata sources (boston, cincinnati, detroit,
+louisville, minneapolis). Same convert + invariants as build_pack_socrata; the record
 conversion is shared, only the source table differs.
 
-Usage: python tools/packs/build_pack_opendata.py <boston|cincinnati|detroit> [--limit N]
+Usage: python tools/packs/build_pack_opendata.py <boston|cincinnati|louisville|detroit|minneapolis> [--limit N]
 Reads harvest/opendata/out/<key>/places.json, writes
 <region>-<version>.db.gz + <region>.manifest.json next to it.
 """

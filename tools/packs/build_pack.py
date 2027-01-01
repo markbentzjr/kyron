@@ -108,6 +108,10 @@ def write_pack(*, region, state, name, model, source_label, places,
     place's stored history to its N most recent inspections (ranked
     by date); dropped rows are counted honestly in the manifest.
     Returns (gz_path, manifest)."""
+    if not places:
+        raise ValueError(
+            f"refusing to write {region}: a zero-place pack is not usable "
+            "inspection data and must never replace a last-known-good release")
     if version is None:
         version = f"{generated_at[:10]}.1" if not limit else \
             f"{generated_at[:10]}.dev{limit}"

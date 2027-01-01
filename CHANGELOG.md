@@ -7,11 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Minneapolis restaurant inspections integrate the City of Minneapolis's
+  official CC0 ArcGIS `Food_Inspections` service as a partial Minnesota pack,
+  preserving native scores, result text, violation details, inspector comments,
+  and source-provided coordinates.
+- Release-hosted packs now have an end-to-end verification tool covering the
+  manifest, artifact bytes and sha256, SQLite catalog metadata/counts, delta
+  checksums, and the ECDSA-signed pack index.
+
+### Changed
+- The generated national coverage matrix now audits every source with its
+  jurisdiction, official URL, scope, native result model, chain-of-custody
+  provenance, verification date, limitations, and next step.
+- Downloadable pack registry URLs point at the canonical `markbentzjr/kyron`
+  `data-packs` release; mirrored artifacts remain byte-identical to their
+  verified source builds.
+
 ### Fixed
 - Coverage counting now uses the canonical registry's explicit pack scope:
   the generated matrix distinguishes verified downloads, statewide coverage,
   partial-jurisdiction packs, bounded proof artifacts, staged-local packs,
   and states with no integrated or downloadable data.
+- Pack publishing downloads delta sidecar artifacts before rebuilding the
+  signed index, builds Delaware in the directory its validator audits, and
+  refuses to publish zero-place packs over a last-known-good artifact.
 
 ## [2.4.2] - 2026-12-16
 
