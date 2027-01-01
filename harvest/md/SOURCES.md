@@ -1,12 +1,12 @@
 # Maryland (MD) — harvest folder
 
-_Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
+_Generated 2027-01-01 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
 
 - **Pack status:** published to the data-packs release
 - **Availability:** DOWNLOADABLE-VERIFIED (bytes sha256-checked against the signed index)
-- **Manifest:** https://github.com/EMC-MB/kyron/releases/download/data-packs/us-md.manifest.json
+- **Manifest:** https://github.com/markbentzjr/kyron/releases/download/data-packs/us-md.manifest.json
 - **Pipeline:** harvest/socrata_cities/ — montgomery source
-- **Summary:** Montgomery County pack published to the data-packs release, artifact sha256-verified 2026-11-16 (4,160 places, compliance flags); statewide portal at present unreachable.
+- **Summary:** Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (4,160 places, 11,823 inspections; datasetVersion 2026-12-27.1).
 
 ## Official sources
 
@@ -35,9 +35,10 @@ _Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage
 | website | https://health.maryland.gov/phpa/pages/ofp.aspx |
 | violations | unverified |
 | history | unverified |
-| result model | VIOLATIONS_ONLY |
+| result model | UNKNOWN |
 | status | official-link-only |
 | restrictions | No reproducible automated access verified; official link only — NOT integrated restaurant data. |
 | notes | Statewide search vsi.maryland.gov was unreachable on 2026-10-22 (3 attempts); many counties publish by records request. |
+| next_step | Ask Maryland's Office of Food Protection for a statewide data export and reuse terms; otherwise verify local feeds outside Montgomery County. |
 
 <!-- KEEP: freeform notes below this line are preserved across regens -->

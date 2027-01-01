@@ -209,6 +209,12 @@ object NationalCoverage {
     fun packInstallable(jur: Jurisdiction?): Boolean = jur != null &&
         jur.packStatus in setOf("bundled", "published", "built")
 
+    /** Only a registry-verified artifact may be offered; reachability is not verification. */
+    fun canDownload(jur: Jurisdiction?): Boolean =
+        jur != null &&
+            jur.packAvailability == AVAIL_DOWNLOADABLE &&
+            jur.packHostStatus != "verification-failed"
+
     // -------------------------------------------------------- data types
 
     /** One official publication the registry knows about. */
@@ -242,7 +248,9 @@ object NationalCoverage {
         /** Where refreshed data last succeeded, or "". NOT a health claim. */
         val lastRefresh: String,
         /** Free-text notes. */
-        val notes: String
+        val notes: String,
+        /** Concrete follow-up for unavailable or incomplete source coverage. */
+        val nextStep: String = ""
     )
 
     // Honest, mutually distinct implementation statuses.
@@ -286,7 +294,7 @@ object NationalCoverage {
         /** Somewhat the artifact was last VERIFIED (download fetched and
          *  hash-checked, or the local pack validated at build time), "" = never. */
         val artifactVerified: String,
-        /** Last check of the pack host: "reachable", "unreachable-404", "unreachable", "not-published", or "" (never checked). */
+        /** Last check: host reachability statuses or "verification-failed" for a bad artifact trust check. */
         val packHostStatus: String,
         /** When the pack host was last checked (ISO), or "". */
         val packHostChecked: String,
@@ -376,7 +384,8 @@ object NationalCoverage {
                     restrictions = so.optString("restrictions", ""),
                     refresh = so.optString("refresh", ""),
                     lastRefresh = so.optString("last_refresh", ""),
-                    notes = so.optString("notes", "")
+                    notes = so.optString("notes", ""),
+                    nextStep = so.optString("next_step", "")
                 )
             }
             out += Jurisdiction(

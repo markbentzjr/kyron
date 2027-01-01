@@ -219,6 +219,7 @@ def verify_region(row, public_key_path=PUBLIC_KEY, index_cache=None):
         "region": region_id,
         "state": row.get("state", ""),
         "manifest_url": manifest_url,
+        "dataset_version": "",
         "ok": False,
         "errors": [],
         "places": None,
@@ -233,6 +234,7 @@ def verify_region(row, public_key_path=PUBLIC_KEY, index_cache=None):
     except Exception as ex:
         result["errors"].append(f"manifest download failed ({ex})")
         return result
+    result["dataset_version"] = str(manifest.get("datasetVersion") or "")
     result["errors"].extend(manifest_errors(region_id, manifest))
     if result["errors"]:
         return result
@@ -286,49 +288,117 @@ def render_report(results, checked=None):
     lines = [
         f"# Coverage pack artifact verification — {checked}",
         "",
-        "Read-only verification of registry rows marked `downloadable-verified`.",
+        "Verification of published rows marked `downloadable-verified` or `declared-only`.",
         "For each release-hosted row, the manifest shape, served artifact byte count,",
         "served artifact sha256, SQLite pack metadata/row counts, optional delta",
         "checksums, the ECDSA-signed pack index, and signed-index checksums were",
         "checked against the exact public URLs the app uses.",
+        "Use `--update-registry` to record passing dates and disable failed packs.",
         "",
-        "| Region | Result | Places | Bytes | sha256 | Notes |",
-        "|---|---:|---:|---:|---|---|",
+        "| Region | Manifest | Version | Result | Places | Bytes | sha256 | Notes |",
+        "|---|---|---|---:|---:|---:|---|---|",
     ]
     for row in results:
         status = "PASS" if row["ok"] else "FAIL"
+        version = row.get("dataset_version", "")
         places = "" if row["places"] is None else f"{row['places']:,}"
         size = "" if row["bytes"] is None else f"{row['bytes']:,}"
-        sha = row["sha256"][:16] if row["sha256"] else ""
-        notes = "; ".join(row["errors"]) if row["errors"] else             f"manifest + artifact bytes + SQLite catalog ({row.get('db_inspections', 0):,} inspections) + signed index verified"
-        lines.append(f"| `{row['region']}` | {status} | {places} | {size} | `{sha}` | {notes} |")
+        sha = row["sha256"]
+        notes = (
+            "; ".join(row["errors"])
+            if row["errors"]
+            else "manifest + artifact bytes + SQLite catalog "
+                 f"({row.get('db_inspections', 0):,} inspections) + signed index verified"
+        )
+        manifest_link = f"[manifest]({row['manifest_url']})" if row.get("manifest_url") else "—"
+        lines.append(
+            f"| `{row['region']}` | {manifest_link} | `{version}` | {status} | "
+            f"{places} | {size} | `{sha}` | {notes} |"
+        )
     passing = sum(1 for row in results if row["ok"])
     lines.extend([
         "",
-        f"**{passing}/{len(results)} downloadable-verified rows passed end-to-end artifact verification.**",
+        f"**{passing}/{len(results)} packs passed end-to-end artifact verification.**",
         "",
     ])
     return "\n".join(lines)
 
 
+def eligible_pack_rows(payload, regions=None):
+    """Return published packs that are downloadable or still need verification."""
+    rows = [
+        row
+        for row in payload.get("jurisdictions", [])
+        if row.get("pack_status") == "published"
+        and row.get("pack_manifest_url")
+        and row.get("pack_availability") in {
+            "downloadable-verified",
+            "declared-only",
+        }
+    ]
+    if regions:
+        wanted = set(regions)
+        selected = [row for row in rows if row["regionId"] in wanted]
+        missing = wanted - {row["regionId"] for row in selected}
+        return selected, missing
+    return rows, set()
+
+
+def apply_verification_results(payload, results, checked):
+    """Refresh availability metadata only from a completed artifact check."""
+    rows = {row["regionId"]: row for row in payload.get("jurisdictions", [])}
+    updated = 0
+    for result in results:
+        row = rows.get(result["region"])
+        if row is None:
+            continue
+        row["pack_host_checked"] = checked
+        if result["ok"]:
+            row["pack_availability"] = "downloadable-verified"
+            row["artifact_verified"] = checked
+            row["pack_host_status"] = "reachable"
+            count_summary = f"{result['places']:,} places"
+            if result.get("db_inspections") is not None:
+                count_summary += f", {result['db_inspections']:,} inspections"
+            row["summary"] = (
+                "Pack published to the data-packs release; manifest, artifact bytes, "
+                f"SQLite metadata/counts, and signed index verified {checked} "
+                f"({count_summary}; datasetVersion {result.get('dataset_version', 'unknown')})."
+            )
+        else:
+            row["pack_availability"] = "declared-only"
+            row["artifact_verified"] = ""
+            row["pack_host_status"] = "verification-failed"
+            row["summary"] = (
+                f"Pack artifact verification failed on {checked}; download disabled "
+                "pending a corrected publication and successful check."
+            )
+        updated += 1
+    return updated
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("regions", nargs="*", help="optional region ids to verify")
+    parser.add_argument(
+        "regions",
+        nargs="*",
+        help="optional region ids, including packs disabled by a previous failed check",
+    )
     parser.add_argument("--registry", default=str(REGISTRY))
     parser.add_argument("--public-key", default=str(PUBLIC_KEY))
     parser.add_argument("--report", help="write a markdown verification report")
+    parser.add_argument(
+        "--update-registry",
+        action="store_true",
+        help="record passing verification dates and disable failed pack downloads",
+    )
     args = parser.parse_args(argv)
 
     payload = json.loads(Path(args.registry).read_text(encoding="utf-8"))
-    rows = [j for j in payload["jurisdictions"]
-            if j.get("pack_availability") == "downloadable-verified"]
-    if args.regions:
-        wanted = set(args.regions)
-        rows = [j for j in rows if j["regionId"] in wanted]
-        missing = wanted - {j["regionId"] for j in rows}
-        if missing:
-            print("not downloadable-verified or absent: " + ", ".join(sorted(missing)))
-            return 2
+    rows, missing = eligible_pack_rows(payload, args.regions)
+    if missing:
+        print("not eligible for verification or absent: " + ", ".join(sorted(missing)))
+        return 2
 
     index_cache = {}
     results = []
@@ -347,8 +417,17 @@ def main(argv=None):
         report.write_text(render_report(results), encoding="utf-8")
         print(f"report -> {report}")
 
+    if args.update_registry:
+        checked = date.today().isoformat()
+        updated = apply_verification_results(payload, results, checked)
+        Path(args.registry).write_text(
+            json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        print(f"registry -> {args.registry} ({updated} row(s) updated)")
+
     passing = sum(1 for row in results if row["ok"])
-    print(f"{passing}/{len(results)} downloadable-verified rows passed")
+    print(f"{passing}/{len(results)} eligible packs passed")
     return 0 if passing == len(results) and results else 1
 
 

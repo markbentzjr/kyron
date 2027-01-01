@@ -112,11 +112,96 @@ class VerifyPackArtifactsTest(unittest.TestCase):
 
     def test_report_states_pass_count(self):
         report = verifier.render_report([
-            {"region": "us-mn", "ok": True, "errors": [], "places": 1, "bytes": 2, "sha256": "a" * 64},
+            {
+                "region": "us-mn",
+                "manifest_url": "https://example.test/us-mn.manifest.json",
+                "dataset_version": "2027-01-01.1",
+                "ok": True,
+                "errors": [],
+                "places": 1,
+                "bytes": 2,
+                "sha256": "a" * 64,
+            },
             {"region": "us-ca", "ok": False, "errors": ["bad"], "places": None, "bytes": None, "sha256": ""},
         ], checked="2027-01-01")
-        self.assertIn("**1/2 downloadable-verified rows passed", report)
+        self.assertIn("**1/2 packs passed", report)
         self.assertIn("`us-mn`", report)
+        self.assertIn("| Region | Manifest | Version | Result |", report)
+        self.assertIn("`2027-01-01.1`", report)
+        self.assertIn("[manifest](https://example.test/us-mn.manifest.json)", report)
+        self.assertIn(f"`{'a' * 64}`", report)
+
+    def test_failed_pack_rows_remain_eligible_for_reverification(self):
+        payload = {
+            "jurisdictions": [
+                {
+                    "regionId": "us-mn",
+                    "pack_status": "published",
+                    "pack_manifest_url": "https://example.test/us-mn.manifest.json",
+                    "pack_availability": "downloadable-verified",
+                },
+                {
+                    "regionId": "us-ca",
+                    "pack_status": "published",
+                    "pack_manifest_url": "https://example.test/us-ca.manifest.json",
+                    "pack_availability": "declared-only",
+                    "pack_host_status": "verification-failed",
+                },
+                {
+                    "regionId": "us-nv",
+                    "pack_status": "published",
+                    "pack_manifest_url": "https://example.test/us-nv.manifest.json",
+                    "pack_availability": "declared-only",
+                    "pack_host_status": "unreachable",
+                },
+            ]
+        }
+
+        rows, missing = verifier.eligible_pack_rows(payload)
+        self.assertEqual(["us-mn", "us-ca", "us-nv"], [row["regionId"] for row in rows])
+        self.assertEqual(set(), missing)
+
+        rows, missing = verifier.eligible_pack_rows(payload, ["us-ca", "us-nv"])
+        self.assertEqual(["us-ca", "us-nv"], [row["regionId"] for row in rows])
+        self.assertEqual(set(), missing)
+
+    def test_verification_refreshes_dates_and_disables_failed_downloads(self):
+        payload = {
+            "jurisdictions": [
+                {
+                    "regionId": "us-mn",
+                    "pack_availability": "downloadable-verified",
+                    "artifact_verified": "2026-12-31",
+                    "pack_host_status": "reachable",
+                },
+                {
+                    "regionId": "us-ca",
+                    "pack_availability": "downloadable-verified",
+                    "artifact_verified": "2026-12-31",
+                    "pack_host_status": "reachable",
+                },
+            ]
+        }
+
+        updated = verifier.apply_verification_results(
+            payload,
+            [
+                {"region": "us-mn", "ok": True, "places": 5_118, "db_inspections": 11_682},
+                {"region": "us-ca", "ok": False},
+            ],
+            checked="2027-01-01",
+        )
+
+        self.assertEqual(2, updated)
+        self.assertEqual("downloadable-verified", payload["jurisdictions"][0]["pack_availability"])
+        self.assertEqual("2027-01-01", payload["jurisdictions"][0]["artifact_verified"])
+        self.assertEqual("reachable", payload["jurisdictions"][0]["pack_host_status"])
+        self.assertIn("2027-01-01", payload["jurisdictions"][0]["summary"])
+        self.assertIn("5,118 places, 11,682 inspections", payload["jurisdictions"][0]["summary"])
+        self.assertEqual("declared-only", payload["jurisdictions"][1]["pack_availability"])
+        self.assertEqual("", payload["jurisdictions"][1]["artifact_verified"])
+        self.assertEqual("verification-failed", payload["jurisdictions"][1]["pack_host_status"])
+        self.assertIn("download disabled", payload["jurisdictions"][1]["summary"])
 
 
 if __name__ == "__main__":

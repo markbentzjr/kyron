@@ -1,12 +1,12 @@
 # Georgia (GA) — harvest folder
 
-_Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
+_Generated 2027-01-01 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
 
 - **Pack status:** published to the data-packs release
-- **Availability:** DECLARED-ONLY (publication declared, artifact not verified)
-- **Manifest:** https://github.com/EMC-MB/kyron/releases/download/data-packs/us-ga.manifest.json
+- **Availability:** DOWNLOADABLE-VERIFIED (bytes sha256-checked against the signed index)
+- **Manifest:** https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ga.manifest.json
 - **Pipeline:** harvest/ga/ — pack built, NOT yet published
-- **Summary:** Pack verified end-to-end in the rig and registered in-app; the publication is declared but the host returned HTTP 404 on 2026-10-22 (declared-only, not verified downloadable).
+- **Summary:** Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (35,937 places, 148,203 inspections; datasetVersion 2026-12-20.1).
 
 ## Official sources
 
@@ -22,7 +22,8 @@ _Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage
 | result model | SCORE_100_HIGH |
 | status | pack-built |
 | verified | 2026-10-13 |
-| refresh | Harvest pipeline harvest/ga -> tools/packs/build_pack.py |
+| last refresh | 2026-11-17 |
+| refresh | Harvest pipeline None |
 | restrictions | Gwinnett, Newton and Rockdale counties are NOT in the statewide search. |
 | notes | 100-point scale with A/B/C/U grades; full inspector notes. |
 

@@ -1,11 +1,12 @@
 # Rhode Island (RI) — harvest folder
 
-_Generated 2026-11-16 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
+_Generated 2027-01-01 from `us_national_registry.json` — rerun `tools/coverage/gen_state_harvest_dirs.py`; do not hand-edit the tables._
 
-- **Pack status:** no pack
-- **Availability:** none
+- **Pack status:** published to the data-packs release
+- **Availability:** DOWNLOADABLE-VERIFIED (bytes sha256-checked against the signed index)
+- **Manifest:** https://github.com/markbentzjr/kyron/releases/download/data-packs/us-ri.manifest.json
 - **Pipeline:** harvest/dhd/ — healthinspections.us adapter
-- **Summary:** Statewide; reachable but JS-postback heavy.
+- **Summary:** Pack published to the data-packs release; manifest, artifact bytes, SQLite metadata/counts, and signed index verified 2027-01-01 (6,922 places, 18,698 inspections; datasetVersion 2026-12-27.1).
 
 ## Official sources
 

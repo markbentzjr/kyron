@@ -160,6 +160,55 @@ class CoveragePipelineTest(unittest.TestCase):
         }
         self.assertEqual(checked_in, generated)
 
+    def test_unavailable_sources_use_unknown_models_and_specific_next_steps(self):
+        unavailable = [
+            source
+            for row in coverage_pipeline.registry()
+            for source in row["sources"]
+            if source["status"] in {"official-link-only", "blocked"}
+        ]
+
+        self.assertTrue(unavailable)
+        for source in unavailable:
+            with self.subTest(source=source["id"]):
+                self.assertEqual("UNKNOWN", source["result_model"])
+                self.assertTrue(source["next_step"])
+                self.assertNotEqual(
+                    coverage_pipeline.source_next_step(source),
+                    "Verify a reproducible official feed or document the records-request path; "
+                    "do not offer data before that.",
+                )
+
+    def test_kentucky_registry_uses_official_sources_and_records_license(self):
+        kentucky = next(
+            row for row in coverage_pipeline.registry() if row["state"] == "KY"
+        )
+        fragmented = next(s for s in kentucky["sources"] if s["id"] == "ky-fragmented")
+        louisville = next(s for s in kentucky["sources"] if s["id"] == "ky-louisville")
+
+        self.assertEqual(
+            "https://www.chfs.ky.gov/agencies/dph/dphps/fsb/Pages/retailfoodprogram.aspx",
+            fragmented["website"],
+        )
+        self.assertEqual("2027-01-01", fragmented["verified"])
+        self.assertEqual("UNKNOWN", fragmented["result_model"])
+        self.assertIn("CDPEHS", fragmented["next_step"])
+        self.assertIn("PDDL", louisville["notes"])
+        self.assertIn("permits copying", louisville["notes"])
+        self.assertIn("hub.arcgis.com/datasets/LOJIC::", louisville["website"])
+        self.assertEqual("2027-01-01", louisville["verified"])
+        self.assertEqual("SCORE_100_HIGH", louisville["result_model"])
+        minnesota_matrix = coverage_pipeline.render_matrix_text(
+            {
+                "generated": "2027-01-01",
+                "jurisdictions": coverage_pipeline.registry(),
+            }
+        )
+        self.assertIn(
+            "Next step: Identify delegated local health agencies outside Minneapolis",
+            minnesota_matrix,
+        )
+
     def test_artifact_scope_counts_are_derived_from_canonical_registry(self):
         payload = {"jurisdictions": coverage_pipeline.registry()}
 
@@ -202,6 +251,40 @@ class CoveragePipelineTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             result = coverage_pipeline.gate({"jurisdictions": rows})
 
+        self.assertEqual(1, result)
+
+    def test_gate_accepts_published_pack_disabled_after_verification_failure(self):
+        rows = coverage_pipeline.registry()
+        florida = next(row for row in rows if row["state"] == "FL")
+        florida["pack_availability"] = "declared-only"
+        florida["artifact_verified"] = ""
+        florida["pack_host_status"] = "verification-failed"
+        florida["pack_host_checked"] = "2027-01-01"
+        self.assertIn(
+            "artifact not verified; NOT counted as coverage",
+            coverage_pipeline.pack_scope_label(florida),
+        )
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = coverage_pipeline.gate({"jurisdictions": rows})
+
+        self.assertEqual(0, result)
+
+    def test_declared_pack_host_reachability_does_not_claim_artifact_verification(self):
+        rows = coverage_pipeline.registry()
+        florida = next(row for row in rows if row["state"] == "FL")
+        florida["pack_availability"] = "declared-only"
+        florida["artifact_verified"] = ""
+        florida["pack_host_status"] = "reachable"
+        florida["pack_host_checked"] = "2027-01-01"
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = coverage_pipeline.gate({"jurisdictions": rows})
+        self.assertEqual(0, result)
+
+        florida["artifact_verified"] = "2027-01-01"
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = coverage_pipeline.gate({"jurisdictions": rows})
         self.assertEqual(1, result)
 
     def test_matrix_omits_blank_host_check_date(self):

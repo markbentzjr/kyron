@@ -2,6 +2,14 @@
 
 Each row maps the editorial `pack_scope` claim to the canonical registry source URL, the registry-recorded source verification date, the scoped object, and the pack artifact verification recorded in the registry. This is evidence for the count reconciliation; it is not a fresh re-verification of the mutable rolling `data-packs` release.
 
+This is an archived snapshot, not current pack or source metadata. Its older
+`EMC-MB/kyron` manifest links and Louisville `louvue.com` source link are
+preserved as recorded on 2026-12-31. Use
+[`coverage-pack-verification-2027-01-01.md`](coverage-pack-verification-2027-01-01.md)
+for current canonical release URLs and artifact checks, and
+[`louisville-source-provenance-2027-01-01.md`](louisville-source-provenance-2027-01-01.md)
+for the corrected Kentucky official source, license, and scope evidence.
+
 | State | Scope claim | Evidence and verification date | Scoped object / what it establishes |
 |---|---|---|---|
 | AL | `statewide` | [al-jcdh](https://www.jcdh.org/SitePages/Programs-Services/Scores-Lists/Food/FoodServScores.aspx), source verified 2026-10-13; [al-adph](https://foodscores.state.al.us/default.aspx), source verified 2026-10-13; [al-mchd](https://mchd.org/), source verified 2026-10-13; registry `us-al` availability `bundled` | Jefferson County; Statewide (65 counties); restriction: Jefferson and Mobile are NOT served by ADPH — separate agencies.; Mobile County |

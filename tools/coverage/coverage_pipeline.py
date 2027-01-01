@@ -67,14 +67,18 @@ VALID_ACCESS = {"live-sync", "html", "bulk-csv", "api", "pdf", "official-link-on
 VALID_VIOLATIONS = {"full", "partial", "none", "unverified"}
 VALID_HISTORY = {"latest-only", "some-history", "full-history", "unverified"}
 VALID_MODELS = {"SCORE_100_HIGH", "PENALTY_LOW", "LETTER_GRADE", "PASS_FAIL",
-                "DISPOSITION", "VIOLATIONS_ONLY"}
+                "DISPOSITION", "VIOLATIONS_ONLY", "UNKNOWN"}
 VALID_PACK_STATUS = {"bundled", "published", "built", "none"}
 VALID_PACK_AVAILABILITY = {"bundled", "downloadable-verified", "declared-only",
                            "staged-local", "none"}
-VALID_HOST_STATUS = {"reachable", "unreachable-404", "unreachable", "not-published", ""}
+VALID_HOST_STATUS = {
+    "reachable", "unreachable-404", "unreachable", "not-published",
+    "verification-failed", "",
+}
 VALID_PACK_SCOPE = {"statewide", "partial", "proof", "none"}
 INSTALLABLE_PACK_AVAILABILITY = {"bundled", "downloadable-verified"}
 ARTIFACT_PACK_AVAILABILITY = INSTALLABLE_PACK_AVAILABILITY | {"staged-local"}
+SCOPE_DESCRIBED_PACK_AVAILABILITY = ARTIFACT_PACK_AVAILABILITY | {"declared-only"}
 
 # Editorial scope of the ACTUAL integrated/downloadable artifact, not the
 # theoretical reach of an official source. This table is deliberately
@@ -223,9 +227,109 @@ def preserve_verified_pack_state(rows):
 # verified during the LF-N expansion (2026-10-22, direct HTTP GET by the
 # research pass) keep verified="2026-10-22" with the HTTP result in notes.
 #package
+UNAVAILABLE_NEXT_STEPS = {
+    "ny-statewide": (
+        "Use the New York State health department's county directory to identify "
+        "official inspection portals outside NYC; verify each portal's scope and reuse terms."
+    ),
+    "il-statewide": (
+        "Inventory local health departments outside Chicago, then verify each "
+        "agency's inspection access, geographic scope, and reuse terms."
+    ),
+    "ca-statewide": (
+        "Use CDPH's county environmental-health contacts to locate county food "
+        "inspection portals; verify results fields and reuse terms county by county."
+    ),
+    "ma-dph": (
+        "Ask Massachusetts DPH for a statewide inspection export and reuse terms; "
+        "otherwise verify municipal board feeds outside Boston one at a time."
+    ),
+    "wa-statewide": (
+        "Use Washington DOH's county program contacts to locate portals outside "
+        "King County, then verify each portal's data fields and reuse terms."
+    ),
+    "nj-statewide": (
+        "Use New Jersey DOH's local-agency directory to identify public inspection "
+        "searches, then confirm each agency's scope and reuse terms."
+    ),
+    "tx-dshs": (
+        "Request the DSHS public-records contact for state-inspected food results "
+        "and reuse terms; keep coverage limited to verified local sources meanwhile."
+    ),
+    "ut-statewide": (
+        "Contact Utah's 13 local health districts for inspection exports, starting "
+        "with Salt Lake County, and verify scope and reuse terms for each."
+    ),
+    "md-statewide": (
+        "Ask Maryland's Office of Food Protection for a statewide data export and "
+        "reuse terms; otherwise verify local feeds outside Montgomery County."
+    ),
+    "mo-statewide": (
+        "Ask Missouri DHSS for a public inspection search or export and reuse terms; "
+        "if none exists, verify city and county portals individually."
+    ),
+    "mn-mdh": (
+        "Identify delegated local health agencies outside Minneapolis, then verify "
+        "their public inspection fields and redistribution terms before adding data."
+    ),
+    "ne-nda": (
+        "Inspect the state portal's JavaScript search to confirm its endpoint, result "
+        "fields, and geographic scope; ask NDA to confirm reuse terms before harvesting."
+    ),
+    "nh-dhhs": (
+        "Ask NH DHHS Food Protection for a public inspection export, its result model, "
+        "coverage, and reuse terms; do not infer coverage from the program page."
+    ),
+    "mi-mdard": (
+        "Confirm MiSafe's non-restaurant scope with MDARD, then locate official local "
+        "health department restaurant portals outside Detroit and verify their reuse terms."
+    ),
+    "nm-nmed": (
+        "Ask NMED's Food Program records custodian for an inspection export and reuse "
+        "permission; verify Albuquerque's official lookup separately."
+    ),
+    "nd-doh": (
+        "Confirm redistribution permission and address-level locations for the state "
+        "program and five listed local units before restarting the paused harvest."
+    ),
+    "wv-oehs": (
+        "Use the state environmental-health office to identify county inspection "
+        "portals, starting with the largest counties, and verify each source's terms."
+    ),
+    "az-rest": (
+        "Ask ADHS for public inspection records and reuse terms, then verify county "
+        "and city portals outside Maricopa and Pima individually."
+    ),
+    "ct-dph": (
+        "Use Connecticut DPH's local-health directory to identify town inspection "
+        "portals and verify public result fields and reuse terms for each."
+    ),
+    "id-dhw": (
+        "Verify public inspection access and reuse terms for each of Idaho's seven "
+        "health districts, starting with Central District Health."
+    ),
+    "ky-fragmented": (
+        "Ask Kentucky CHFS whether the CDPEHS public search covers local departments "
+        "statewide and what reuse terms apply; retain Louisville-only pack scope meanwhile."
+    ),
+    "in-fragmented": (
+        "Use Indiana's food-protection contacts to inventory county portals, starting "
+        "with Marion County/Indianapolis, and verify scope and reuse terms."
+    ),
+    "oh-odh": (
+        "Ask Ohio DOH for the current local-district directory and public data route; "
+        "verify each district's result fields and reuse terms outside Cincinnati."
+    ),
+    "wy-wda": (
+        "Confirm reuse rights and accurate address-level locations for WDA routine "
+        "inspections, then resume harvesting only after parser and location checks pass."
+    ),
+}
+
+
 def src(sid, agency, coverage, access, website, violations, history, status,
         result_model, verified="", blocker="", restrictions="", refresh="",
-        last_refresh="", notes=""):
+        last_refresh="", notes="", next_step=""):
     return {
         "id": sid,
         "agency": agency,
@@ -242,14 +346,17 @@ def src(sid, agency, coverage, access, website, violations, history, status,
         "refresh": refresh,
         "last_refresh": last_refresh,
         "notes": notes,
+        "next_step": next_step or UNAVAILABLE_NEXT_STEPS.get(sid, ""),
     }
 
 
-def link_only(sid, agency, website, notes, state_model="VIOLATIONS_ONLY"):
+def link_only(sid, agency, website, notes, state_model="UNKNOWN",
+              coverage="Statewide (not verified)", verified=""):
     """The clearly-labeled official-link-only fallback for states with no
     verified reproducible access today. NEVER counts as restaurant data."""
-    return src(sid, agency, "Statewide (not verified)", "official-link-only",
+    return src(sid, agency, coverage, "official-link-only",
                website, "unverified", "unverified", "official-link-only", state_model,
+               verified=verified,
                restrictions="No reproducible automated access verified; official link "
                             "only — NOT integrated restaurant data.",
                notes=notes)
@@ -526,7 +633,7 @@ def registry():
                   "inspector comments (fetched 200 with data 2026-10-22)."),
         src("ma-dph", "Massachusetts DPH Food Protection Program", "State-inspected facilities", "html",
             "https://dphanalytics.hhs.mass.gov/ibmcognos/bi/?pathRef=MEPHTN/inspections/food-protection/food-protection-list",
-            "unverified", "unverified", "blocked", "VIOLATIONS_ONLY",
+            "unverified", "unverified", "blocked", "UNKNOWN",
             verified="2026-10-22",
             blocker="Cognos JS report serves an empty body to non-browser fetches; "
                     "municipal boards inpublish independently.",
@@ -697,7 +804,7 @@ def registry():
                   "Pack BUILT locally 2026-11-16 (6,448 places — full dataset)."),
         src("tx-dshs", "Texas DSHS Retail Food Safety Unit", "Where no local program exists", "official-link-only",
             "https://www.dshs.texas.gov/retail-food-establishments",
-            "unverified", "unverified", "official-link-only", "VIOLATIONS_ONLY",
+            "unverified", "unverified", "official-link-only", "UNKNOWN",
             verified="2026-10-22",
             notes="DSHS (fetched 200) publishes no public results search — only an "
                   "ArcGIS jurisdiction map and open-records requests.",
@@ -727,7 +834,7 @@ def registry():
         src("mi-mdard", "Michigan Dept. of Agriculture & Rural Development — MiSafe",
             "Grocery/processor facilities ONLY (NOT restaurants)", "html",
             "https://www2.mda.state.mi.us/MiSafe/Default",
-            "full", "full-history", "blocked", "VIOLATIONS_ONLY",
+            "full", "full-history", "blocked", "UNKNOWN",
             verified="2026-10-22",
             blocker="MiSafe (fetched 200 OK) explicitly EXCLUDES restaurants — those are "
                     "inspected by ~45 local health agencies with their own portals.",
@@ -798,13 +905,13 @@ def registry():
                   "10,650 inspections."),
         src("mn-mdh", "Minnesota Department of Health (FPLS)", "Statewide-program page only", "official-link-only",
             "https://www.health.state.mn.us/communities/environment/food/index.html",
-            "none", "unverified", "official-link-only", "VIOLATIONS_ONLY",
+            "none", "unverified", "official-link-only", "UNKNOWN",
             verified="2026-10-22",
             restrictions="No reproducible automated access verified; official link "
                          "only — NOT integrated restaurant data.",
             notes="Page fetched 200 but confirms: no online inspection portal; reports "
-                  "by request. Next step outside Minneapolis: identify delegated local "
-                  "health agencies that publish machine-readable inspection records."),
+                  "by request. Delegated local agencies outside Minneapolis publish "
+                  "their own portals."),
     ], pack="published",
         manifest="https://github.com/markbentzjr/kyron/releases/download/data-packs/us-mn.manifest.json",
         host="reachable", host_checked="2026-12-31",
@@ -826,7 +933,7 @@ def registry():
     add("NE", "Nebraska", "VIOLATIONS_ONLY", [
         src("ne-nda", "Nebraska Department of Agriculture", "Statewide", "html",
             "https://ecmp.nebraska.gov/agr-fspav/index.html",
-            "unverified", "unverified", "blocked", "VIOLATIONS_ONLY",
+            "unverified", "unverified", "blocked", "UNKNOWN",
             verified="2026-10-22",
             blocker="Portal fetched 200 but renders a JS-only search app; result "
                     "model and history could not be confirmed by plain HTTP GET.",
@@ -837,7 +944,7 @@ def registry():
     add("NH", "New Hampshire", "VIOLATIONS_ONLY", [
         src("nh-dhhs", "NH DHHS Food Protection Section", "Statewide", "official-link-only",
             "https://www.dhhs.nh.gov/programs-services/environmental-health-and-you/food-protection/learn-about-food-inspections-view",
-            "none", "latest-only", "blocked", "VIOLATIONS_ONLY",
+            "none", "latest-only", "blocked", "UNKNOWN",
             verified="2026-10-22",
             blocker="DHHS page 403s automated fetches and confirms there is NO online "
                     "inspection database — records by email request; a few cities "
@@ -945,7 +1052,7 @@ def registry():
     add("CT", "Connecticut", "VIOLATIONS_ONLY", [
         src("ct-dph", "Connecticut DPH Food Protection Program", "Statewide program page", "official-link-only",
             "https://portal.ct.gov/dph/food-protection-program/food-service-inspections",
-            "none", "unverified", "official-link-only", "VIOLATIONS_ONLY",
+            "none", "unverified", "official-link-only", "UNKNOWN",
             verified="2026-10-22",
             notes="Page fetched 200 contains only the blank inspection form — NO "
                   "statewide results portal; consumers go town-by-town. ~60 local "
@@ -976,7 +1083,7 @@ def registry():
     add("ID", "Idaho", "VIOLATIONS_ONLY", [
         src("id-dhw", "Idaho DHW + 7 Public Health Districts", "Statewide via 7 districts", "official-link-only",
             "https://healthandwelfare.idaho.gov/health-wellness/community-health/food-safety",
-            "none", "unverified", "official-link-only", "VIOLATIONS_ONLY",
+            "none", "unverified", "official-link-only", "UNKNOWN",
             verified="2026-10-22",
             notes="State page (fetched 200) has no results tool; the 7 independent "
                   "district portals are the publishers — pages verified: "
@@ -1020,18 +1127,24 @@ def registry():
 
     add("KY", "Kentucky", "SCORE_100_HIGH", [
         link_only("ky-fragmented", "Kentucky local health departments",
-                  "https://www.fdacs.gov/",
-                  "Fragmented (verified in US registry doc 2026-10-13): Louisville, "
-                  "Lexington, Northern Kentucky, Jessamine and others publish their own "
-                  "scores/violations on different sites."),
+                  "https://www.chfs.ky.gov/agencies/dph/dphps/fsb/Pages/retailfoodprogram.aspx",
+                  "Kentucky CHFS retail food program page fetched HTTP 200 on 2027-01-01. "
+                  "CHFS says local health departments issue retail-food permits; this "
+                  "page does not provide a statewide inspection results feed or reuse terms. "
+                  "Local agencies publish different result models and portals.",
+                  coverage="Kentucky local health departments; public access varies by county",
+                  verified="2027-01-01"),
         src("ky-louisville", "Louisville Metro Department of Public Health & Wellness",
             "City of Louisville / Jefferson County (Louisville Metro)", "api",
-            "https://louvue.com/", "unverified", "latest-only", "pack-built",
-            "SCORE_100_HIGH", verified="2026-11-18",
+            "https://louisville-metro-opendata-lojic.hub.arcgis.com/datasets/LOJIC::louisville-metro-ky-restaurant-inspection-scores",
+            "unverified", "latest-only", "pack-built",
+            "SCORE_100_HIGH", verified="2027-01-01",
             refresh="Harvest pipeline harvest/opendata", last_refresh="2026-11-18",
-            notes="Louisville Metro KY FoodServiceData ArcGIS layer: 0-100 score and "
-                  "A/B/C grade per inspection, one year of inspections (5,118 "
-                  "establishments fetched 2026-11-18). No coordinates in the source."),
+            notes="Official Louisville Metro / LOJIC dataset and FoodServiceData "
+                  "FeatureServer (HTTP 200 on 2027-01-01): 0-100 score and A/B/C grade "
+                  "per inspection, one year of records. The service table has no "
+                  "coordinate fields. Louisville Metro's open-data policy applies "
+                  "PDDL and permits copying, distribution, and derivative works."),
     ], summary="County-fragmented; Louisville data is staged locally.")
 
     add("IN", "Indiana", "VIOLATIONS_ONLY", [
@@ -1166,6 +1279,10 @@ def coverage_counts(payload: dict) -> dict:
 
 def pack_scope_label(j: dict) -> str:
     scope = j.get("pack_scope", "none")
+    if j.get("pack_availability") == "declared-only":
+        if scope == "none":
+            return "unverified — no downloadable pack scope"
+        return f"declared {scope} scope — artifact not verified; NOT counted as coverage"
     if scope == "statewide":
         return "statewide — counts as statewide coverage; source-specific model/history limits remain documented below"
     if scope == "partial":
@@ -1267,11 +1384,13 @@ def gate(payload: dict) -> int:
             expected_scope = PACK_SCOPES.get(j.get("state"))
             if expected_scope is not None and scope != expected_scope:
                 errors.append(f"{rid}: pack_scope {scope} != curated canonical scope {expected_scope}")
-            artifact_backed = j.get("pack_availability") in ARTIFACT_PACK_AVAILABILITY
-            if artifact_backed and scope == "none":
-                errors.append(f"{rid}: artifact-backed pack cannot have pack_scope=none")
-            if not artifact_backed and scope != "none":
-                errors.append(f"{rid}: pack_scope={scope} requires a bundled, verified, or staged artifact")
+            scope_described = (
+                j.get("pack_availability") in SCOPE_DESCRIBED_PACK_AVAILABILITY
+            )
+            if scope_described and scope == "none":
+                errors.append(f"{rid}: pack with a known scope cannot have pack_scope=none")
+            if not scope_described and scope != "none":
+                errors.append(f"{rid}: pack_scope={scope} requires a bundled, published, verified, or staged pack")
         # Consistency laws between publication, availability, and host:
         if j.get("pack_manifest_url") and not j["pack_manifest_url"].startswith("https://"):
             errors.append(f"{rid}: manifest URL must be https")
@@ -1283,9 +1402,8 @@ def gate(payload: dict) -> int:
         if j.get("pack_availability") == "declared-only":
             if j.get("pack_status") != "published" or not j.get("pack_manifest_url"):
                 errors.append(f"{rid}: declared-only requires pack_status=published + manifest")
-            if j.get("pack_host_status") in ("reachable", ""):
-                errors.append(f"{rid}: declared-only with no verified artifact requires "
-                              f"a failing host state, got '{j.get('pack_host_status')}'")
+            if j.get("artifact_verified"):
+                errors.append(f"{rid}: declared-only cannot have an artifact_verified date")
         if j.get("pack_availability") == "staged-local" and j.get("pack_status") != "built":
             errors.append(f"{rid}: staged-local requires pack_status=built")
         if j.get("pack_status") == "published" and not j.get("pack_manifest_url"):
@@ -1304,8 +1422,8 @@ def gate(payload: dict) -> int:
                 errors.append(f"{rid}/{s['id']}: invalid access {s.get('access')}")
             if s.get("result_model") not in VALID_MODELS:
                 errors.append(f"{rid}/{s['id']}: invalid source result_model "
-                              f"{s.get('result_model')} (a source publishes under ONE "
-                              f"real result scale; missing language is not a scale)")
+                              f"{s.get('result_model')} (use a native scale or UNKNOWN "
+                              "when no scale can be verified)")
             if s.get("violations") not in VALID_VIOLATIONS:
                 errors.append(f"{rid}/{s['id']}: invalid violations {s.get('violations')}")
             if s.get("history") not in VALID_HISTORY:
@@ -1318,6 +1436,8 @@ def gate(payload: dict) -> int:
                 errors.append(f"{rid}/{s['id']}: official-link-only must state its limitation")
             if s.get("status") == "blocked" and s.get("blocker") in (None, ""):
                 errors.append(f"{rid}/{s['id']}: blocked requires a named blocker")
+            if s.get("status") in {"official-link-only", "blocked"} and not s.get("next_step"):
+                errors.append(f"{rid}/{s['id']}: unavailable sources require a concrete next step")
 
     for e in errors:
         print("FAIL:", e)
@@ -1360,6 +1480,8 @@ def source_provenance(source: dict) -> str:
 
 
 def source_next_step(source: dict) -> str:
+    if source.get("next_step"):
+        return source["next_step"]
     status = source.get("status")
     if status == "pack-built":
         return "Keep the published artifact byte- and signed-index-verified before downloads remain offered."
@@ -1387,11 +1509,15 @@ def render_matrix_text(payload: dict) -> str:
         "- **official-link-only** — official portal known; NOT integrated and never",
         "  counted as restaurant data.",
         "- **blocked** — a named blocker prevents integration.",
+        "- **UNKNOWN** result model — no native result scale is verified; the app",
+        "  applies no score bands or thresholds.",
         "",
         "**Pack download vocabulary:** `downloadable-verified` (manifest + artifact",
         "fetched and hash-checked) is the ONLY state in which the app may offer a",
         "download. `declared-only` = publication claimed but the artifact could not",
-        "be verified (e.g. host 404). `staged-local` = built locally, not published.",
+        "be verified. `verification-failed` records a failed manifest, payload, or",
+        "signature check; host reachability cannot make that pack downloadable.",
+        "`staged-local` = built locally, not published.",
         "",
         "**Pack scope vocabulary:** `statewide` is the ONLY scope counted as",
         "statewide coverage. `partial` means a named city/county/region or a",
@@ -1461,7 +1587,9 @@ def render_matrix_text(payload: dict) -> str:
                     notes = (notes + " Restriction: " + s["restrictions"]).strip()
                 if s.get("blocker"):
                     notes = (notes + " — BLOCKER: " + s["blocker"]).strip(" —")
-                if "next step" not in notes.lower():
+                if s.get("next_step"):
+                    notes = (notes + " Next step: " + source_next_step(s)).strip()
+                elif "next step" not in notes.lower():
                     notes = (notes + " Next step: " + source_next_step(s)).strip()
                 agency_link = f"{s['agency']} ([official link]({s['website']}))"
                 lines.append(

@@ -101,7 +101,7 @@ def render(j, registry_gen):
             lines.append(f"| last refresh | {s['last_refresh']} |")
         if s.get("refresh"):
             lines.append(f"| refresh | {s['refresh']} |")
-        for k in ("blocker", "restrictions", "notes"):
+        for k in ("blocker", "restrictions", "notes", "next_step"):
             if s.get(k):
                 lines.append(f"| {k} | {s[k]} |")
         lines.append("")

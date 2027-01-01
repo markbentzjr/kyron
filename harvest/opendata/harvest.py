@@ -57,7 +57,8 @@ SOURCES = {
         "source_id": "ky-louisville", "jurisdiction": "KY-LOUISVILLE-LMPHW",
         "jur_name": "Louisville Metro Department of Public Health & Wellness",
         "dataset": "FoodServiceData", "county": "Jefferson",
-        "model": "SCORE_100_HIGH", "detail": "https://louvue.com/",
+        "model": "SCORE_100_HIGH",
+        "detail": "https://louisville-metro-opendata-lojic.hub.arcgis.com/datasets/LOJIC::louisville-metro-ky-restaurant-inspection-scores",
         "origin": "arcgis-FoodServiceData",
         "attribution": "Louisville Metro Department of Public Health & Wellness — "
                        "Restaurant Inspection Scores, Louisville Metro KY ArcGIS "

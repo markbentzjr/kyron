@@ -80,6 +80,26 @@ class NationalCoverageTest {
     }
 
     @Test
+    fun unavailableSourcesShowUnknownModelsAndConcreteNextSteps() {
+        val unavailable = coverage().flatMap { it.sources }
+            .filter { it.status == "official-link-only" || it.status == "blocked" }
+
+        assertTrue(unavailable.isNotEmpty())
+        for (source in unavailable) {
+            assertEquals(source.id, NationalCoverage.MODEL_UNKNOWN, source.resultModel)
+            assertTrue("${source.id} is missing a next step", source.nextStep.isNotBlank())
+        }
+
+        val kentucky = coverage().first { it.state == "KY" }
+        val statewide = kentucky.sources.first { it.id == "ky-fragmented" }
+        val louisville = kentucky.sources.first { it.id == "ky-louisville" }
+        assertEquals(NationalCoverage.MODEL_UNKNOWN, statewide.resultModel)
+        assertEquals(NationalCoverage.MODEL_SCORE_100_HIGH, louisville.resultModel)
+        assertTrue(statewide.website.contains("chfs.ky.gov"))
+        assertTrue(statewide.nextStep.contains("CDPEHS"))
+    }
+
+    @Test
     fun statusesStayDistinctForPackRegions() {
         // Data availability vs pack availability vs host health are separate
         // fields: publication, host health, artifact verification, and local
@@ -104,6 +124,32 @@ class NationalCoverageTest {
         assertEquals("downloadable-verified", mn.packAvailability)
         assertEquals(NationalCoverage.MODEL_SCORE_100_HIGH,
             mn.sources.first { it.id == "mn-minneapolis" }.resultModel)
+    }
+
+    @Test
+    fun failedArtifactVerificationCannotBeOverriddenByHostReachability() {
+        val jurisdictions = NationalCoverage.parse(
+            JSONObject(
+                """{"jurisdictions":[
+                    {"regionId":"us-ca","state":"CA","name":"California",
+                     "pack_status":"published","pack_availability":"declared-only",
+                     "pack_host_status":"verification-failed"},
+                    {"regionId":"us-ny","state":"NY","name":"New York",
+                     "pack_status":"published","pack_availability":"declared-only",
+                     "pack_host_status":"reachable"},
+                    {"regionId":"us-wa","state":"WA","name":"Washington",
+                     "pack_status":"published","pack_availability":"downloadable-verified",
+                     "pack_host_status":"verification-failed"},
+                    {"regionId":"us-fl","state":"FL","name":"Florida",
+                     "pack_status":"published","pack_availability":"downloadable-verified"}
+                ]}"""
+            )
+        )
+
+        assertFalse(NationalCoverage.canDownload(jurisdictions[0]))
+        assertFalse(NationalCoverage.canDownload(jurisdictions[1]))
+        assertFalse(NationalCoverage.canDownload(jurisdictions[2]))
+        assertTrue(NationalCoverage.canDownload(jurisdictions[3]))
     }
 
     @Test
