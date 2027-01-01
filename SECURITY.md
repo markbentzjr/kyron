@@ -3,7 +3,7 @@
 ## Supported Versions
 
 Kyron does not publish a formal security-support window. The current source
-configuration is version `2.4.0`; verify the latest published release before
+configuration is version `2.5.0`; verify the latest published release before
 installing and keep the app updated. Older versions have no support guarantee.
 
 ## Reporting a Vulnerability
@@ -101,10 +101,12 @@ Current permissions (from AndroidManifest.xml):
 - `RECEIVE_BOOT_COMPLETED` - Sync scheduling
 - `FOREGROUND_SERVICE` - Present in the merged WorkManager manifest; current app workers do not call `setForeground`
 
-Location and notification access are optional at runtime. The repository does
-not currently contain a public privacy-policy URL or a completed Play Data
-Safety declaration. The owner must review permissions, backup behavior, source
-requests, map tiles, and external directions before Play submission.
+Location and notification access are optional at runtime. The repository now
+contains a proposed privacy policy and evidence-backed Play Data safety
+worksheet under `play/`; they become effective only after owner review, merge,
+and public publication. The owner must still confirm permissions, backup
+behavior, source requests, map tiles, and external directions before Play
+submission.
 
 ### Data Storage
 

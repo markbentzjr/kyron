@@ -6,17 +6,21 @@ WORKFLOW = Path(__file__).parent.parent / ".github" / "workflows" / "android-rel
 
 
 class AndroidReleaseWorkflowTests(unittest.TestCase):
-    def test_release_gate_requires_a_version_tag_and_all_signing_secrets(self):
-        content = WORKFLOW.read_text(encoding="utf-8")
-        gate_name = "- name: Validate release ref and signing secrets"
+    @classmethod
+    def setUpClass(cls):
+        cls.content = WORKFLOW.read_text(encoding="utf-8")
+
+    def test_release_gate_requires_a_version_tag_metadata_match_and_all_signing_secrets(self):
+        gate_name = "- name: Validate release tag, metadata, and signing secrets"
         decode_name = "- name: Decode upload keystore"
-        self.assertIn(gate_name, content)
-        gate_start = content.index(gate_name)
-        decode_start = content.index(decode_name)
+        self.assertIn(gate_name, self.content)
+        gate_start = self.content.index(gate_name)
+        decode_start = self.content.index(decode_name)
         self.assertLess(gate_start, decode_start)
-        gate = content[gate_start:decode_start]
+        gate = self.content[gate_start:decode_start]
 
         self.assertIn("refs/tags/v*", gate)
+        self.assertIn('python3 tools/release_metadata.py check-tag "$GITHUB_REF_NAME"', gate)
         for secret in (
             "KYRON_KEYSTORE_B64",
             "KYRON_KEYSTORE_PASSWORD",
@@ -26,29 +30,59 @@ class AndroidReleaseWorkflowTests(unittest.TestCase):
             with self.subTest(secret=secret):
                 self.assertIn(secret, gate)
                 self.assertIn(f"test -n \"${{{secret}:-}}\"", gate)
+        self.assertNotIn("workflow_dispatch:", self.content)
 
-    def test_draft_release_attaches_checksums_for_both_artifacts(self):
-        content = WORKFLOW.read_text(encoding="utf-8")
-        checksum_name = "- name: Generate SHA-256 checksums"
+    def test_versioned_artifacts_reproducibility_and_exact_verification_are_gates(self):
+        for needle in (
+            'cp app/build/outputs/apk/release/app-release.apk "release-dist/$artifact_apk"',
+            'cp app/build/outputs/bundle/release/app-release.aab "release-dist/$artifact_aab"',
+            "python3 tools/release_reproducibility.py compare",
+            "--report \"release-dist/$artifact_verification\"",
+            "--version-code \"$version_code\"",
+            "--version-name \"$version_name\"",
+            "--target-sdk 36",
+            "--expected-permissions \"android.permission.ACCESS_COARSE_LOCATION,android.permission.ACCESS_FINE_LOCATION,android.permission.ACCESS_NETWORK_STATE,android.permission.FOREGROUND_SERVICE,android.permission.INTERNET,android.permission.POST_NOTIFICATIONS,android.permission.RECEIVE_BOOT_COMPLETED,android.permission.WAKE_LOCK,com.kyronapp.kyron.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION\"",
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, self.content)
+
+    def test_install_upgrade_gate_uses_exact_aab_and_previous_release(self):
+        for needle in (
+            "java -jar \"$RUNNER_TEMP/bundletool.jar\" build-apks",
+            "--mode=universal",
+            "git ls-remote --tags origin 'refs/tags/v*'",
+            "gh release download \"$previous_tag\" --pattern '*.apk'",
+            "bash tools/verify_release_install_upgrade.sh",
+            "release-dist/install-upgrade-verification.txt",
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, self.content)
+
+    def test_draft_release_attaches_versioned_artifacts_checksums_notes_and_verification(self):
+        checksum_name = "- name: Generate release notes and SHA-256 checksums"
         release_name = "- name: Draft GitHub release"
-        self.assertIn(checksum_name, content)
-        checksum_start = content.index(checksum_name)
-        release_start = content.index(release_name)
+        self.assertIn(checksum_name, self.content)
+        checksum_start = self.content.index(checksum_name)
+        release_start = self.content.index(release_name)
         self.assertLess(checksum_start, release_start)
-        checksum_step = content[checksum_start:release_start]
+        checksum_step = self.content[checksum_start:release_start]
 
-        self.assertIn("cd app/build/outputs/apk/release && sha256sum app-release.apk", checksum_step)
-        self.assertIn(
-            "cd app/build/outputs/bundle/release && sha256sum app-release.aab",
-            checksum_step,
-        )
-        self.assertIn("> SHA256SUMS", checksum_step)
-        self.assertIn("SHA256SUMS", content[release_start:])
+        self.assertIn('write-notes "release-dist/$artifact_notes"', checksum_step)
+        self.assertIn('sha256sum "$artifact_apk" "$artifact_aab" "$artifact_notes" "$artifact_verification" install-upgrade-verification.txt', checksum_step)
+        release_step = self.content[release_start:]
+        for needle in (
+            '"release-dist/$artifact_apk"',
+            '"release-dist/$artifact_aab"',
+            '"release-dist/$artifact_checksums"',
+            '"release-dist/$artifact_verification"',
+            '--notes-file "release-dist/$artifact_notes"',
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, release_step)
 
     def test_existing_draft_upload_does_not_clobber_assets_or_published_release(self):
-        content = WORKFLOW.read_text(encoding="utf-8")
-        release_start = content.index("- name: Draft GitHub release")
-        release_step = content[release_start:]
+        release_start = self.content.index("- name: Draft GitHub release")
+        release_step = self.content[release_start:]
 
         self.assertIn(
             'gh release view "${GITHUB_REF_NAME}" --json isDraft --jq .isDraft',
@@ -61,18 +95,18 @@ class AndroidReleaseWorkflowTests(unittest.TestCase):
         self.assertNotIn("--clobber", release_step)
         self.assertIn("Refusing to overwrite an existing published release", release_step)
 
-    def test_release_build_decodes_and_validates_the_keystore_alias(self):
-        content = WORKFLOW.read_text(encoding="utf-8")
-
+    def test_release_build_decodes_validates_keystore_and_pins_bundletool(self):
         self.assertIn(
             "python3 tools/decode_release_keystore.py \"$RUNNER_TEMP/upload.jks\"",
-            content,
+            self.content,
         )
         self.assertIn(
             'keytool -list -keystore "$RUNNER_TEMP/upload.jks"',
-            content,
+            self.content,
         )
-        self.assertIn('-alias "$KYRON_KEY_ALIAS"', content)
+        self.assertIn('-alias "$KYRON_KEY_ALIAS"', self.content)
+        self.assertIn("bundletool-all-1.18.3.jar", self.content)
+        self.assertIn("a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29", self.content)
 
 
 if __name__ == "__main__":

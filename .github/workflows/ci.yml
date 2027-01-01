@@ -1,19 +1,6 @@
-# CI workflow for Kyron
-#
-# NOTE: This workflow is a template for future CI automation. The current
-# manual build pipeline (app/build_manual.sh) requires a specific directory
-# structure and downloaded tools that would need to be set up in CI before
-# this workflow can run end-to-end.
-#
-# Current status: This workflow provides validation gates that can run
-# independently of the full build. Full build automation would require:
-# 1. Android SDK installation in CI
-# 2. Kotlin compiler setup
-# 3. Dependency fetching script execution
-# 4. Build directory structure creation
-#
-# To enable full CI: Update the "Manual Build" job with the actual
-# build steps from app/build_manual.sh once the environment is set up.
+# CI validation for Kyron. Android application builds run in the
+# emulator-smoke and android-release workflows; the retired manual pipeline
+# is not a supported release path.
 
 name: CI
 
@@ -45,6 +32,18 @@ jobs:
       - name: Validate national coverage registry (50 states + D.C.)
         run: |
           python3 tools/coverage/coverage_pipeline.py gate || exit 1
+        continue-on-error: false
+
+      - name: Test release packaging tooling
+        run: |
+          python3 -m unittest \
+            tools/test_android_release_workflow.py \
+            tools/test_decode_release_keystore.py \
+            tools/test_release_metadata.py \
+            tools/test_release_reproducibility.py \
+            tools/test_validate_play_listing.py \
+            tools/test_verify_release_artifacts.py
+          bash -n tools/verify_release_install_upgrade.sh
         continue-on-error: false
 
       - name: Check seed dataset exists
@@ -139,65 +138,6 @@ jobs:
             echo "Ensure this is not a production dependency"
           fi
         continue-on-error: true  # Warning only
-
-  # Manual build (placeholder - requires environment setup)
-  manual-build:
-    name: Manual Build
-    runs-on: ubuntu-latest
-    # This job is currently a placeholder. To enable:
-    # 1. Set up Android SDK
-    # 2. Download Kotlin compiler
-    # 3. Create build directory structure
-    # 4. Run fetch_deps.sh
-    # 5. Run build_manual.sh
-    if: false  # Disabled until environment is set up
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Set up Android SDK
-        run: |
-          # Install Android SDK command-line tools
-          wget -q https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip
-          unzip -q commandlinetools-linux-9477386_latest.zip
-          mkdir -p $HOME/kyron-build/android-sdk/cmdline-tools/latest
-          mv cmdline-tools/* $HOME/kyron-build/android-sdk/cmdline-tools/latest/
-          export ANDROID_SDK_ROOT=$HOME/kyron-build/android-sdk
-          export PATH=$PATH:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Download Kotlin compiler
-        run: |
-          mkdir -p $HOME/kyron-build
-          cd $HOME/kyron-build
-          curl -L -o kotlin-compiler.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.20/kotlin-compiler-2.0.20.zip
-          unzip -q kotlin-compiler.zip
-
-      - name: Create build structure
-        run: |
-          mkdir -p $HOME/kyron-build/manual/{work,deps}
-          mkdir -p $HOME/kyron-build/tmp
-
-      - name: Fetch dependencies
-        run: |
-          cd app
-          chmod +x fetch_deps.sh
-          # This would need KB environment variable set
-          # ./fetch_deps.sh
-
-      - name: Run manual build
-        run: |
-          cd app
-          chmod +x build_manual.sh
-          # This would need full environment setup
-          # ./build_manual.sh
 
   # License check
   license-check:

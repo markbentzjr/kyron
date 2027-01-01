@@ -7,7 +7,7 @@ install local debug builds as release artifacts.
 ## Quick Start
 
 1. Go to the [Kyron Releases page](https://github.com/markbentzjr/kyron/releases)
-2. Download the `app-release.apk` asset from the latest published release
+2. Download the APK asset named `Kyron-<version>-release.apk` from the latest published release (older releases may use `app-release.apk`)
 3. Install the APK on your Android device
 4. Open Kyron and start browsing restaurant health scores
 
@@ -25,7 +25,7 @@ production-signed release.
 2. Navigate to: `https://github.com/markbentzjr/kyron/releases`
 3. Tap on the latest release (the one at the top with the highest version number)
 4. Scroll down to the "Assets" section
-5. Tap on `app-release.apk` to download it
+5. Tap on the APK asset ending in `-release.apk` to download it
 6. Wait for the download to complete; file size varies by release
 
 #### From Your Computer
@@ -34,7 +34,7 @@ production-signed release.
 2. Navigate to: `https://github.com/markbentzjr/kyron/releases`
 3. Click on the latest release
 4. Scroll down to the "Assets" section
-5. Click on `app-release.apk` to download it
+5. Click on the APK asset ending in `-release.apk` to download it
 6. Transfer the APK file to your Android phone
 
 ### Step 2: Enable Installation from Unknown Sources
@@ -71,7 +71,7 @@ Before you can install the APK, you need to allow your phone to install apps fro
 
 1. Open your **Files** app (or **Downloads** app)
 2. Navigate to your **Downloads** folder
-3. Tap on `app-release.apk`
+3. Tap on the downloaded APK ending in `-release.apk`
 4. You may see a warning about installing from unknown sources - tap **Install anyway** or **Settings** to allow it
 5. Wait for the installation to complete
 6. Tap **Open** or **Done**
@@ -81,7 +81,7 @@ Before you can install the APK, you need to allow your phone to install apps fro
 1. Transfer the APK file to your phone (USB, cloud storage, email, etc.)
 2. On your phone, open your **Files** app
 3. Navigate to where you saved the APK
-4. Tap on `app-release.apk`
+4. Tap on the downloaded APK ending in `-release.apk`
 5. Follow the same installation steps as above
 
 ### Step 4: First Launch
@@ -256,23 +256,23 @@ No F-Droid or other third-party app-store release is configured.
 To verify a published release APK:
 
 1. Compare the APK signer with the identity stated in the release notes
-2. Verify the APK's SHA-256 checksum against the `app-release.apk` entry in the attached `SHA256SUMS` asset
+2. Verify the APK's SHA-256 checksum against the matching `-release.apk` entry in the attached versioned `Kyron-<version>-SHA256SUMS` asset
 3. If the GitHub APK and Play build use different signing certificates, Android cannot update one installation with the other; uninstalling may be required when switching channels. Verify the certificates before switching.
 
 On Android, you can verify the signature with:
 ```bash
-apksigner verify --print-certs app-release.apk
+apksigner verify --print-certs Kyron-<version>-release.apk
 ```
 
 On Linux/Mac, verify the APK against the downloaded `SHA256SUMS` asset with:
 ```bash
-grep ' app-release.apk$' SHA256SUMS | shasum -a 256 -c -
+grep ' Kyron-<version>-release.apk$' Kyron-<version>-SHA256SUMS | shasum -a 256 -c -
 ```
 
 On Windows (PowerShell), compare the hash to the first column of the
-`app-release.apk` line in `SHA256SUMS`:
+matching `-release.apk` line in the versioned checksum asset:
 ```powershell
-Get-FileHash app-release.apk -Algorithm SHA256
+Get-FileHash Kyron-<version>-release.apk -Algorithm SHA256
 ```
 
 ## What's Next?

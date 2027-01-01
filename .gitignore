@@ -51,3 +51,9 @@ harvest/ms/raw/
 harvest/ms/out/
 harvest/ms/work/
 *.crash.log
+
+# Local release-verification scratch output. Curated report markdown in this
+# directory remains tracked explicitly by Git even though scratch files are ignored.
+.artifacts/*
+!.artifacts/release_readiness_report.artifact.md
+!.artifacts/store_listing.artifact.md
