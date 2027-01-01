@@ -38,9 +38,10 @@ object PlaceReportComposer {
             ?.takeIf { it.isNotBlank() }
             ?.let { return PlaceReportSource(it) }
 
-        val namedFallback = Regions.sourceDisplayName(place.source)
+        val namedFallback = reportSourceDisplayName(place.source)
         if (namedFallback.isNotBlank() && namedFallback != place.source) {
-            return PlaceReportSource(namedFallback)
+            val fallbackWebsite = jurisdiction?.sources?.singleOrNull()?.website.orEmpty()
+            return PlaceReportSource(namedFallback, fallbackWebsite)
         }
 
         val onlyRegistrySource = jurisdiction?.sources?.singleOrNull()
@@ -90,6 +91,11 @@ object PlaceReportComposer {
             appendLine("Kyron displays public inspection records as published by ${oneLine(source.agencyName)}. This report was prepared because the user tapped Report a problem; Kyron did not send it automatically.")
         }.trimEnd()
         return PlaceReport(subject, body, source.agencyName)
+    }
+
+    private fun reportSourceDisplayName(source: String): String = when (source) {
+        "SCDA" -> "South Carolina Department of Agriculture — Retail Food Safety"
+        else -> Regions.sourceDisplayName(source)
     }
 
     private fun matchingSource(

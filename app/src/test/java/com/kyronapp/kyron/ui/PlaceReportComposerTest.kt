@@ -85,6 +85,60 @@ class PlaceReportComposerTest {
     }
 
     @Test
+    fun attributionUsesCurrentScdaAgencyWhenRegistrySourceIdIsStale() {
+        val registry = listOf(
+            jurisdiction(
+                sources = listOf(
+                    source(
+                        id = "sc-dhec",
+                        agency = "South Carolina DHEC — Food Grades",
+                        website = "https://apps.dhec.sc.gov/Environment/FoodGrades/"
+                    )
+                ),
+                regionId = "us-sc",
+                state = "SC"
+            )
+        )
+
+        val attribution = PlaceReportComposer.attributionFor(
+            place(source = "SCDA", state = "SC"),
+            registry
+        )
+
+        assertEquals(
+            "South Carolina Department of Agriculture — Retail Food Safety",
+            attribution.agencyName
+        )
+        assertEquals(
+            "https://apps.dhec.sc.gov/Environment/FoodGrades/",
+            attribution.agencyWebsite
+        )
+        assertFalse(attribution.agencyName.contains("DHEC"))
+
+        val report = PlaceReportComposer.compose(
+            place(id = "scda_123", source = "SCDA", state = "SC"),
+            null,
+            attribution
+        )
+        assertTrue(report.body.contains("Source agency: ${attribution.agencyName}"))
+        assertTrue(report.body.contains("Source ID: SCDA"))
+        assertFalse(report.body.contains("South Carolina DHEC"))
+    }
+
+    @Test
+    fun attributionFallsBackToCurrentScdaAgencyNameWhenRegistryIsUnavailable() {
+        val reportSource = PlaceReportComposer.attributionFor(
+            place(source = "SCDA", state = "SC"),
+            emptyList()
+        )
+
+        assertEquals(
+            "South Carolina Department of Agriculture — Retail Food Safety",
+            reportSource.agencyName
+        )
+    }
+
+    @Test
     fun attributionFallsBackToKnownPackAgencyNamesWhenRegistryIsUnavailable() {
         val reportSource = PlaceReportComposer.attributionFor(
             place(source = "GA-DPH", state = "GA"),
@@ -117,10 +171,12 @@ class PlaceReportComposerTest {
     )
 
     private fun jurisdiction(
-        sources: List<NationalCoverage.Source>
+        sources: List<NationalCoverage.Source>,
+        regionId: String = "us-al",
+        state: String = "AL"
     ) = NationalCoverage.Jurisdiction(
-        regionId = "us-al",
-        state = "AL",
+        regionId = regionId,
+        state = state,
         name = "Alabama",
         type = "state",
         resultModel = NationalCoverage.MODEL_SCORE_100_HIGH,
