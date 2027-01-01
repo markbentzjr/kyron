@@ -76,6 +76,15 @@ Tap the star on any place and Kyron will watch it for you — when it gets a new
     <string name="detail_history_title">Inspection history</string>
     <string name="detail_violations_title">What the inspector found</string>
     <string name="detail_scores_note">Scores are public health-department records, shown as published. Alabama requires reinspection within 60 days for scores below 85.</string>
+    <string name="detail_report_title">See a problem with this listing?</string>
+    <string name="detail_report_explainer">This record comes from public inspection data published by %1$s. Kyron prepares a report in the email or share app you choose; you can edit it and decide whether to send it. Nothing is sent automatically.</string>
+    <string name="action_report_problem">Report a problem</string>
+    <string name="report_chooser_title">Choose an email or share app</string>
+    <string name="report_fallback_title">No email or share app found</string>
+    <string name="report_fallback_message">This device has no app that can open the report. You can copy it and send it to %1$s yourself.</string>
+    <string name="action_copy_report">Copy report</string>
+    <string name="report_copied">Report copied. Paste it into the app you use to contact the agency.</string>
+    <string name="report_copy_failed">Couldn’t copy automatically. You can still select the report text above and copy it yourself.</string>
     <string name="coverage_title">Coverage &amp; states</string>
     <string name="coverage_explainer">Kyron covers states one region pack at a time, from each health department\'s own published data. A state listed as “Not covered yet” has no pack — Kyron won\'t pretend otherwise.</string>
     <string name="hint_search_states">Search states</string>

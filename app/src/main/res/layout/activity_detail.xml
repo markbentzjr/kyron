@@ -231,6 +231,44 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/d_report_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/detail_report_title"
+                        android:textColor="@color/ink"
+                        android:textFontWeight="600"
+                        android:textSize="15.5sp" />
+
+                    <TextView
+                        android:id="@+id/d_report_explainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:textColor="@color/muted"
+                        android:textSize="12.5sp" />
+
+                    <Button
+                        android:id="@+id/d_report"
+                        style="@style/KyronButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:drawableStart="@drawable/ic_warning"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="@color/kyron_primary"
+                        android:text="@string/action_report_problem" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/d_history_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
