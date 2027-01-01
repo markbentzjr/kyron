@@ -86,6 +86,48 @@ class CoveragePipelineTest(unittest.TestCase):
         self.assertIn("City of Laramie", wy_source["coverage"])
         self.assertIn("Routine inspections only", wy_source["restrictions"])
 
+    def test_wyoming_scope_restrictions_and_staged_pack_are_exact(self):
+        expected_coverage = (
+            "WDA-administered areas; excludes local health departments in "
+            "Laramie, Natrona, Sublette, Sweetwater and Teton Counties, and "
+            "the City of Laramie"
+        )
+        expected_restrictions = (
+            "Routine inspections only; follow-up and other inspection types "
+            "are not included. No redistribution terms verified; "
+            "address-level geocodes are unresolved."
+        )
+        asset = json.loads(coverage_pipeline.ASSET.read_text(encoding="utf-8"))
+        registries = {
+            "generated": coverage_pipeline.registry(),
+            "checked-in asset": asset["jurisdictions"],
+        }
+
+        for label, rows in registries.items():
+            with self.subTest(registry=label):
+                row = next(row for row in rows if row["state"] == "WY")
+                source = next(
+                    s for s in row["sources"] if s["id"] == "wy-wda"
+                )
+                self.assertEqual(expected_coverage, source["coverage"])
+                self.assertEqual(expected_restrictions, source["restrictions"])
+                self.assertIn(
+                    "follow-up and other inspection types are not included",
+                    source["restrictions"],
+                )
+                self.assertEqual("built", row["pack_status"])
+                self.assertEqual("staged-local", row["pack_availability"])
+                self.assertIsNone(row["pack_manifest_url"])
+                self.assertEqual("", row["artifact_verified"])
+                self.assertEqual("not-published", row["pack_host_status"])
+                self.assertIn("not downloadable", row["summary"])
+                self.assertIn("not downloadable", source["notes"])
+
+        matrix = coverage_pipeline.render_matrix_text(asset)
+        wyoming_section = matrix.split("## Wyoming (WY)", 1)[1].split("\n## ", 1)[0]
+        self.assertIn(expected_coverage, wyoming_section)
+        self.assertIn(expected_restrictions, wyoming_section)
+
     def test_registry_generation_keeps_city_pack_sources(self):
         generated = {
             source["id"]: source
