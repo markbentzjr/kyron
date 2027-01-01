@@ -72,6 +72,69 @@ VALID_PACK_STATUS = {"bundled", "published", "built", "none"}
 VALID_PACK_AVAILABILITY = {"bundled", "downloadable-verified", "declared-only",
                            "staged-local", "none"}
 VALID_HOST_STATUS = {"reachable", "unreachable-404", "unreachable", "not-published", ""}
+VALID_PACK_SCOPE = {"statewide", "partial", "proof", "none"}
+INSTALLABLE_PACK_AVAILABILITY = {"bundled", "downloadable-verified"}
+ARTIFACT_PACK_AVAILABILITY = INSTALLABLE_PACK_AVAILABILITY | {"staged-local"}
+
+# Editorial scope of the ACTUAL integrated/downloadable artifact, not the
+# theoretical reach of an official source. This table is deliberately
+# conservative: a city/county pack, a state program with geographic
+# exclusions, and a bounded proof artifact are never counted as statewide
+# coverage. Updating a proof pack to a full statewide artifact requires an
+# explicit change here, which keeps public counts honest and reviewable.
+PACK_SCOPES = {
+    "AL": "statewide",
+    "AK": "partial",   # state portal excludes Anchorage
+    "AZ": "none",
+    "AR": "none",
+    "CA": "partial",   # San Francisco only
+    "CO": "proof",     # bounded MHD proof artifact
+    "CT": "none",
+    "DE": "statewide",
+    "DC": "none",
+    "FL": "statewide",
+    "GA": "partial",   # excludes Gwinnett/Newton/Rockdale
+    "HI": "none",
+    "ID": "none",
+    "IL": "partial",   # Chicago only
+    "IN": "none",
+    "IA": "statewide",
+    "KS": "none",
+    "KY": "partial",   # Louisville Metro only
+    "LA": "statewide",
+    "ME": "none",
+    "MD": "partial",   # Montgomery County only
+    "MA": "partial",   # Boston only
+    "MI": "partial",   # Detroit only
+    "MN": "none",
+    "MS": "statewide",
+    "MO": "none",
+    "MT": "partial",   # roughly 30 participating counties
+    "NE": "none",
+    "NV": "partial",   # Southern Nevada / Clark County only
+    "NH": "none",
+    "NJ": "none",
+    "NM": "none",
+    "NY": "partial",   # New York City only
+    "NC": "none",
+    "ND": "partial",   # staged state program + five local units
+    "OH": "partial",   # Cincinnati only
+    "OK": "none",
+    "OR": "none",
+    "PA": "partial",   # excludes Philadelphia/Allegheny programs
+    "RI": "proof",     # bounded DHD proof artifact
+    "SC": "statewide",
+    "SD": "partial",   # excludes Sioux Falls
+    "TN": "statewide",
+    "TX": "partial",   # Austin only
+    "UT": "none",
+    "VT": "proof",     # bounded SFI proof artifact
+    "VA": "statewide",
+    "WA": "partial",   # King County only
+    "WV": "none",
+    "WI": "proof",     # bounded MHD proof artifact
+    "WY": "partial",   # staged WDA-administered areas only
+}
 
 
 def region_id(code):
@@ -220,6 +283,7 @@ def registry():
             "pack_status": pack,
             "pack_manifest_url": manifest,
             "pack_availability": availability,
+            "pack_scope": PACK_SCOPES[code],
             "artifact_verified": artifact_verified,
             "pack_host_status": host,
             "pack_host_checked": host_checked,
@@ -1011,6 +1075,16 @@ def write_json() -> dict:
             "staged-local": "pack built and validated locally; not published",
             "none": "no pack exists",
         },
+        "pack_scope_vocabulary": {
+            "statewide": "the integrated/downloadable artifact is intended to cover the "
+                         "statewide restaurant-inspection scope; source-specific model "
+                         "and history limits remain documented per source",
+            "partial": "covers only a named city/county/region or a geographically "
+                       "excluded state program; NEVER count as statewide coverage",
+            "proof": "bounded proof/sample artifact; NEVER count as statewide or full "
+                     "source coverage",
+            "none": "no integrated or downloadable restaurant-inspection data",
+        },
         "jurisdictions": registry(),
     }
     ASSET.parent.mkdir(parents=True, exist_ok=True)
@@ -1036,6 +1110,50 @@ def primary_tier(j: dict) -> str:
     if "source-verified" in statuses:
         return "Source verified (no ingestion yet)"
     return "Official-link-only / blocked"
+
+
+def coverage_counts(payload: dict) -> dict:
+    """Machine-derived 50-state coverage counts used by the matrix.
+
+    "Installable" means bundled in the app or downloadable-verified. Staged
+    local packs are real artifacts but are deliberately excluded because a
+    user cannot install them. Partial and proof scopes are NEVER folded into
+    the statewide count.
+    """
+    states = [j for j in payload.get("jurisdictions", []) if j.get("type") == "state"]
+    downloadable = [j for j in states if j.get("pack_availability") == "downloadable-verified"]
+    installable = [j for j in states if j.get("pack_availability") in INSTALLABLE_PACK_AVAILABILITY]
+    staged = [j for j in states if j.get("pack_availability") == "staged-local"]
+    no_pack = [j for j in states if j.get("pack_availability") == "none"]
+
+    def scoped(rows, scope):
+        return len([j for j in rows if j.get("pack_scope") == scope])
+
+    return {
+        "downloadable": len(downloadable),
+        "installable": len(installable),
+        "statewide": scoped(installable, "statewide"),
+        "statewide_downloadable": scoped(downloadable, "statewide"),
+        "statewide_bundled": len([j for j in states if j.get("pack_availability") == "bundled"
+                                  and j.get("pack_scope") == "statewide"]),
+        "partial": scoped(installable, "partial"),
+        "proof": scoped(installable, "proof"),
+        "staged": len(staged),
+        "staged_partial": scoped(staged, "partial"),
+        "no_pack": len(no_pack),
+        "without_installable": len(states) - len(installable),
+    }
+
+
+def pack_scope_label(j: dict) -> str:
+    scope = j.get("pack_scope", "none")
+    if scope == "statewide":
+        return "statewide — counts as statewide coverage; source-specific model/history limits remain documented below"
+    if scope == "partial":
+        return "partial — NOT statewide coverage"
+    if scope == "proof":
+        return "bounded proof/sample — NOT statewide or full-source coverage"
+    return "none — no integrated or downloadable restaurant-inspection data"
 
 
 # Kotlin canonical lists (Regions.kt) are hand-maintained and must stay in
@@ -1093,6 +1211,12 @@ def gate(payload: dict) -> int:
     if len(dcs) != 1 or dcs[0].get("state") != "DC":
         errors.append("Washington D.C. must be present as a separate federal-district jurisdiction")
 
+    expected_scope_codes = {code for code, _name in STATES}
+    if set(PACK_SCOPES) != expected_scope_codes:
+        errors.append("PACK_SCOPES keys do not match the canonical jurisdiction list "
+                      f"(missing={sorted(expected_scope_codes - set(PACK_SCOPES))}, "
+                      f"extra={sorted(set(PACK_SCOPES) - expected_scope_codes)})")
+
     state_codes = [j.get("state") for j in states]
     for code, name in STATES:
         if code == "DC":
@@ -1117,6 +1241,18 @@ def gate(payload: dict) -> int:
             errors.append(f"{rid}: invalid pack_availability {j.get('pack_availability')}")
         if j.get("pack_host_status") not in VALID_HOST_STATUS:
             errors.append(f"{rid}: invalid pack_host_status {j.get('pack_host_status')}")
+        scope = j.get("pack_scope")
+        if scope not in VALID_PACK_SCOPE:
+            errors.append(f"{rid}: invalid pack_scope {scope}")
+        else:
+            expected_scope = PACK_SCOPES.get(j.get("state"))
+            if expected_scope is not None and scope != expected_scope:
+                errors.append(f"{rid}: pack_scope {scope} != curated canonical scope {expected_scope}")
+            artifact_backed = j.get("pack_availability") in ARTIFACT_PACK_AVAILABILITY
+            if artifact_backed and scope == "none":
+                errors.append(f"{rid}: artifact-backed pack cannot have pack_scope=none")
+            if not artifact_backed and scope != "none":
+                errors.append(f"{rid}: pack_scope={scope} requires a bundled, verified, or staged artifact")
         # Consistency laws between publication, availability, and host:
         if j.get("pack_manifest_url") and not j["pack_manifest_url"].startswith("https://"):
             errors.append(f"{rid}: manifest URL must be https")
@@ -1195,12 +1331,37 @@ def render_matrix_text(payload: dict) -> str:
         "download. `declared-only` = publication claimed but the artifact could not",
         "be verified (e.g. host 404). `staged-local` = built locally, not published.",
         "",
+        "**Pack scope vocabulary:** `statewide` is the ONLY scope counted as",
+        "statewide coverage. `partial` means a named city/county/region or a",
+        "geographically excluded state program. `proof` means a bounded proof or",
+        "sample artifact. Partial and proof artifacts are never statewide coverage.",
+        "",
+    ]
+    counts = coverage_counts(payload)
+    lines.extend([
+        "**Current 50-state artifact count (derived from the registry):**",
+        f"- **{counts['downloadable']}** states have a verified downloadable pack.",
+        f"- Including bundled Alabama, **{counts['installable']} of 50** states have "
+        "artifact-backed data either integrated in the app or available as a verified "
+        f"download: **{counts['statewide']} statewide**, **{counts['partial']} "
+        f"partial-jurisdiction**, and **{counts['proof']} bounded proof** datasets.",
+        f"- Only the **{counts['statewide']} statewide** rows count as statewide "
+        f"coverage: **{counts['statewide_bundled']}** integrated/bundled state plus "
+        f"**{counts['statewide_downloadable']}** verified downloadable statewide packs. "
+        "Partial and proof artifacts are real data for their named or "
+        "bounded scope, but they are never statewide coverage.",
+        f"- **{counts['staged_partial']}** more states have partial staged-local packs "
+        "(built but not published or downloadable); "
+        f"**{counts['no_pack']}** states have no integrated or downloadable artifact. "
+        f"Therefore **{counts['without_installable']}** states currently lack "
+        "installable artifact-backed data.",
+        "",
         "Each of the 50 states is assigned to EXACTLY ONE primary tier below",
         "(first matching rule: integrated → pack downloadable → pack built/declared",
         "→ source verified → link-only/blocked); D.C. is reported as its own",
         "federal-district row and is not folded into the 50-state tallies.",
         "",
-    ]
+    ])
     for j in payload["jurisdictions"]:
         flag = "" if j["type"] == "state" else "  (*federal district, not a state*)"
         lines.append(f"## {j['name']} ({j['state']}) — `{j['regionId']}`{flag}")
@@ -1215,6 +1376,7 @@ def render_matrix_text(payload: dict) -> str:
             host_label = f" · **Pack host:** {j['pack_host_status']}{host_checked}"
         lines.append(f"**Primary tier:** {primary_tier(j)} · **Result model:** {j['result_model']}"
                      f" · **Pack:** {j['pack_status']} ({j.get('pack_availability', 'none')})"
+                     f" · **Pack scope:** {pack_scope_label(j)}"
                      + host_label
                      + (f" · **Artifact verified:** {j['artifact_verified']}"
                         if j.get("artifact_verified") else ""))

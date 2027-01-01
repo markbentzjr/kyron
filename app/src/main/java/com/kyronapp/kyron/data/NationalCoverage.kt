@@ -293,8 +293,20 @@ object NationalCoverage {
         /** Coarse centroid (registry data, used only for anchor-level map
          *  defaults when synthesizing a RegionInfo). */
         val centerLat: Double?,
-        val centerLng: Double?
+        val centerLng: Double?,
+        /** Geographic completeness of the artifact itself: "statewide",
+         *  "partial", "proof", or "none". Partial/proof data must never be
+         *  presented as statewide coverage. Defaults to none for older
+         *  registry assets. */
+        val packScope: String = "none"
     )
+
+    /** User-facing warning for artifact scopes that are easy to overstate. */
+    fun packScopeNotice(scope: String): String? = when (scope) {
+        "partial" -> "Partial coverage — this does not cover the whole state. Exact source coverage is listed below."
+        "proof" -> "Bounded proof/sample data — this is not full statewide coverage."
+        else -> null
+    }
 
     // ------------------------------------------------------------ loading
 
@@ -385,7 +397,8 @@ object NationalCoverage {
                 packHostStatus = o.optString("pack_host_status", ""),
                 packHostChecked = o.optString("pack_host_checked", ""),
                 centerLat = if (o.has("center")) o.optJSONObject("center")?.optDouble("lat") else null,
-                centerLng = if (o.has("center")) o.optJSONObject("center")?.optDouble("lng") else null
+                centerLng = if (o.has("center")) o.optJSONObject("center")?.optDouble("lng") else null,
+                packScope = o.optString("pack_scope", "none")
             )
         }
         return out
