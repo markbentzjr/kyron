@@ -28,8 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   verified source builds.
 - Current coverage count: 29 states have verified downloadable packs; with
   bundled Alabama, 30 of 50 states have artifact-backed data (9 statewide,
-  17 partial, 4 proof). Two more packs are staged locally and 18 states have
-  no installable artifact; D.C. remains a separate jurisdiction.
+  17 partial, 4 bounded proof). Additionally, 2 more states have partial
+  staged-local packs (built but not published or downloadable); 18 states have
+  no integrated or downloadable artifact; therefore 20 states have no
+  installable artifact. D.C. remains a separate jurisdiction.
 
 ### Fixed
 - Replaced Kentucky's incorrect Florida link with the Kentucky CHFS retail-food
