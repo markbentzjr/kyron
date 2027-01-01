@@ -4,7 +4,7 @@ Thank you for your interest in contributing to Kyron! This document provides gui
 
 ## Build Overview
 
-Kyron uses a **manual build pipeline** (`app/build_manual.sh`) rather than Gradle. This design choice exists because the development sandbox blocks the inter-process TCP that the Gradle daemon requires. The source layout under `app/src/main` is a standard Android project layout, and porting back to a Gradle build is straightforward if needed.
+Kyron's supported application build is the **Gradle build** (`./gradlew`), including CI and the signed release workflow. `app/build_manual.sh` and its helper scripts are retained as legacy local-development tooling for constrained environments; they are **not a supported release path** and their hard-coded `Kyron-2.0.apk` output name is historical. Do not distribute manual-pipeline output as a release artifact.
 
 ### Prerequisites
 
@@ -49,14 +49,24 @@ Kyron uses a **manual build pipeline** (`app/build_manual.sh`) rather than Gradl
    ./fetch_robolectric.py
    ```
 
-### Building the APK
+### Building the app
 
-Run the manual build pipeline:
+Run the supported Gradle build:
+
+```bash
+./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease
+```
+
+Release outputs are unsigned locally unless the `KYRON_KEYSTORE*` environment variables are set; CI supplies them only from repository secrets. The tag release workflow copies them to versioned names such as `Kyron-2.5.2-release.apk` and `Kyron-2.5.2-release.aab`.
+
+The legacy manual pipeline can still be useful in constrained local environments:
 
 ```bash
 cd $KYRON_REPO/app
 ./build_manual.sh
 ```
+
+Treat that output as a development artifact only.
 
 The build process includes several automated gates:
 
@@ -69,7 +79,7 @@ The build process includes several automated gates:
 7. **Dex conversion** - d8/R8
 8. **APK assembly and signing** - zipalign and apksigner
 
-The output APK will be at `app/Kyron-2.0.apk`.
+The legacy manual pipeline writes its historical output to `app/Kyron-2.0.apk`; do not interpret that name as the current application version.
 
 ### Running Tests
 
@@ -192,7 +202,7 @@ Kyron is designed as a federation of per-jurisdiction adapters. To add a new sta
 
 ## Testing Before Submitting
 
-1. **Run the full build:** `./app/build_manual.sh`
+1. **Run the supported build and unit tests:** `./gradlew testDebugUnitTest :app:assembleRelease :app:bundleRelease`
 2. **Verify all gates pass:** pathData, seed validation, canary gate
 3. **Run Robolectric tests:** `./tools/robolectric-test/run_host_test.sh`
 4. **Check for regressions:** Verify the APK size and dex count are reasonable

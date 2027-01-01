@@ -33,6 +33,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   signed index, builds Delaware in the directory its validator audits, and
   refuses to publish zero-place packs over a last-known-good artifact.
 
+## [2.5.2] - 2027-01-01
+
+`v2.5.0` and `v2.5.1` exist only as failed pre-release verification tags and were never published as GitHub or Play releases. This 2.5.2 candidate supersedes them because public release tags are treated as immutable.
+
+### Added
+- Nearby score insights summarize geocoded places inside the selected area without mixing incompatible score models.
+- The map locate action can use foreground precise or approximate location and distinguishes the device marker from the saved-area marker.
+- Release packaging now uses versioned APK/AAB artifact names, extracted changelog notes, a machine-readable verification report, signer evidence independent of apksigner output spelling, an AAB payload reproducibility check, and an install/upgrade smoke gate.
+
+### Changed
+- Empty map viewports report the count and region without implying that unmapped places can be shown.
+- Release tags must exactly match `versionName`; the tag workflow is the only supported GitHub release path.
+
+### Fixed
+- Coarse-only location grants use the network provider instead of failing as if location were unavailable.
+
 ## [2.4.2] - 2026-12-16
 
 ### Added

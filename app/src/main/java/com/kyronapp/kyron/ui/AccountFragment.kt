@@ -10,6 +10,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
+import com.kyronapp.kyron.BuildConfig
 import com.kyronapp.kyron.KyronApplication
 import com.kyronapp.kyron.MainActivity
 import com.kyronapp.kyron.R
@@ -44,7 +45,7 @@ class AccountFragment : Fragment() {
         if (uri == null || !::app.isInitialized) return@registerForActivityResult
         scope.launch {
             val json = withContext(Dispatchers.IO) {
-                Backup.export(app.prefs.store, "2.1", java.time.Instant.now().toString()).toString(2)
+                Backup.export(app.prefs.store, BuildConfig.VERSION_NAME, java.time.Instant.now().toString()).toString(2)
             }
             runCatching {
                 requireContext().contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }

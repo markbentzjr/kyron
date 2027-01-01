@@ -53,7 +53,7 @@ Kyron is distributed as an APK file that you can download and install directly f
 
 **Quick install:**
 1. Go to the [Releases page](https://github.com/markbentzjr/kyron/releases)
-2. Download the latest `Kyron-2.0.apk`
+2. Download the latest APK asset named `Kyron-<version>-release.apk` (older releases may use `app-release.apk`)
 3. Install the APK on your Android device
 4. Open Kyron and start browsing
 
