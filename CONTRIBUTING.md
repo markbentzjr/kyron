@@ -103,13 +103,14 @@ hand:
   cross-check that `Regions.kt`'s hand-maintained `US_STATES` /
   `STATE_BOUNDS` lists stay in lockstep), seed gates when a seed exists,
   license check and a security scan.
-- **`emulator-smoke.yml`** — boots an Android SDK emulator (API 34,
-  x86_64), installs the debug APK, opens the Coverage screen and filters
-  by every one of the 50 state codes **plus D.C.**, requiring each state's
-  card to render from the bundled national registry (screenshots + a
-  per-state report are uploaded as artifacts). This is how "a state can be
-  selected in the app" is verified across all 50 states, since the
-  registry is data-driven and the Coverage screen renders it.
+- **`emulator-smoke.yml`** — boots an Android API 36 x86_64 emulator,
+  installs a fresh debug APK, exercises runtime notification/location
+  permission flows, background sync, Browse/Detail and system-back
+  navigation, map rendering, Alerts, and Coverage navigation, then uploads
+  screenshots, UI XML, logcat, jobscheduler/notification dumps, and a
+  machine-readable summary as artifacts. Registry completeness for all 50
+  states plus D.C. remains the separate `ci.yml` data gate; the emulator
+  smoke does not claim to filter every state card.
 - **`publish-state-packs.yml`** — weekly / on-dispatch harvest + build +
   publish of region packs for FL, GA, TN, SC, NC, DE and the Socrata
   city/county packs NY (NYC), IL (Chicago), WA (King County) to the
